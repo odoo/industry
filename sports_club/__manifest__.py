@@ -1,6 +1,6 @@
 {
     'name': 'Sports Facilities',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_crm',
@@ -61,7 +61,6 @@
         'demo/sale_order_post.xml',
         'demo/planning_slot.xml',
         'demo/appointment_type.xml',
-        'demo/appointment_invite.xml',
         'demo/calendar_event.xml',
         'demo/mailing_mailing.xml',
         'demo/planning_shift_template_data.xml',
