@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo noupdate="1">
+    <!-- convert the existing pricelists to the new currency before switching the company currency,
+         so that no default pricelist is created automatically -->
+    <function model="product.pricelist" name="write">
+        <value eval="[ref('product_pricelist_default'), ref('product_pricelist_2')]"/>
+        <value eval="{'currency_id': ref('base.EUR')}"/>
+    </function>
     <record id="base.main_company" model="res.company" forcecreate="0">
         <field name="email">info@montgomery.example.com</field>
         <field name="logo" type="bytes" file="members_club/static/description/icon.png"/>
@@ -12,9 +18,4 @@
         <field name="country_id" ref="base.be"/>
         <field name="currency_id" ref="base.EUR"/>
     </record>
-    <!-- the pricelists were created in the previous company currency -->
-    <function model="product.pricelist" name="write">
-        <value model="product.pricelist" eval="obj().search(['|', ('id', '=', ref('product_pricelist_2')), ('name', '=', 'Default')]).ids"/>
-        <value eval="{'currency_id': ref('base.EUR')}"/>
-    </function>
 </odoo>
