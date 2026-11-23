@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo noupdate="1">
+    <!-- convert the existing pricelists to the new currency before switching the company currency,
+         so that no default pricelist is created automatically -->
+    <function model="product.pricelist" name="write">
+        <value eval="[ref('product_pricelist_default'), ref('product_pricelist_1'), ref('product_pricelist_2')]"/>
+        <value eval="{'currency_id': ref('base.EUR')}"/>
+    </function>
+    <record id="product_pricelist_default_usd" model="product.pricelist" forcecreate="0">
+        <field name="name">Default (USD)</field>
+        <field name="sequence">10</field>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="active" eval="False"/>
+    </record>
     <record id="base.main_company" model="res.company" forcecreate="0">
         <field name="email">hello@daylight.com</field>
         <field name="logo" type="bytes" file="coworking/static/description/icon.png"/>

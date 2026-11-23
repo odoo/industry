@@ -1,5 +1,25 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
+    <data noupdate="1">
+        <record model="res.config.settings" id="res_config_settings_enable" forcecreate="0">
+            <field name="group_discount_per_so_line" eval="1"/>
+            <field name="group_product_pricelist" eval="1"/>
+            <field name="portal_confirmation_pay" eval="1"/>
+            <field name="group_product_variant" eval="1"/>
+            <field name="show_line_subtotals_tax_selection">tax_included</field>
+            <field name="sale_automatic_invoice" eval="1"/>
+            <field name="tz" model="res.config.settings" eval="obj().env.context.get('tz') or 'Europe/Brussels'"/>
+        </record>
+        <function name="write" model="res.config.settings">
+            <value eval="[ref('res_config_settings_enable')]"/>
+            <value model="res.company" eval="{'account_price_include': 'tax_included'} if not obj().env.company._existing_accounting() else {}"/>
+        </function>
+        <function model="res.config.settings" name="execute" eval="[ref('res_config_settings_enable')]"/>
+        <function name="write" model="website">
+            <value eval="[ref('base.default_website')]"/>
+            <value eval="{'prevent_sale': True}"/>
+        </function>
+    </data>
     <!-- House Keeping -->
     <!-- Module setting -->
     <record id="x_setting_field_house_keeping" model="ir.model.fields">
