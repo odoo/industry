@@ -92,4 +92,18 @@ records.x_sale_order_id.action_confirm()
 action = {'type': 'ir.actions.act_window', 'name': 'Signature Requests', 'res_model': 'sign.request', 'view_mode': 'list,kanban,form', 'domain': [('x_sale_order_id', '=', record.id)]}
 ]]></field>
     </record>
+    <record id="action_update_deadline_status" model="ir.actions.server">
+        <field name="name">Update Deadline Status</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="binding_model_id" ref="project.model_project_task"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+now = datetime.datetime.now()
+env['project.task'].search([
+    ('x_deadline_status', '=', 'pending'),
+    ('date_deadline', '<=', now),
+]).write({'x_deadline_status': 'late'})
+]]></field>
+    </record>
 </odoo>
