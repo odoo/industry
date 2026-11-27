@@ -1,6 +1,6 @@
 {
     'name': 'Property Listing',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -38,6 +38,7 @@
         'data/website.xml',
     ],
     'demo': [
+        'demo/crm_stage.xml',
         'demo/website/website.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
