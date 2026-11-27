@@ -38,6 +38,7 @@
         'data/website.xml',
     ],
     'demo': [
+        'demo/crm_stage.xml',
         'demo/website/website.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',

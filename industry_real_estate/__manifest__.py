@@ -12,7 +12,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/ir_model_fields.xml',
-        'data/crm_stages.xml',
         'data/res_config_setting.xml',
         'data/ir_attachment_pre.xml',
         'data/product_product.xml',
@@ -46,6 +45,7 @@
         'demo/create_link.xml',
         'demo/appointment_type.xml',
         'demo/ir_attachment.xml',
+        'demo/crm_stages.xml',
         'demo/crm_tag.xml',
         'demo/crm_lead.xml',
         'demo/crm_lead_action.xml',
