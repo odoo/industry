@@ -9,7 +9,6 @@
         'helpdesk',
         'purchase_stock',
         'sale_crm',
-        'sale_margin',
         'sale_project_forecast',
         'sale_timesheet_enterprise',
     ],
