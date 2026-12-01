@@ -10,7 +10,6 @@
         'pos_sale',
         'purchase_stock',
         'sale_loyalty',
-        'sale_margin',
         'sale_purchase',
         'stock_delivery',
     ],
