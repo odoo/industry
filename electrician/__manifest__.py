@@ -8,7 +8,6 @@
         'planning_field_service_sale_timesheet',
         'project_forecast',
         'purchase',
-        'sale_margin',
         'stock',
         'web_studio'
     ],

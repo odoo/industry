@@ -11,7 +11,7 @@
         'product_margin',
         'purchase_stock',
         'sale_loyalty',
-        'sale_margin',
+        'sale_management',
         'sale_purchase',
         'sale_stock',
         'web_studio',
