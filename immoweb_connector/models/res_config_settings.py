@@ -5,6 +5,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
     immoweb_enabled = fields.Boolean(string="Publish automatically to Immoweb")
+    immoweb_boost_enabled = fields.Boolean(string="Allow Rocket Boost purchases")
     immoweb_environment = fields.Selection([("test", "Immoweb TEST"), ("production", "Immoweb production")], default="test")
     immoweb_api_key = fields.Char(string="Immoweb API key", groups="base.group_system")
     immoweb_auth_username = fields.Char(string="Immoweb PRO email", groups="base.group_system")
@@ -36,7 +37,7 @@ class ResConfigSettings(models.TransientModel):
     @api.model
     def _immoweb_settings_fields(self):
         return [
-            "enabled", "environment", "api_key", "auth_username", "auth_password",
+            "enabled", "boost_enabled", "environment", "api_key", "auth_username", "auth_password",
             "refresh_token", "access_token", "offerer_id", "source_system", "last_error",
         ]
 
@@ -66,3 +67,18 @@ class ResConfigSettings(models.TransientModel):
         self.ensure_one()
         self.execute()
         return self.env["ir.actions.actions"]._for_xml_id("immoweb_connector.action_property_products")
+
+    def action_immoweb_boosts(self):
+        self.ensure_one()
+        self.execute()
+        return self._immoweb_backend(self.company_id, create=True).action_open_boosts()
+
+    def action_immoweb_boost_consumption(self):
+        self.ensure_one()
+        self.execute()
+        return self._immoweb_backend(self.company_id, create=True).action_boost_consumption()
+
+    def action_immoweb_boost_periods(self):
+        self.ensure_one()
+        self.execute()
+        return self._immoweb_backend(self.company_id, create=True).action_open_boosts(periods=True)

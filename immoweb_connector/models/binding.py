@@ -203,13 +203,16 @@ class ImmowebBinding(models.Model):
         })
         return True
 
-    def action_retry(self):
-        self.backend_id._assert_admin()
+    def _lock_backend(self):
         for backend in self.backend_id:
-            # A manual retry must not replace the current pointer during a POST.
+            # Serialize user actions with the worker, including across its commits.
             self.env.cr.execute("SELECT pg_try_advisory_xact_lock(%s, %s)", [_LOCK_NAMESPACE, backend.id])
             if not self.env.cr.fetchone()[0]:
                 raise UserError(_("Immoweb synchronization is currently running. Retry after the current request finishes."))
+
+    def action_retry(self):
+        self.backend_id._assert_admin()
+        self._lock_backend()
         for binding in self.sudo():
             if binding.request_id.state == "submitted":
                 binding.write({"next_attempt": fields.Datetime.now(), "last_error": False})
@@ -246,8 +249,10 @@ class ImmowebBinding(models.Model):
             "|", ("next_attempt", "=", False), ("next_attempt", "<=", fields.Datetime.now()),
         ]
         queue = self.sudo().with_context(immoweb_no_enqueue=True)
+        purchases = self.env["immoweb.boost"].sudo()
+        boost_domain = [("binding_id.backend_id", "in", backends.filtered("boost_enabled").ids), ("state", "in", ["queued", "sending"])]
         cron = self.env["ir.cron"]
-        if not cron._commit_progress(remaining=queue.search_count(due)):
+        if not cron._commit_progress(remaining=queue.search_count(due) + purchases.search_count(boost_domain)):
             return
         for backend in backends:
             # This session lock also protects manual retries across POST commits.
@@ -257,6 +262,22 @@ class ImmowebBinding(models.Model):
             try:
                 backend.last_error = False
                 client = ImmowebClient(backend)
+                for purchase in purchases.search(boost_domain + [("binding_id.backend_id", "=", backend.id)], order="id", limit=limit):
+                    try:
+                        purchase._process(client)
+                    except Exception as exc:
+                        self.env.cr.rollback()
+                        purchase.invalidate_recordset()
+                        _logger.error("Immoweb Boost worker failed for purchase %s (%s).", purchase.id, type(exc).__name__)
+                        state = purchase.state
+                        if state != "done":
+                            state = "uncertain" if state == "sending" else "failed"
+                        purchase.write({
+                            "state": state,
+                            "message": _("The worker stopped unexpectedly. Check the activation with Immoweb before purchasing again."),
+                        })
+                    if not cron._commit_progress(1):
+                        return
                 for binding in queue.search(due + [("backend_id", "=", backend.id)], order="next_attempt, id", limit=limit):
                     try:
                         binding._process_one(client)

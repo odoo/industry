@@ -81,6 +81,14 @@ class ProductTemplate(models.Model):
     ], compute="_compute_immoweb_state", string="Immoweb status")
     immoweb_last_error = fields.Text(compute="_compute_immoweb_state", string="Synchronization message")
     immoweb_listing_url = fields.Char(compute="_compute_immoweb_state", string="Immoweb listing")
+    immoweb_binding_id = fields.Many2one("immoweb.binding", compute="_compute_immoweb_state", groups="base.group_system")
+    # Read these snapshots with the computed binding; it has no stored inverse.
+    immoweb_boost_enabled = fields.Boolean(string="Rocket Boost enabled", related="immoweb_binding_id.backend_id.boost_enabled", depends=["immoweb_binding_id"], groups="base.group_system")
+    immoweb_boost_state = fields.Selection(string="Rocket Boost status", related="immoweb_binding_id.boost_state", depends=["immoweb_binding_id"], groups="base.group_system")
+    immoweb_boost_start = fields.Datetime(related="immoweb_binding_id.boost_start", depends=["immoweb_binding_id"], groups="base.group_system")
+    immoweb_boost_end = fields.Datetime(related="immoweb_binding_id.boost_end", depends=["immoweb_binding_id"], groups="base.group_system")
+    immoweb_boost_checked_at = fields.Datetime(related="immoweb_binding_id.boost_checked_at", depends=["immoweb_binding_id"], groups="base.group_system")
+    immoweb_boost_message = fields.Text(related="immoweb_binding_id.boost_message", depends=["immoweb_binding_id"], groups="base.group_system")
 
     @api.onchange("immoweb_is_property")
     def _onchange_immoweb_is_property(self):
@@ -152,6 +160,7 @@ class ProductTemplate(models.Model):
         by_company = {item.company_id.id: item for item in backends}
         for product in self:
             binding = linked.get((product.product_variant_id.id, product.company_id.id))
+            product.immoweb_binding_id = binding or False
             backend = by_company.get(product.company_id.id)
             product.immoweb_listing_url = binding.listing_url if binding else False
             product.immoweb_last_error = binding.last_error if binding else False
@@ -168,6 +177,14 @@ class ProductTemplate(models.Model):
             else:
                 state = "ready"
             product.immoweb_state = state
+
+    def action_refresh_immoweb_boost(self):
+        self.ensure_one()
+        return self.immoweb_binding_id.action_refresh_boost()
+
+    def action_activate_immoweb_boost(self):
+        self.ensure_one()
+        return self.immoweb_binding_id.action_open_boost_activation()
 
     @api.constrains("immoweb_is_property", "immoweb_publish", "company_id", "sale_ok", "list_price", "description_sale",
         "attribute_line_ids", "immoweb_transaction", "immoweb_estate_type", "immoweb_subtype_id", "immoweb_country_id",

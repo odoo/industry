@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_immoweb_boost_activation" model="ir.ui.view">
+        <field name="name">immoweb.binding.boost.activation</field>
+        <field name="model">immoweb.binding</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Activate Rocket Boost" create="0" edit="0" delete="0">
+                <group>
+                    <field name="name" string="Property"/>
+                    <field name="backend_id" string="Agency connection" options="{'no_open': True}"/>
+                    <field name="boost_environment"/>
+                    <field name="boost_state" widget="badge"/>
+                    <field name="boost_checked_at"/>
+                </group>
+                <div class="alert alert-warning" role="alert">
+                    Activating Rocket Boost may charge this agency under its Immoweb agreement.
+                    Immoweb sets the duration and price; this API does not provide a price quote.
+                    Reported free allowances may be out of date.
+                </div>
+                <field name="boost_message" nolabel="1" readonly="1" invisible="not boost_message"/>
+                <footer>
+                    <button name="action_activate_boost" type="object" string="Activate Rocket Boost" class="btn-primary" invisible="boost_state != 'eligible'"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_immoweb_boost_list" model="ir.ui.view">
+        <field name="name">immoweb.boost.list</field>
+        <field name="model">immoweb.boost</field>
+        <field name="arch" type="xml">
+            <list string="Rocket Boost purchases" create="0" delete="0" decoration-danger="state == 'uncertain'" decoration-success="state == 'done'">
+                <field name="create_date" string="Requested at"/>
+                <field name="binding_id"/>
+                <field name="requested_by"/>
+                <field name="state" widget="badge"/>
+                <field name="boost_id"/>
+                <field name="message" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_immoweb_boost_form" model="ir.ui.view">
+        <field name="name">immoweb.boost.form</field>
+        <field name="model">immoweb.boost</field>
+        <field name="arch" type="xml">
+            <form string="Rocket Boost purchase" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_refresh" type="object" string="Check with Immoweb" icon="fa-refresh"/>
+                    <button name="action_confirm_not_purchased" type="object" string="Confirm not purchased" invisible="state != 'uncertain'" confirm="Only continue after confirming with Immoweb that this purchase did not occur. This releases the block on another purchase. An expired Boost may still have been billed."/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,sending,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="binding_id"/>
+                            <field name="company_id"/>
+                            <field name="classified_id"/>
+                            <field name="boost_id"/>
+                        </group>
+                        <group>
+                            <field name="requested_by"/>
+                            <field name="create_date" string="Requested at"/>
+                            <field name="submitted_at"/>
+                            <field name="write_uid" string="Last updated by"/>
+                            <field name="write_date"/>
+                        </group>
+                    </group>
+                    <field name="message" nolabel="1" invisible="not message"/>
+                    <separator string="Immoweb boost periods for this listing"/>
+                    <field name="period_ids" nolabel="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="start_at"/>
+                            <field name="end_at"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_immoweb_boost_search" model="ir.ui.view">
+        <field name="name">immoweb.boost.search</field>
+        <field name="model">immoweb.boost</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="binding_id"/>
+                <field name="requested_by"/>
+                <field name="boost_id"/>
+                <filter name="uncertain" string="Unknown outcome" domain="[('state', '=', 'uncertain')]"/>
+                <filter name="queued" string="Queued" domain="[('state', '=', 'queued')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_immoweb_boosts" model="ir.actions.act_window">
+        <field name="name">Rocket Boost purchases</field>
+        <field name="res_model">immoweb.boost</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_immoweb_boost_period_list" model="ir.ui.view">
+        <field name="name">immoweb.boost.period.list</field>
+        <field name="model">immoweb.boost.period</field>
+        <field name="arch" type="xml">
+            <list string="Immoweb boost periods" create="0" edit="0" delete="0">
+                <field name="binding_id"/>
+                <field name="start_at"/>
+                <field name="end_at"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_immoweb_boost_periods" model="ir.actions.act_window">
+        <field name="name">Immoweb boost periods</field>
+        <field name="res_model">immoweb.boost.period</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Refresh a property's Rocket Boost status to retrieve its current and previous boost periods from Immoweb.</p>
+        </field>
+    </record>
+    <record id="view_immoweb_boost_consumption_form" model="ir.ui.view">
+        <field name="name">immoweb.boost.consumption.form</field>
+        <field name="model">immoweb.boost.consumption</field>
+        <field name="arch" type="xml">
+            <form string="Rocket Boost consumption">
+                <group>
+                    <field name="backend_id" options="{'no_open': True}"/>
+                    <field name="month" placeholder="YYYY-MM"/>
+                </group>
+                <field name="reported_month" invisible="1"/>
+                <group invisible="not checked_at or reported_month != month">
+                    <group string="Monthly consumption">
+                        <field name="used"/>
+                        <field name="free"/>
+                        <field name="paid"/>
+                        <field name="remaining"/>
+                    </group>
+                    <group string="Source and promotions">
+                        <field name="status" widget="badge"/>
+                        <field name="as_of"/>
+                        <field name="checked_at"/>
+                        <field name="consumption_promotion"/>
+                        <field name="compensation_promotion"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    Data includes updates through the day before the import date. Open months are estimated.
+                    Remaining free Boosts do not guarantee that the next activation will be free.
+                </div>
+                <footer>
+                    <button name="action_refresh" type="object" string="Refresh" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

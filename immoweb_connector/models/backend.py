@@ -16,6 +16,7 @@ class ImmowebBackend(models.Model):
     name = fields.Char(required=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, ondelete="restrict")
     enabled = fields.Boolean(string="Automatic publishing", default=False, copy=False)
+    boost_enabled = fields.Boolean(string="Rocket Boost", copy=False)
     environment = fields.Selection([("test", "Immoweb TEST"), ("production", "Immoweb production")], required=True, default="test")
     api_key = fields.Char(groups="base.group_system", copy=False)
     auth_username = fields.Char(string="Immoweb PRO email", groups="base.group_system", copy=False)
@@ -58,7 +59,13 @@ class ImmowebBackend(models.Model):
             changed = [key for key in identity_keys.intersection(vals) if (backend[key].id if key == "company_id" else backend[key]) != vals[key]]
             if changed and backend.binding_ids:
                 raise UserError(_("Listing identities and environment are fixed once listings are linked. Migrate the existing portfolio before changing them."))
+            if (backend.enabled and vals.get("enabled") is False) or (backend.boost_enabled and vals.get("boost_enabled") is False):
+                backend.binding_ids._lock_backend()
         result = super().write(vals)
+        if vals.get("enabled") is False or vals.get("boost_enabled") is False:
+            self.env["immoweb.boost"].sudo().search([
+                ("binding_id.backend_id", "in", self.ids), ("state", "=", "queued"),
+            ]).write({"state": "failed", "message": _("Cancelled because the connection or Rocket Boost was disabled.")})
         if "enabled" in vals:
             self._sync_automations()
         return result
@@ -205,6 +212,22 @@ class ImmowebBackend(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id("immoweb_connector.action_immoweb_bindings")
         action.update(domain=[("backend_id", "=", self.id)], context={"default_backend_id": self.id})
         return action
+
+    def action_open_boosts(self, periods=False):
+        self._assert_admin()
+        self.ensure_one()
+        action_id = "action_immoweb_boost_periods" if periods else "action_immoweb_boosts"
+        action = self.env["ir.actions.actions"]._for_xml_id("immoweb_connector." + action_id)
+        return dict(action, domain=[("binding_id.backend_id", "=", self.id)])
+
+    def action_boost_consumption(self):
+        self._assert_admin()
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window", "name": _("Rocket Boost consumption"),
+            "res_model": "immoweb.boost.consumption", "view_mode": "form", "target": "new",
+            "context": {"default_backend_id": self.id},
+        }
 
     @api.model
     def _cron_reconcile(self, limit=100):

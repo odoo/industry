@@ -1,4 +1,4 @@
-"""Transport for the official Classifieds Pipeline v3 and User Management v1."""
+"""Shared transport for Immoweb authentication, publication and Rocket Boost."""
 
 import base64
 import json
@@ -20,9 +20,10 @@ class ImmowebClient:
         self.backend = backend
         suffix = ".test" if backend.environment == "test" else ""
         self.pipeline_url = f"https://classifieds{suffix}.immowebapi.be/pipeline/3"
+        self.visibility_url = f"https://visibility.classifieds{suffix}.immowebapi.be/rocketboost/1"
         self.auth_url = f"https://users{suffix}.immowebapi.be/management/1/authentication"
 
-    def _http(self, method, url, *, payload=None, token=None, submitting=False):
+    def _http(self, method, url, *, payload=None, params=None, token=None, submitting=False):
         headers = {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -33,11 +34,11 @@ class ImmowebClient:
             headers["Authorization"] = f"Bearer {token}"
         try:
             response = requests.request(
-                method, url, headers=headers, json=payload,
+                method, url, headers=headers, json=payload, params=params,
                 timeout=(3.05, 12), allow_redirects=False,
             )
         except requests.RequestException:
-            # A lost POST response does not prove that Immoweb rejected the update.
+            # A lost response does not prove that Immoweb rejected a submission.
             raise ImmowebError(
                 "No response from Immoweb. The request outcome is unknown."
                 if submitting else "Cannot reach Immoweb.",
@@ -102,34 +103,40 @@ class ImmowebClient:
         backend.env.cr.commit()
         return data["token"]
 
-    def request(self, method, path, payload=None):
-        submitting = method == "POST"
+    def request(self, method, path, payload=None, *, service="pipeline", params=None):
+        submitting = method in ("POST", "PUT")
+        url = {"pipeline": self.pipeline_url, "visibility": self.visibility_url}[service] + path
         token = self._authenticate()
         response = self._http(
-            method, self.pipeline_url + path, payload=payload,
+            method, url, payload=payload, params=params,
             token=token, submitting=submitting,
         )
         if response.status_code == 401:
             token = self._authenticate(force=True)
             response = self._http(
-                method, self.pipeline_url + path, payload=payload,
+                method, url, payload=payload, params=params,
                 token=token, submitting=submitting,
             )
-        expected = 201 if submitting else 200
+        expected = 201 if service == "pipeline" and submitting else 200
         if response.status_code != expected:
             status = response.status_code
             details = {}
             try:
                 body = response.json()
                 if isinstance(body, dict):
-                    details = {key: body[key] for key in ("type", "code", "message", "errors", "warnings") if key in body}
+                    details = {key: body[key] for key in ("type", "code", "message", "error", "errors", "warnings") if key in body}
             except ValueError:
                 pass
             # Do not log raw responses: they can contain credentials or private data.
+            message = f"Immoweb returned HTTP {status} for {path}."
+            error = details.get("error")
+            reason = error.get("message") if isinstance(error, dict) else details.get("message")
+            if isinstance(reason, str):
+                message += " " + reason
             raise ImmowebError(
-                f"Immoweb returned HTTP {status} for {path}.",
+                message,
                 retryable=status == 429 or (not submitting and status >= 500),
-                uncertain=submitting and (status >= 500 or 200 <= status < 300),
+                uncertain=submitting and (status == 408 or status >= 500 or 200 <= status < 400),
                 details=details,
             )
         return self._json(response, submitting=submitting)

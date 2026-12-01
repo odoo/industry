@@ -55,6 +55,16 @@ Property photos are prepared as JPEG snapshots with token-protected HTTPS URLs. 
 
 Settings and request history are restricted to Settings administrators. Property editing uses normal product permissions. Additional photos follow product-manager and company permissions. Neutralization disables publishing and clears secrets; production API calls are also blocked on Odoo.sh development and staging branches.
 
-Agree an existing-portfolio migration with Immoweb before linking adverts from another software package. New estate references can create separate adverts. Linked connection identities and environments are fixed. This connector never resets the full portfolio or purchases Rocket Boosts.
+Agree an existing-portfolio migration with Immoweb before linking adverts from another software package. New estate references can create separate adverts. Linked connection identities and environments are fixed. This connector never resets the full portfolio.
 
-API contract: [official Immoweb developer portal](https://developer.immoweb.be/), Classifieds Pipeline v3.9.23 and User Management v1.
+## Rocket Boost
+
+Ask Immoweb to enable the [Visibility API](https://developer.immoweb.be/resources/classifieds/visibility/1) on the TEST API key, then on production after integration acceptance. It uses the same PRO authentication and the classified UUID returned by Pipeline.
+
+Enable **Allow Rocket Boost purchases** in Immoweb Settings. A Settings administrator can refresh eligibility in the property's first tab, select **Activate Rocket Boost**, review the property and agency, and explicitly confirm activation. Normal property edits never purchase a Boost. Immoweb sets the price and duration; the API does not quote a price.
+
+The existing scheduled worker records each purchase before sending it, refreshes eligibility, and submits activation once. It preserves the purchase reference for billing support. A timeout or interrupted submission blocks another purchase until the outcome is reconciled. **Check with Immoweb** refreshes current and previous boost periods; observing an active Boost resolves the pending activation, but an absent active Boost alone cannot prove that no purchase occurred. Only use **Confirm not purchased** after verifying this with Immoweb. Disabling the connection or Rocket Boost cancels purchases that have not yet been submitted.
+
+**Purchase history**, **Immoweb boost periods** and **Monthly consumption** are available in Immoweb Settings. Boost periods include activations made outside Odoo and are retrieved when refreshing a property's Boost status. Consumption shows used, free, billed and remaining quantities, promotion allowances, the import date and whether the month is estimated or invoiced. Figures include updates through the day before import and cannot guarantee that an activation will be free.
+
+API contract: [official Immoweb developer portal](https://developer.immoweb.be/), Classifieds Pipeline v3.9.23, User Management v1 and Visibility v1.1.0.
