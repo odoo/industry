@@ -1,0 +1,146 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- x_service_log -->
+    <record id="x_slot_id_field" model="ir.model.fields">
+        <field name="name">x_slot_id</field>
+        <field name="field_description">Shift</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">planning.slot</field>
+        <field name="required" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="on_delete">cascade</field>
+        <field name="index">btree</field>
+    </record>
+    <record id="x_lead_id_field" model="ir.model.fields">
+        <field name="name">x_lead_id</field>
+        <field name="field_description">Opportunity</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">crm.lead</field>
+        <field name="related">x_slot_id.sale_order_id.opportunity_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="on_delete">set null</field>
+        <field name="index">btree</field>
+    </record>
+    <record id="x_name_field" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="field_description">Name</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">char</field>
+        <field name="related">x_lead_id.name</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
+    <record id="x_stage_id_field" model="ir.model.fields">
+        <field name="name">x_stage_id</field>
+        <field name="field_description">Opportunity Stage</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">crm.stage</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_user_id_field" model="ir.model.fields">
+        <field name="name">x_user_id</field>
+        <field name="field_description">User</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.users</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_company_id_field" model="ir.model.fields">
+        <field name="name">x_company_id</field>
+        <field name="field_description">Company</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.company</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_start_datetime_field" model="ir.model.fields">
+        <field name="name">x_start_datetime</field>
+        <field name="field_description">Start Time</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">datetime</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_end_datetime_field" model="ir.model.fields">
+        <field name="name">x_end_datetime</field>
+        <field name="field_description">End Time</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">datetime</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_start_latitude_field" model="ir.model.fields">
+        <field name="name">x_start_latitude</field>
+        <field name="field_description">Start Latitude</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">float</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_start_longitude_field" model="ir.model.fields">
+        <field name="name">x_start_longitude</field>
+        <field name="field_description">Start Longitude</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">float</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_end_latitude_field" model="ir.model.fields">
+        <field name="name">x_end_latitude</field>
+        <field name="field_description">End Latitude</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">float</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_end_longitude_field" model="ir.model.fields">
+        <field name="name">x_end_longitude</field>
+        <field name="field_description">End Longitude</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">float</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_start_location_url_field" model="ir.model.fields">
+        <field name="name">x_start_location_url</field>
+        <field name="field_description">Start Location</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">char</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+        <field name="depends">x_start_latitude, x_start_longitude</field>
+        <field name="compute"><![CDATA[
+for record in self: record['x_start_location_url'] = 'https://maps.google.com?q=%s,%s' % (record.x_start_latitude, record.x_start_longitude) if (record.x_start_latitude or record.x_start_longitude) else False
+]]></field>
+    </record>
+    <record id="x_end_location_url_field" model="ir.model.fields">
+        <field name="name">x_end_location_url</field>
+        <field name="field_description">End Location</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">char</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+        <field name="depends">x_end_latitude, x_end_longitude</field>
+        <field name="compute"><![CDATA[
+for record in self: record['x_end_location_url'] = 'https://maps.google.com?q=%s,%s' % (record.x_end_latitude, record.x_end_longitude) if (record.x_end_latitude or record.x_end_longitude) else False
+]]></field>
+    </record>
+    <record id="x_duration_field" model="ir.model.fields">
+        <field name="name">x_duration</field>
+        <field name="field_description">Duration</field>
+        <field name="model_id" ref="x_service_log_model"/>
+        <field name="ttype">float</field>
+        <field name="readonly" eval="True"/>
+        <field name="depends">x_start_datetime, x_end_datetime</field>
+        <field name="compute"><![CDATA[
+for record in self: record['x_duration'] = (record.x_end_datetime - record.x_start_datetime).total_seconds() / 3600 if (record.x_start_datetime and record.x_end_datetime) else 0.0
+]]></field>
+    </record>
+
+    <!-- crm.lead -->
+    <record id="x_service_log_ids_field_crm_lead" model="ir.model.fields">
+        <field name="name">x_service_log_ids</field>
+        <field name="field_description">Service Logs</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="ttype">one2many</field>
+        <field name="relation">x_service_log</field>
+        <field name="relation_field">x_lead_id</field>
+    </record>
+</odoo>
