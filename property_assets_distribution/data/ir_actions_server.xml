@@ -67,7 +67,7 @@ for record in (records or []):
         # Share distribution
         if dist_key.x_based_on == "Shares" and period_start:
             for ratio in dist_key.x_ratio_ids:
-                if not ratio.x_ratio: continue
+                if ratio.x_ratio <= 0: continue
                 for account in ratio.x_property_ratios.x_account_ids:
                     acc_start, acc_end = account.x_start_date, account.x_end_date
                     if acc_start <= period_end and (not acc_end or period_start <= acc_end):
@@ -83,8 +83,8 @@ for record in (records or []):
                     if not acc_start or acc_start > period_end or (acc_end and acc_end <= period_start): continue
                     mrostart = findClosestMeterReading(readings, acc_start)
                     mroend = findClosestMeterReading(readings, acc_end)
-                    if mrostart.x_date < mroend.x_date:
-                        analytic_distribution[account.id] = abs(mroend.x_quantity - mrostart.x_quantity)
+                    if mrostart.x_date < mroend.x_date and (meter_reading_diff := abs(mroend.x_quantity - mrostart.x_quantity)) > 0:
+                        analytic_distribution[account.id] = meter_reading_diff
         # Outcome
         if (total_ratio := sum(analytic_distribution.values())):
             for key in analytic_distribution: analytic_distribution[key] *= 100 / total_ratio
