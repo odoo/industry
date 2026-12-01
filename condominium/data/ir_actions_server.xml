@@ -4,17 +4,15 @@
         <field name="name">Condominium: Split SO per Owner</field>
         <field name="state">code</field>
         <field name="model_id" ref="sale.model_sale_order"/>
-        <field name="code"><![CDATA[# Get distribution ratios
-if (total_ratio := sum(r.x_ratio for r in record.x_distribution_key.x_ratio_ids)) == 0: raise UserError("Cannot split the Sales Orders because there is no distribution key or the total ratio is null.")
-for owner in env['res.partner'].search([('x_companies', '=', record.company_id.id)]):  # One SO per owner
-    new_so = record.copy({'order_line': False, 'x_source_sales_order': record.id, 'partner_id': owner.id, 'partner_invoice_id': owner.id})
+        <field name="code"><![CDATA[ratios = record.x_distribution_key.x_ratio_ids.filtered(lambda r: r.x_ratio > 0)
+if (total_ratio := sum(r.x_ratio for r in ratios)) == 0: raise UserError("Cannot split the Sales Orders because there is no distribution key or the total ratio is null.")
+for owner in set(ratios.x_owner):  # One SO per owner
     new_so_lines = []
-    for sol in record.order_line: # The lines are re-created using the distribution key and the analytic account corresponding to the property is set
-        for distribution_ratio_line in record.x_distribution_key.x_ratio_ids:
-            if distribution_ratio_line.x_owner.id == owner.id:
-                account = env['account.analytic.account'].search([('partner_id', '=', distribution_ratio_line.x_owner.id), ('x_property', '=', distribution_ratio_line.x_property_ratios.id), ('x_end_date', '=', False)], limit=1)
-                new_so_lines.append((0, 0, {'order_id': record.id, 'product_id': sol.product_id.id, 'name': sol.name, 'product_uom_qty': sol.product_uom_qty, 'product_uom_id': sol.product_uom_id.id, 'price_unit': sol.price_unit * distribution_ratio_line.x_ratio / total_ratio, 'tax_ids': sol.tax_ids, 'discount': sol.discount, 'analytic_distribution': {account.id: 100} }))
-    new_so.write({'order_line': new_so_lines})
+    for distribution_ratio_line in ratios.filtered(lambda l: l.x_owner == owner):
+        account = env['account.analytic.account'].search([('partner_id', '=', distribution_ratio_line.x_owner.id), ('x_property', '=', distribution_ratio_line.x_property_ratios.id), ('x_end_date', '=', False)], limit=1)
+        for sol in record.order_line: # The lines are re-created using the distribution key and the analytic account corresponding to the property is set
+            new_so_lines.append((0, 0, {'order_id': record.id, 'product_id': sol.product_id.id, 'name': sol.name, 'product_uom_qty': sol.product_uom_qty, 'product_uom_id': sol.product_uom_id.id, 'price_unit': sol.price_unit * distribution_ratio_line.x_ratio / total_ratio, 'tax_ids': sol.tax_ids, 'discount': sol.discount, 'analytic_distribution': {account.id: 100} }))
+    if new_so_lines: record.copy({'order_line': new_so_lines, 'x_source_sales_order': record.id, 'partner_id': owner.id, 'partner_invoice_id': owner.id})
 record.write({'state': 'cancel'})
 ]]>        </field>
     </record>
