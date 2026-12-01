@@ -12,7 +12,6 @@
         'project_purchase',
         'project_timesheet_forecast_sale',
         'sale_crm',
-        'sale_margin',
         'sale_purchase_stock',
         'spreadsheet_sale_management',
         'web_studio',
