@@ -45,12 +45,10 @@ class ResConfigSettings(models.TransientModel):
         self.ensure_one()
         backend = self._immoweb_backend(self.company_id, create=True)
         backend._assert_admin()
-        values = {}
-        for key in self._immoweb_settings_fields():
-            if key == "last_error":
-                continue
-            value = self["immoweb_" + key]
-            values[key] = value
+        values = {
+            key: self["immoweb_" + key]
+            for key in self._immoweb_settings_fields() if key != "last_error"
+        }
         # Never overwrite a refresh token rotated after this Settings form opened.
         # Tokens are only entered here; current stored tokens are not sent to the UI.
         for key in ("access_token", "refresh_token"):

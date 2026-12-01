@@ -1,6 +1,6 @@
-from odoo import _, api, fields, models, Command
-
+from odoo import Command, _, api, fields, models
 from odoo.fields import Domain
+
 from odoo.addons.immoweb_connector.property_constants import PROPERTY_TYPES
 
 

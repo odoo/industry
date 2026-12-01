@@ -26,8 +26,6 @@ On installation, existing extra property photos are copied once into the native 
 
 Commit both `immoweb_connector` and `immoweb_website_sale` to the Odoo.sh repository, then install **Properties eCommerce**. Normal Odoo website publication and product/company access rules apply. The bridge grants visitors read access to the static property-type catalogue only; it does not expose API credentials, request logs or accounting accounts.
 
-Installation and local service startup are deployment steps. Functional and browser testing are left to the user.
-
 ## Optional demo data
 
 With Odoo demo data enabled, this add-on supplies twelve sample properties and twenty-seven native gallery photos. Eleven listings are published on the demo website and one remains an incomplete draft. Immoweb publication starts disabled. The sample catalogue covers sales and monthly rentals, multiple property types, a reserved listing and a hidden-address example. Photo sources are documented in `demo/image_sources.json`.

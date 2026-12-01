@@ -37,7 +37,7 @@ Install this Python add-on from the Odoo.sh Git repository. Dependencies are sta
 
 In **Settings → Immoweb**, select TEST or production and enter the partner API key, registered agency reference and software name. Enter an authorized Immoweb PRO login or a refresh token. Token refresh is automatic; blank token inputs preserve stored tokens. Enable automatic publishing once ready.
 
-Product mapping is built in; no model selection or field mapping is needed in Settings. Extend `product.product._immoweb_payload()` when adding another Immoweb attribute. The obsolete generic mapping model and editor have been removed.
+Product mapping is built in. Extend `product.product._immoweb_payload()` when adding another Immoweb attribute.
 
 ## Updates and withdrawal
 
@@ -57,14 +57,4 @@ Settings and request history are restricted to Settings administrators. Property
 
 Agree an existing-portfolio migration with Immoweb before linking adverts from another software package. New estate references can create separate adverts. Linked connection identities and environments are fixed. This connector never resets the full portfolio or purchases Rocket Boosts.
 
-## Development status
-
-This is a Python add-on for Odoo.sh 20.0, installed through a Git repository. It requires a Python-capable Odoo deployment. The optional website bridge supplies a demo catalogue with illustrative photos.
-
-The add-ons were installed and upgraded in a local Odoo 20 demo database. Functional, browser and live API testing remain pending. Immoweb TEST credentials and software-provider onboarding are required before exercising publication.
-
-Contract: [official Immoweb developer portal](https://developer.immoweb.be/) and the downloaded Pipeline 3.9.23 specification.
-
-## Upgrading to 20.0.5
-
-The migration preserves connections, credentials, listing references and request history. Existing generic mappings, custom publication filters or payload defaults must first be ported to product hooks; the migration stops rather than silently discard them. The standard property-type catalogue now uses Odoo's CSV data loader, retaining its external IDs and protection from updates.
+API contract: [official Immoweb developer portal](https://developer.immoweb.be/), Classifieds Pipeline v3.9.23 and User Management v1.

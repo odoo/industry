@@ -12,7 +12,6 @@ COUNTRY_ALPHA3 = {
 }
 
 
-
 class ImmowebPropertyType(models.Model):
     _name = "immoweb.property.type"
     _description = "Immoweb Property Subtype"

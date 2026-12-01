@@ -4,8 +4,8 @@ import uuid
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from ..utils import fingerprint
 from ..property_constants import PUBLICATION_DOMAIN
+from ..utils import fingerprint
 
 
 class ImmowebBackend(models.Model):

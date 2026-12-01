@@ -1,4 +1,7 @@
 def post_init_hook(env):
+    env["ir.model.data"].search([
+        ("module", "=", "immoweb_website_sale"), ("model", "=", "product.public.category"),
+    ]).write({"noupdate": True})
     products = env["product.template"].with_context(active_test=False).search([("immoweb_is_property", "=", True)])
     products._sync_property_categories()
     for product in products:

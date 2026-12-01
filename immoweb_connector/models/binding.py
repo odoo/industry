@@ -275,7 +275,6 @@ class ImmowebBinding(models.Model):
                 self.env.cr.commit()
 
 
-
 class ImmowebRequest(models.Model):
     _name = "immoweb.request"
     _description = "Immoweb Request History"
