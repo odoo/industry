@@ -1,6 +1,6 @@
 {
     'name': 'Solar Energy Systems',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Construction',
     'depends': [
         'account_followup',
@@ -14,6 +14,7 @@
         'project_sms',
         'sale_crm',
         'sale_purchase',
+        'service_logs',
         'stock_landed_costs',
         'web_studio',
         'website_crm',
