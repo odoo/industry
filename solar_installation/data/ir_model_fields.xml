@@ -13,4 +13,27 @@
         <field name="ttype">date</field>
         <field name="related">lot_id.x_warranty_date</field>
     </record>
+    <record id="x_field_service_count_field_crm_lead" model="ir.model.fields">
+        <field name="name">x_field_service_count</field>
+        <field name="field_description">Field Service Count</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="ttype">integer</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="depends">order_ids</field>
+        <field name="compute"><![CDATA[
+counts = dict(self.env['planning.slot']._read_group([('sale_order_id.opportunity_id', 'in', self.ids)], ['sale_order_id.opportunity_id'], ['__count']))
+for lead in self: lead['x_field_service_count'] = counts.get(lead, 0)
+]]></field>
+    </record>
+    <record id="x_opportunity_id_field_planning_slot" model="ir.model.fields">
+        <field name="name">x_opportunity_id</field>
+        <field name="field_description">Opportunity</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">crm.lead</field>
+        <field name="related">sale_order_id.opportunity_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
 </odoo>
