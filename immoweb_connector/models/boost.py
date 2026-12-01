@@ -56,8 +56,7 @@ class ImmowebBinding(models.Model):
             raise UserError(_("Wait for Immoweb to publish the listing and return its classified UUID."))
 
     def _refresh_boost_status(self, client=None):
-        for backend in self.backend_id:
-            bindings = self.filtered(lambda binding: binding.backend_id == backend)
+        for backend, bindings in self.grouped("backend_id").items():
             for binding in bindings:
                 binding._check_boost_connection()
             connection = client or ImmowebClient(backend)
@@ -121,7 +120,7 @@ class ImmowebBinding(models.Model):
         if self.boost_request_id.state in ("queued", "sending", "uncertain"):
             raise UserError(_("Resolve the previous activation before purchasing another Boost."))
         purchase = self.env["immoweb.boost"].sudo().create({
-            "binding_id": self.id, "classified_id": self.classified_id, "requested_by": self.env.uid,
+            "binding_id": self.id, "classified_id": self.classified_id,
         })
         self.sudo().boost_request_id = purchase
         self._trigger_dispatch()
@@ -137,7 +136,6 @@ class ImmowebBoost(models.Model):
     binding_id = fields.Many2one("immoweb.binding", required=True, readonly=True, ondelete="restrict", index=True)
     company_id = fields.Many2one(related="binding_id.company_id", store=True, index=True)
     classified_id = fields.Char(required=True, readonly=True)
-    requested_by = fields.Many2one("res.users", required=True, readonly=True, ondelete="restrict")
     state = fields.Selection([
         ("queued", "Queued"), ("sending", "Submitting"), ("done", "Activated"),
         ("uncertain", "Outcome unknown"), ("failed", "Not activated"), ("reviewed", "Confirmed not purchased"),

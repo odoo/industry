@@ -2,7 +2,7 @@
     "name": "Properties",
     "author": "Odoo S.A.",
     "summary": "Publish property products on Immoweb and mirror Odoo changes",
-    "version": "20.0.6.0.0",
+    "version": "20.0.6.0.1",
     "category": "Sales/Real Estate",
     "license": "LGPL-3",
     "depends": ["base_setup", "base_automation", "sale_management", "sale_crm"],

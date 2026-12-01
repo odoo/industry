@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_immoweb_boost_period_list" model="ir.ui.view">
+        <field name="name">immoweb.boost.period.list</field>
+        <field name="model">immoweb.boost.period</field>
+        <field name="arch" type="xml">
+            <list string="Immoweb boost periods" create="0" edit="0" delete="0">
+                <field name="binding_id" column_invisible="context.get('hide_property', False)"/>
+                <field name="start_at"/>
+                <field name="end_at"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
     <record id="view_immoweb_boost_activation" model="ir.ui.view">
         <field name="name">immoweb.binding.boost.activation</field>
         <field name="model">immoweb.binding</field>
@@ -33,7 +45,7 @@
             <list string="Rocket Boost purchases" create="0" delete="0" decoration-danger="state == 'uncertain'" decoration-success="state == 'done'">
                 <field name="create_date" string="Requested at"/>
                 <field name="binding_id"/>
-                <field name="requested_by"/>
+                <field name="create_uid" string="Requested by"/>
                 <field name="state" widget="badge"/>
                 <field name="boost_id"/>
                 <field name="message" optional="hide"/>
@@ -60,7 +72,7 @@
                             <field name="boost_id"/>
                         </group>
                         <group>
-                            <field name="requested_by"/>
+                            <field name="create_uid" string="Requested by"/>
                             <field name="create_date" string="Requested at"/>
                             <field name="submitted_at"/>
                             <field name="write_uid" string="Last updated by"/>
@@ -69,12 +81,7 @@
                     </group>
                     <field name="message" nolabel="1" invisible="not message"/>
                     <separator string="Immoweb boost periods for this listing"/>
-                    <field name="period_ids" nolabel="1">
-                        <list create="0" edit="0" delete="0">
-                            <field name="start_at"/>
-                            <field name="end_at"/>
-                        </list>
-                    </field>
+                    <field name="period_ids" nolabel="1" context="{'list_view_ref': 'immoweb_connector.view_immoweb_boost_period_list', 'hide_property': True}"/>
                 </sheet>
             </form>
         </field>
@@ -85,7 +92,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="binding_id"/>
-                <field name="requested_by"/>
+                <field name="create_uid" string="Requested by"/>
                 <field name="boost_id"/>
                 <filter name="uncertain" string="Unknown outcome" domain="[('state', '=', 'uncertain')]"/>
                 <filter name="queued" string="Queued" domain="[('state', '=', 'queued')]"/>
@@ -96,18 +103,6 @@
         <field name="name">Rocket Boost purchases</field>
         <field name="res_model">immoweb.boost</field>
         <field name="view_mode">list,form</field>
-    </record>
-    <record id="view_immoweb_boost_period_list" model="ir.ui.view">
-        <field name="name">immoweb.boost.period.list</field>
-        <field name="model">immoweb.boost.period</field>
-        <field name="arch" type="xml">
-            <list string="Immoweb boost periods" create="0" edit="0" delete="0">
-                <field name="binding_id"/>
-                <field name="start_at"/>
-                <field name="end_at"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-            </list>
-        </field>
     </record>
     <record id="action_immoweb_boost_periods" model="ir.actions.act_window">
         <field name="name">Immoweb boost periods</field>
@@ -124,10 +119,10 @@
             <form string="Rocket Boost consumption">
                 <group>
                     <field name="backend_id" options="{'no_open': True}"/>
-                    <field name="month" placeholder="YYYY-MM"/>
+                    <field name="period" options="{'min_precision': 'months', 'max_precision': 'months'}"/>
                 </group>
-                <field name="reported_month" invisible="1"/>
-                <group invisible="not checked_at or reported_month != month">
+                <field name="reported_period" invisible="1"/>
+                <group invisible="not checked_at or reported_period != period">
                     <group string="Monthly consumption">
                         <field name="used"/>
                         <field name="free"/>

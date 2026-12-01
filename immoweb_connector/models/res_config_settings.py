@@ -58,27 +58,23 @@ class ResConfigSettings(models.TransientModel):
         backend.write(values)
         backend.action_apply()
 
-    def action_immoweb_status(self):
+    def _save_immoweb_settings(self):
         self.ensure_one()
         self.execute()
-        return self._immoweb_backend(self.company_id, create=True).action_open_bindings()
+        return self._immoweb_backend(self.company_id, create=True)
+
+    def action_immoweb_status(self):
+        return self._save_immoweb_settings().action_open_bindings()
 
     def action_immoweb_products(self):
-        self.ensure_one()
-        self.execute()
+        self._save_immoweb_settings()
         return self.env["ir.actions.actions"]._for_xml_id("immoweb_connector.action_property_products")
 
     def action_immoweb_boosts(self):
-        self.ensure_one()
-        self.execute()
-        return self._immoweb_backend(self.company_id, create=True).action_open_boosts()
+        return self._save_immoweb_settings().action_open_boosts()
 
     def action_immoweb_boost_consumption(self):
-        self.ensure_one()
-        self.execute()
-        return self._immoweb_backend(self.company_id, create=True).action_boost_consumption()
+        return self._save_immoweb_settings().action_boost_consumption()
 
     def action_immoweb_boost_periods(self):
-        self.ensure_one()
-        self.execute()
-        return self._immoweb_backend(self.company_id, create=True).action_open_boosts(periods=True)
+        return self._save_immoweb_settings().action_open_boosts(periods=True)
