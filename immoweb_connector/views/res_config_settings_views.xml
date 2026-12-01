@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_immoweb" model="ir.ui.view">
+        <field name="name">res.config.settings.immoweb</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Immoweb" name="immoweb_connector" groups="base.group_system">
+                    <block title="Connection" name="immoweb_connection">
+                        <setting string="Automatic publishing" help="Maintain property information in Odoo. Saved changes are sent to Immoweb after the Odoo transaction commits." company_dependent="1">
+                            <field name="immoweb_enabled"/>
+                        </setting>
+                        <setting string="Environment" help="Use the API credentials supplied by Immoweb for the selected environment." company_dependent="1">
+                            <field name="immoweb_environment"/>
+                        </setting>
+                        <setting string="API key" help="Partner API key issued by Immoweb for your software." company_dependent="1">
+                            <field name="immoweb_api_key" password="True" autocomplete="off"/>
+                        </setting>
+                        <setting string="Agency reference" help="The agency reference registered with Immoweb for this software connection." company_dependent="1">
+                            <field name="immoweb_offerer_id"/>
+                        </setting>
+                        <setting string="Software name" help="The source system name agreed with Immoweb." company_dependent="1">
+                            <field name="immoweb_source_system"/>
+                        </setting>
+                    </block>
+                    <block title="Authentication" name="immoweb_authentication">
+                        <setting string="Immoweb PRO account" help="Authenticate with the PRO user authorized to manage this agency's listings." company_dependent="1">
+                            <div class="content-group mt-3">
+                                <div class="mb-3">
+                                    <label for="immoweb_auth_username" string="Email" class="d-block mb-1"/>
+                                    <field name="immoweb_auth_username" placeholder="agent@example.be" class="w-100"/>
+                                </div>
+                                <div>
+                                    <label for="immoweb_auth_password" string="Password" class="d-block mb-1"/>
+                                    <field name="immoweb_auth_password" password="True" autocomplete="new-password" class="w-100"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Token authentication" help="Alternatively, enter a refresh token. Leave these fields blank to keep stored tokens. Tokens are refreshed automatically." company_dependent="1">
+                            <div class="content-group mt-3">
+                                <div class="mb-3">
+                                    <label for="immoweb_refresh_token" string="New refresh token" class="d-block mb-1"/>
+                                    <field name="immoweb_refresh_token" password="True" autocomplete="off" class="w-100"/>
+                                </div>
+                                <div>
+                                    <label for="immoweb_access_token" string="New access token (optional)" class="d-block mb-1"/>
+                                    <field name="immoweb_access_token" password="True" autocomplete="off" class="w-100"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Property products" name="immoweb_synchronization">
+                        <setting string="Properties in your product catalogue" help="Open a product, mark it as a property listing, and complete its Immoweb tab. Prices, taxes and accounting use the standard product configuration." company_dependent="1">
+                            <button name="action_immoweb_products" type="object" string="Open property products" class="btn-link" icon="fa-building"/>
+                        </setting>
+                        <setting string="Publication status" help="View queued updates, Immoweb processing results, and rejected changes." company_dependent="1">
+                            <button name="action_immoweb_status" type="object" string="Open synchronization status" class="btn-link" icon="fa-exchange"/>
+                            <div class="text-danger mt8" invisible="not immoweb_last_error">
+                                <field name="immoweb_last_error" readonly="1" nolabel="1"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

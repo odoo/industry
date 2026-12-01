@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_immoweb" model="ir.ui.view">
+        <field name="name">product.template.form.immoweb</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='options']" position="inside">
+                <span class="d-inline-flex">
+                    <field name="immoweb_is_property" widget="boolean_checkbox" class="w-auto"/>
+                    <label for="immoweb_is_property"/>
+                </span>
+            </xpath>
+            <xpath expr="//sheet/notebook/page[1]" position="before">
+                <page string="Immoweb" name="immoweb_property" invisible="not immoweb_is_property">
+                    <field name="immoweb_ready" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="not immoweb_issues">
+                        <strong>Complete your property</strong>
+                        <field name="immoweb_issues" nolabel="1" readonly="1" class="mb-0"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not immoweb_last_error">
+                        <field name="immoweb_last_error" nolabel="1" readonly="1" class="mb-0"/>
+                    </div>
+                    <group>
+                        <group string="Publication" name="immoweb_publication">
+                            <field name="immoweb_publish" widget="boolean_toggle"/>
+                            <field name="immoweb_state" widget="badge" readonly="1"/>
+                            <field name="immoweb_transaction" required="immoweb_is_property"/>
+                            <field name="immoweb_market_status" required="immoweb_is_property"/>
+                            <field name="immoweb_language" required="immoweb_is_property"/>
+                            <field name="immoweb_agent_id" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" required="immoweb_is_property"/>
+                            <field name="immoweb_listing_url" widget="url" readonly="1" invisible="not immoweb_listing_url"/>
+                        </group>
+                        <group string="Property and price" name="immoweb_pricing">
+                            <field name="immoweb_estate_type" required="immoweb_is_property"/>
+                            <field name="immoweb_subtype_id" required="immoweb_is_property" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="list_price" id="immoweb_sale_price" string="Sales price" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="immoweb_transaction == 'RENT'"/>
+                            <field name="list_price" id="immoweb_rent_price" string="Monthly rent" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="immoweb_transaction != 'RENT'"/>
+                            <field name="taxes_id" widget="many2many_tags" context="{'default_type_tax_use': 'sale'}"/>
+                            <field name="immoweb_charges" invisible="immoweb_transaction != 'RENT'"/>
+                            <field name="immoweb_cadastral_income" invisible="immoweb_transaction != 'BUY'"/>
+                            <div class="text-muted" colspan="2">Uses the product's standard sales price and taxes. Rental prices are monthly. Accounting exchange rates convert other currencies to EUR for Immoweb.</div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Address" name="immoweb_address">
+                            <field name="immoweb_street"/>
+                            <field name="immoweb_house_number"/>
+                            <field name="immoweb_box"/>
+                            <field name="immoweb_zip"/>
+                            <field name="immoweb_city"/>
+                            <field name="immoweb_country_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="immoweb_floor" invisible="immoweb_estate_type in ('PLOT', 'AGRICULTURE_FORESTRY')"/>
+                            <field name="immoweb_show_address"/>
+                        </group>
+                        <group string="Property details" name="immoweb_details">
+                            <field name="immoweb_living_area"/>
+                            <field name="immoweb_land_area"/>
+                            <field name="immoweb_bedrooms"/>
+                            <field name="immoweb_bathrooms"/>
+                            <field name="immoweb_rooms"/>
+                            <field name="immoweb_facades"/>
+                            <field name="immoweb_condition"/>
+                            <field name="immoweb_year"/>
+                        </group>
+                    </group>
+                    <separator string="Listing description"/>
+                    <div name="immoweb_description" class="w-100 mb-4">
+                        <field name="description_sale" nolabel="1" class="w-100" placeholder="Describe the property. This is the standard product sales description."/>
+                    </div>
+                    <group string="Energy certificate" name="immoweb_energy">
+                        <group>
+                            <field name="immoweb_has_epc"/>
+                            <field name="immoweb_epc_number" invisible="not immoweb_has_epc"/>
+                            <field name="immoweb_epc_label" invisible="not immoweb_has_epc"/>
+                        </group>
+                        <group invisible="not immoweb_has_epc">
+                            <field name="immoweb_epc_consumption"/>
+                            <field name="immoweb_epc_total"/>
+                            <field name="immoweb_co2"/>
+                        </group>
+                    </group>
+                    <group string="Photos" name="immoweb_photos">
+                        <div class="text-muted" colspan="2">The product image above is the main listing photo. Add further photos below in display order.</div>
+                        <field name="immoweb_image_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="image_1920" widget="image" options="{'size': [90, 70]}"/>
+                                <field name="name" placeholder="Photo caption"/>
+                            </list>
+                            <form string="Property photo">
+                                <group>
+                                    <field name="name"/>
+                                    <field name="image_1920" widget="image"/>
+                                </group>
+                            </form>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='sales']//field[@name='description_sale']" position="attributes">
+                <attribute name="invisible">immoweb_is_property</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_search_immoweb" model="ir.ui.view">
+        <field name="name">product.template.search.immoweb</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="immoweb_properties" string="Properties" domain="[('immoweb_is_property', '=', True)]"/>
+                <filter name="immoweb_to_publish" string="For Immoweb" domain="[('immoweb_is_property', '=', True), ('immoweb_publish', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_property_products" model="ir.actions.act_window">
+        <field name="name">Property products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('immoweb_is_property', '=', True)]</field>
+        <field name="context">{'default_immoweb_is_property': True, 'default_sale_ok': True, 'default_purchase_ok': False, 'default_is_storable': False}</field>
+    </record>
+</odoo>

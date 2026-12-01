@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_quick_facts" name="Property quick facts">
+        <div class="d-flex flex-wrap align-items-center gap-4 o_property_quick_facts">
+            <span t-if="product.immoweb_living_area" class="d-inline-flex align-items-center gap-2" title="Usable area">
+                <i class="oi oi-lg" data-icon="square_foot" aria-hidden="true"/>
+                <span><strong t-field="product.immoweb_living_area"/> m²</span>
+                <span class="visually-hidden">usable area</span>
+            </span>
+            <span t-if="product.immoweb_bedrooms" class="d-inline-flex align-items-center gap-2" title="Bedrooms">
+                <i class="oi oi-lg" data-icon="bed" aria-hidden="true"/>
+                <strong t-field="product.immoweb_bedrooms"/>
+                <span class="visually-hidden">bedrooms</span>
+            </span>
+            <span t-if="product.immoweb_bathrooms" class="d-inline-flex align-items-center gap-2" title="Bathrooms">
+                <i class="oi oi-lg" data-icon="bathtub" aria-hidden="true"/>
+                <strong t-field="product.immoweb_bathrooms"/>
+                <span class="visually-hidden">bathrooms</span>
+            </span>
+            <span t-if="product.immoweb_has_epc" class="d-inline-flex align-items-center gap-2" title="EPC / PEB label">
+                <i class="oi oi-lg" data-icon="eco" aria-hidden="true"/>
+                <strong t-field="product.immoweb_epc_label"/>
+                <span class="visually-hidden">EPC / PEB label</span>
+            </span>
+        </div>
+    </template>
+    <template id="property_summary" name="Property summary">
+        <div class="mb-4 o_property_summary">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge rounded-pill text-bg-primary" t-field="product.immoweb_transaction"/>
+                <span class="badge rounded-pill text-bg-light border" t-field="product.immoweb_market_status"/>
+                <span t-if="product.immoweb_subtype_id" class="badge rounded-pill text-bg-light border" t-field="product.immoweb_subtype_id.name"/>
+            </div>
+            <p class="text-muted mb-2">
+                <t t-if="product.immoweb_show_address and product.immoweb_street">
+                    <span t-field="product.immoweb_street"/>
+                    <span t-field="product.immoweb_house_number"/>
+                    <t t-if="product.immoweb_box"> / <span t-field="product.immoweb_box"/></t>
+                    <br/>
+                </t>
+                <span t-field="product.immoweb_zip"/>
+                <span t-field="product.immoweb_city"/>
+                <t t-if="product.immoweb_country_id"> · <span t-field="product.immoweb_country_id.name"/></t>
+            </p>
+            <div class="small">
+                <t t-call="immoweb_website_sale.property_quick_facts"/>
+            </div>
+        </div>
+    </template>
+    <template id="property_product_page" inherit_id="website_sale.product" name="Property product page">
+        <xpath expr="//article/t[@t-call='website_sale.product_title']" position="after">
+            <t t-if="product.immoweb_is_property" t-call="immoweb_website_sale.property_summary"/>
+        </xpath>
+        <xpath expr="//div[@id='o_wsale_product_cta_section']" position="before">
+            <p t-if="product.immoweb_is_property and product.immoweb_transaction == 'RENT' and product.immoweb_charges" class="text-muted small mb-3">
+                Monthly charges: <span t-field="product.immoweb_charges" t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"/>
+            </p>
+        </xpath>
+        <xpath expr="//div[@id='product_full_description']" position="before">
+            <section t-if="product.immoweb_is_property" class="container py-4 mb-4" id="property_listing_details">
+                <div class="row g-4 g-lg-5">
+                    <div class="col-lg-6" t-if="product.description_sale">
+                        <h2 class="h4 mb-3">About this property</h2>
+                        <div t-field="product.description_sale"/>
+                    </div>
+                    <div class="col-lg-6">
+                        <t t-foreach="product._website_property_sections()" t-as="section">
+                            <div class="mb-4">
+                                <h2 class="h4 mb-3" t-out="section[0]"/>
+                                <dl class="row g-0 border-top mb-0">
+                                    <t t-foreach="section[1]" t-as="detail">
+                                        <dt class="col-6 py-2 pe-2 border-bottom fw-normal text-muted" t-out="detail[0]"/>
+                                        <dd class="col-6 py-2 border-bottom mb-0 text-end" t-out="detail[1]"/>
+                                    </t>
+                                </dl>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+    <template id="property_product_price" inherit_id="website_sale.product_price" name="Property monthly price">
+        <xpath expr="//div[@name='product_price']" position="inside">
+            <small t-if="product.immoweb_is_property and product.immoweb_transaction == 'RENT'" class="text-muted ms-1">/ month</small>
+        </xpath>
+    </template>
+    <template id="property_product_enquiry" inherit_id="website_sale.cta_wrapper" name="Property enquiry button" priority="90">
+        <xpath expr="//div[@id='contact_us_wrapper']/a" position="replace">
+            <a t-att-href="product._property_enquiry_url() if product.immoweb_is_property else website._get_contact_us_url(combination_info.get('display_name', ''))" class="btn btn-primary flex-grow-1 w-100">
+                <span t-if="product.immoweb_is_property">Enquire about this property</span>
+                <span t-else="">Contact Us</span>
+            </a>
+        </xpath>
+    </template>
+    <template id="property_product_card_details" inherit_id="website_sale.product_title_and_details" name="Property catalogue details">
+        <xpath expr="//h6" position="after">
+            <div t-if="product.immoweb_is_property" class="small text-muted mb-2">
+                <div class="d-flex flex-wrap gap-2 mb-1">
+                    <span class="badge rounded-pill text-bg-primary" t-field="product.immoweb_transaction"/>
+                    <span t-if="product.immoweb_market_status != 'available'" class="badge rounded-pill text-bg-light border" t-field="product.immoweb_market_status"/>
+                </div>
+                <div t-if="product.immoweb_city" t-field="product.immoweb_city"/>
+                <div class="mt-2"><t t-call="immoweb_website_sale.property_quick_facts"/></div>
+            </div>
+        </xpath>
+    </template>
+    <template id="property_product_card_price" inherit_id="website_sale.products_item" name="Property catalogue monthly price">
+        <xpath expr="//div[hasclass('product_price')]" position="inside">
+            <small t-if="product.immoweb_is_property and product.immoweb_transaction == 'RENT'" class="text-muted ms-1">/ month</small>
+        </xpath>
+    </template>
+    <template id="property_card_enquiry" inherit_id="website_sale.shop_product_buttons" name="Property catalogue enquiry">
+        <xpath expr="//a[hasclass('o_wsale_product_btn_primary')]" position="attributes">
+            <attribute name="t-att-href">product._property_enquiry_url() if product.immoweb_is_property else website._get_contact_us_url(product.with_context(display_default_code=False).display_name)</attribute>
+        </xpath>
+        <xpath expr="//a[hasclass('o_wsale_product_btn_primary')]/span" position="replace">
+            <span class="o_label small ms-1">
+                <t t-if="product.immoweb_is_property">Enquire</t>
+                <t t-else="">Contact Us</t>
+            </span>
+        </xpath>
+    </template>
+</odoo>
