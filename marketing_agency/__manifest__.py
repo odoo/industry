@@ -1,12 +1,13 @@
 {
     'name': 'Marketing Agency',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
         'base_industry_data',
         'contacts',
         'crm_sale_subscription',
+        'documents',
         'event_crm',
         'event_sale',
         'hr',
@@ -40,7 +41,6 @@
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
         'data/crm_tag.xml',
-        'data/install_apps.xml',
     ],
     'demo': [
         'demo/hr_department.xml',
