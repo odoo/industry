@@ -1,6 +1,6 @@
 {
     'name': 'Hardware Store',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Retail',
     'depends': [
         'barcodes',
@@ -45,6 +45,7 @@
         'demo/sale_order_line.xml',
         'demo/sale_order_confirm.xml',
         'demo/function_pickup.xml',
+        'demo/business_flow.xml',
     ],
     'license': 'OEEL-1',
     'assets': {
