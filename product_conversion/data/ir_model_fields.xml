@@ -73,6 +73,13 @@ for wizard in self:
         <field name="model_id" ref="x_model_convert_product_wizard"/>
         <field name="ttype">many2one</field>
         <field name="relation">product.product</field>
+        <field name="readonly">False</field>
+        <field name="store">True</field>
+        <field name="depends">x_picking_id</field>
+        <field name="compute"><![CDATA[
+for wizard in self:
+    wizard['x_product_id'] = [move.product_id.id for move in wizard.x_picking_id.move_ids if move.product_id.is_storable and move.state != 'cancel'][0]
+        ]]></field>
     </record>
     <record id="x_field_convert_product_wizard_move_id" model="ir.model.fields">
         <field name="name">x_move_id</field>
