@@ -242,6 +242,7 @@ class TestEnv(IndustryCase):
                 self._check_dates_are_relative(tree, file_name)
                 self._check_static_values_in_inputs(tree, file_name)
                 self._check_res_config_setting(tree)
+                self._check_x_module_x_industry_settings(tree, file_name)
                 self._check_context_to_stop_mail_sending(tree, file_name)
                 self._check_text_based_xpath(tree, file_name)
                 self._check_portal_login_is_email(tree, file_name)
@@ -504,6 +505,34 @@ class TestEnv(IndustryCase):
             _logger.warning(
                 "One empty line at the end of %s is enough, please remove others.", file_name
             )
+
+    def _check_x_module_x_industry_settings(self, root, file_name):
+        """ `x_module_<name>` and `x_industry_<name>` boolean settings fields
+        install the local module or the industry `<name>` when checked: make
+        sure `<name>` is one, of the right kind. """
+        IrModule = self.env['ir.module.module']
+        for record in root.xpath("//record[@model='ir.model.fields']"):
+            field_name = record.xpath("string(field[@name='name'])")
+            if not field_name.startswith(('x_module_', 'x_industry_')):
+                continue
+            model = self.env.ref(record.xpath("string(field[@name='model_id']/@ref)"), raise_if_not_found=False)
+            if not model or model.model != 'res.config.settings':
+                continue
+            ttype = record.xpath("string(field[@name='ttype'])")
+            if ttype != 'boolean':
+                _logger.warning("%s: the settings field %s must be a boolean, not a %s.", file_name, field_name, ttype)
+            is_x_module = field_name.startswith('x_module_')
+            name = field_name.removeprefix('x_module_' if is_x_module else 'x_industry_')
+            is_industry = IndustryUtils().is_industry(name)
+            is_module = not is_industry and bool(IrModule._get(name))
+            if is_x_module and is_industry:
+                _logger.warning("%s: %s is an industry, name the field x_industry_%s instead of %s.", file_name, name, name, field_name)
+            elif is_x_module and not is_module:
+                _logger.warning("%s: the settings field %s installs the module %s, which does not exist.", file_name, field_name, name)
+            elif not is_x_module and is_module:
+                _logger.warning("%s: %s is a module, not an industry, name the field x_module_%s instead of %s.", file_name, name, name, field_name)
+            elif not is_x_module and not is_industry:
+                _logger.warning("%s: the settings field %s installs the industry %s, which does not exist.", file_name, field_name, name)
 
     def _check_trigger_field_ids_is_set(self, root, file_name):
         for record in root.xpath("//record[@model='base.automation']"):
