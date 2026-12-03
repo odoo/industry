@@ -193,6 +193,12 @@ class TestEnv(IndustryCase):
         manifest_content = None
         xml_files = {}
         with_demo = self.env['ir.module.module'].search_count([('demo', '=', True)], limit=1)
+        manifest = ast.literal_eval(pathlib.Path(path, '__manifest__.py').read_text(encoding='utf-8'))
+        # files loaded as data, wherever they are in the module
+        data_files = set(manifest.get('data', []))
+        # for the data files and the rest: whether they create pricelists / enable the pricelist setting
+        has_pricelist = {'data': False, 'rest': False}
+        pricelist_setting_enabled = {'data': False, 'rest': False}
         for root, dirs, files in os.walk(path):
             # sort the directory by alphabetical order so static directory is read first.
             dirs.sort(reverse=True)
@@ -258,6 +264,9 @@ class TestEnv(IndustryCase):
                     self._check_name_override_on_external_record(tree, file_name, module)
                     if not is_studio_required and file_name != 'ir_module_module_dependency.xml':
                         is_studio_required = self._check_studio(tree, file_name)
+                scope = 'data' if os.path.relpath(file_path, path) in data_files else 'rest'
+                has_pricelist[scope] |= bool(tree.xpath("//record[@model='product.pricelist']"))
+                pricelist_setting_enabled[scope] |= self._is_pricelist_setting_enabled(tree)
                 if root.split('/')[-1] == 'demo':
                     has_main_company_record = has_main_company_record or self._check_main_company_inherit_is_present(tree, file_name, module)
 
@@ -267,6 +276,7 @@ class TestEnv(IndustryCase):
                 "It should change the name and logo of the company to the industry ones.",
                 module,
             )
+        self._check_pricelist_setting(module, has_pricelist, pricelist_setting_enabled)
 
         if manifest_content is None:
             _logger.warning("No __manifest__.py found for module %s.", module)
@@ -283,6 +293,32 @@ class TestEnv(IndustryCase):
             for file in in_use_files - static_files:
                 _logger.warning("No reference found for this file: %s.", file)
             self._check_attachment_usage_in_xml(module, xml_files)
+
+    def _is_pricelist_setting_enabled(self, root):
+        return any(
+            field.get('eval', field.text or '').strip() in ('1', 'True')
+            for field in root.xpath("//record[@model='res.config.settings']/field[@name='group_product_pricelist']")
+        )
+
+    def _check_pricelist_setting(self, module, has_pricelist, pricelist_setting_enabled):
+        """ Creating a pricelist while the pricelist feature is disabled leaves an
+        active pricelist that gets archived as soon as the settings are saved.
+
+        Pricelists of the data must be covered by the settings of the data, as the
+        module can be installed without demo. Other pricelists can be covered by
+        any settings of the module. """
+        if has_pricelist['data'] and not pricelist_setting_enabled['data']:
+            _logger.warning(
+                "The module %s creates pricelists in its data but does not enable "
+                "`group_product_pricelist` in the settings of its data.",
+                module,
+            )
+        if has_pricelist['rest'] and not (pricelist_setting_enabled['data'] or pricelist_setting_enabled['rest']):
+            _logger.warning(
+                "The module %s creates pricelists outside its data but does not enable "
+                "`group_product_pricelist` in its settings.",
+                module,
+            )
 
     def _check_static_files_usage_in_xml(self, root, in_use_files):
         for element in root.iter():
