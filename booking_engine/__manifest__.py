@@ -1,6 +1,6 @@
 {
     'name': 'Booking',
-    'version': '1.36',
+    'version': '1.37',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
