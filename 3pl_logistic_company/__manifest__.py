@@ -1,7 +1,7 @@
 {
     'name': '3PL Logistic Company',
     'author': 'Odoo S.A.',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Services',
     'depends': [
         'base_industry_data',
