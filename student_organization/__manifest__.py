@@ -1,6 +1,6 @@
 {
     'name': 'Student Organization',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
