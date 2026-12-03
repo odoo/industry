@@ -713,3 +713,35 @@ class BookingEngineAutomationsTestCase(TransactionCase):
 
         self.assertEqual(avail.x_booked, 1, "Canceling the first booking should reduce x_booked back to 1.")
         self.assertEqual(avail.x_total_units, 2, "Total units should remain unaffected by bookings/cancellations.")
+
+    def test_cron_send_survey(self):
+        survey = self.env.ref('booking_engine.survey_survey_1')
+        self.env['res.config.settings'].create({
+            'x_setting_automated_survey': True,
+            'x_setting_survey_id': survey.id,
+            'x_setting_email_delay': 2,
+        }).execute()
+        self.partner.email = 'guest@example.com'
+        self.product.x_is_a_room_offer = True
+        due_order, _ = self._create_sale_line(self.product)
+        early_order, _ = self._create_sale_line(self.product)
+        due_order.write({
+            'rental_start_date': self.today - timedelta(days=4),
+            'rental_return_date': self.today - timedelta(days=3),
+        })
+        (due_order | early_order).state = 'sale'
+
+        def run_cron():
+            with self.registry_test_mode():
+                self.env.ref('booking_engine.ir_cron_send_survey').method_direct_trigger()
+            self.env.invalidate_all()
+            return self.env['mail.mail'].search_count([('recipient_ids', 'in', self.partner.ids)])
+
+        self.assertEqual(run_cron(), 1, "Only the order past the email delay should email the survey.")
+        self.assertEqual(run_cron(), 1, "The survey should not be sent twice for the same order.")
+
+        self.env.ref('survey.mail_template_user_input_invite').unlink()
+        early_order.write({'rental_start_date': self.today - timedelta(days=4), 'rental_return_date': self.today - timedelta(days=3)})
+        self.assertEqual(run_cron(), 2, "The survey should still be sent when the invite template is deleted.")
+        mail = self.env['mail.mail'].search([('recipient_ids', 'in', self.partner.ids)], order='id desc', limit=1)
+        self.assertIn(survey.access_token, mail.body_html, "The fallback email should contain the survey link.")
