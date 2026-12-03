@@ -19,20 +19,50 @@ class ProductCostVendorListTestCase(ConstructionDevCase):
         po.button_confirm()
         return po
 
+    def _post_vendor_bill(self, qty, price):
+        move = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'partner_id': self.vendor.id,
+            'invoice_date': Date.today(),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.simple_product.id,
+                'quantity': qty,
+                'price_unit': price,
+            })],
+        })
+        move.action_post()
+        return move
+
     def _supplier_infos(self):
         return self.env['product.supplierinfo'].search([
             ('partner_id', '=', self.vendor.id),
             ('product_tmpl_id', '=', self.simple_product.product_tmpl_id.id),
         ])
 
+    def _set_catalog_cost_update(self, value):
+        """Turn the 'Product Catalog Cost Update' setting ON or Off, like clicking 'Save' in Settings"""
+        self.env['res.config.settings'].create({'x_product_catalog_cost_update': value}).execute()
+
     def test_confirm_po_creates_vendor_pricelist_and_updates_cost(self):
         """Tests 'automation_update_product_cost_and_vendor_list_from_purchase_order'"""
+        # The setting 'Product Catalog Cost Update' is ON by default, so the product cost should be updated
         self._confirm_po(10, 100)
 
         supplier_infos = self._supplier_infos()
         self.assertEqual(len(supplier_infos), 1, "A single vendor pricelist tier should have been created")
         self.assertEqual((supplier_infos.min_qty, supplier_infos.price), (10, 100))
         self.assertEqual(self.simple_product.standard_price, 100, "The product cost should be updated to the PO price")
+
+    def test_confirm_po_with_catalog_cost_update_disabled(self):
+        """Tests that confirming a PO does not update the product cost when the setting is off,
+        but still updates the vendor pricelist"""
+        self._set_catalog_cost_update(False)
+        self._confirm_po(10, 100)
+
+        supplier_infos = self._supplier_infos()
+        self.assertEqual(len(supplier_infos), 1, "The vendor pricelist should still be updated when the setting is off")
+        self.assertEqual((supplier_infos.min_qty, supplier_infos.price), (10, 100))
+        self.assertEqual(self.simple_product.standard_price, 1, "The product cost should not change when the setting is off")
 
     def test_confirm_po_updates_existing_tier_on_matching_price_or_qty(self):
         """Tests the two update branches of 'action_update_product_cost_and_vendor_list'"""
@@ -73,22 +103,24 @@ class ProductCostVendorListTestCase(ConstructionDevCase):
 
     def test_vendor_bill_posted_updates_cost_and_vendor_list(self):
         """Tests 'automation_update_product_cost_and_vendor_list_from_vendor_bill'"""
-        move = self.env['account.move'].create({
-            'move_type': 'in_invoice',
-            'partner_id': self.vendor.id,
-            'invoice_date': Date.today(),
-            'invoice_line_ids': [Command.create({
-                'product_id': self.simple_product.id,
-                'quantity': 5,
-                'price_unit': 60,
-            })],
-        })
-        move.action_post()
+        # The setting 'Product Catalog Cost Update' is ON by default, so the product cost should be updated
+        self._post_vendor_bill(5, 60)
 
         supplier_infos = self._supplier_infos()
         self.assertEqual(len(supplier_infos), 1)
         self.assertEqual((supplier_infos.min_qty, supplier_infos.price), (5, 60))
         self.assertEqual(self.simple_product.standard_price, 60)
+
+    def test_vendor_bill_posted_with_catalog_cost_update_disabled(self):
+        """Tests that posting a vendor bill does not update the product cost when the setting is off,
+        but still updates the vendor pricelist"""
+        self._set_catalog_cost_update(False)
+        self._post_vendor_bill(5, 60)
+
+        supplier_infos = self._supplier_infos()
+        self.assertEqual(len(supplier_infos), 1, "The vendor pricelist should still be updated when the setting is off")
+        self.assertEqual((supplier_infos.min_qty, supplier_infos.price), (5, 60))
+        self.assertEqual(self.simple_product.standard_price, 1, "The product cost should not change when the setting is off")
 
 
 class CostNatureTestCase(ConstructionDevCase):
