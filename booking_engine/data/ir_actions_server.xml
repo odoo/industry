@@ -517,32 +517,18 @@ env.ref('booking_engine.server_action_update_availabilities').run()
         <field name="state">code</field>
         <field name="usage">ir_cron</field>
         <field name="code"><![CDATA[
-if env['ir.config_parameter'].get_param('booking_engine.x_setting_automated_survey', '0') == '1':
-    survey = env.company.x_setting_survey_id
-    delay_days = int(env['ir.config_parameter'].get_param('booking_engine.x_setting_email_delay', 2))
-
-    if survey:
-        today = datetime.datetime.today()
-        orders = env['sale.order'].search([
-            ('state', '=', 'sale'),
-            ('x_order_involves_room', '=', True),
-            ('x_is_survey_sent', '=', False),
-            ('rental_return_date', '!=', False),
-            ('partner_id', '!=', False),
-        ])
-        orders_to_survey = orders.filtered(lambda o: today >= o.rental_return_date + datetime.timedelta(days=delay_days))
-        if orders_to_survey:
-            mail_template = env.ref('survey.mail_template_user_input_invite', raise_if_not_found=False)
-            vals_list = [{
-                'survey_id': survey.id,
-                'partner_ids': [(6, 0, [order.partner_id.id])],
-                'send_email': True,
-                'template_id': mail_template.id if mail_template else False,
-            } for order in orders_to_survey]
-            invites = env['survey.invite'].create(vals_list)
-            for invite in invites:
-                invite.action_invite()
-            orders_to_survey.write({'x_is_survey_sent': True})]]></field>
+if env['ir.config_parameter'].get_bool('booking_engine.x_setting_automated_survey') and (survey := env.company.x_setting_survey_id).active:
+    delay_days = env['ir.config_parameter'].get_int('booking_engine.x_setting_email_delay', 2)
+    orders = env['sale.order'].search([('state', '=', 'sale'), ('x_order_involves_room', '=', True), ('x_is_survey_sent', '=', False), ('rental_return_date', '<=', datetime.datetime.today() - datetime.timedelta(days=delay_days))])
+    env['ir.cron']._commit_progress(remaining=len(orders))
+    template = env.ref('survey.mail_template_user_input_invite', raise_if_not_found=False)
+    mail_vals = {'template_id': template.id} if template else {'subject': 'How was your stay?', 'body': '<p>Dear <t t-out="object.partner_id.name"/>,<br/>Your feedback would be appreciated: <a t-att-href="object.get_start_url()">Start Survey</a></p>'}
+    for i in range(0, len(orders), 100):
+        batch = orders[i:i+100]
+        env['survey.invite'].create({'survey_id': survey.id, 'partner_ids': batch.partner_id.ids, **mail_vals}).action_invite()
+        batch.write({'x_is_survey_sent': True})
+        if not env['ir.cron']._commit_progress(len(batch)):
+            break]]></field>
     </record>
 
     <!-- Daily Lines -->
