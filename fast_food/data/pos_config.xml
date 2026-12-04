@@ -13,6 +13,11 @@
     </function>
 
     <function model="pos.config" name="load_onboarding_kiosk_scenario"/>
+    <!-- The kiosk scenario neither returns the config nor gives it an xmlid,
+         and silently creates nothing when the company has no chart template.
+         Only claim a kiosk created in the current transaction (create_date is
+         the transaction timestamp) that no module owns yet, so that a
+         pre-existing kiosk is never taken over and deleted on uninstall. -->
     <function model="ir.model.data" name="_update_xmlids">
         <value model="pos.config" eval="[{
             'xml_id': 'fast_food.pos_config_kiosk',
@@ -21,6 +26,8 @@
         } for kiosk in obj().search([
             ('self_ordering_mode', '=', 'kiosk'),
             ('company_id', '=', obj().env.company.id),
+            ('create_date', '&gt;=', obj().env.cr.now()),
+            ('id', 'not in', obj().env['ir.model.data'].search([('model', '=', 'pos.config')]).mapped('res_id')),
         ], order='id desc', limit=1)]"/>
     </function>
 </odoo>
