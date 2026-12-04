@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="automation_open_service_log" model="base.automation">
+        <field name="name">Service Logs: Shift started</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="action_server_ids" eval="[(6, 0, [ref('action_server_open_service_log')])]"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="filter_domain">[('state', '=', '3_in_progress'), ('sale_order_id.opportunity_id', '!=', False)]</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('planning.field_planning_slot__state')])]"/>
+    </record>
+    <record id="automation_close_service_log" model="base.automation">
+        <field name="name">Service Logs: Shift stopped</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="action_server_ids" eval="[(6, 0, [ref('action_server_close_service_log')])]"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="filter_pre_domain">[('state', '=', '3_in_progress')]</field>
+        <field name="filter_domain">[('state', '!=', '3_in_progress')]</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('planning.field_planning_slot__state')])]"/>
+    </record>
+</odoo>
