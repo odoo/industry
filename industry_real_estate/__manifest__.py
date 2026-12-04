@@ -1,6 +1,6 @@
 {
     'name': 'Property Management',
-    'version': '3.8',
+    'version': '3.9',
     'category': 'Services',
     'depends': [
         'base_automation',
