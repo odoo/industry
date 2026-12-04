@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_enquiry" name="Property enquiry">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Property enquiry</t>
+            <div id="wrap" class="oe_structure">
+                <section class="container py-5">
+                    <a t-att-href="product.website_url" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-4">
+                        <i class="oi" data-icon="arrow_back" aria-hidden="true"/> Back to property
+                    </a>
+                    <div class="row g-5">
+                        <div class="col-lg-7">
+                            <h1 class="h2 mb-2">Enquire about this property</h1>
+                            <p class="text-muted mb-4">Ask a question or request a viewing. Our team will get back to you.</p>
+                            <section class="s_website_form" data-snippet="s_website_form" data-name="Property enquiry form">
+                                <form action="/website/form/" method="post" enctype="multipart/form-data"
+                                    class="o_mark_required" data-mark="*" data-pre-fill="true" data-model_name="crm.lead"
+                                    data-success-mode="redirect" data-success-page="/properties/enquiry/thanks">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="name" t-att-value="product.name" class="s_website_form_input"/>
+                                    <input type="hidden" name="property_product_id" t-att-value="product.product_variant_id.id" class="s_website_form_input"/>
+                                    <div class="s_website_form_rows row">
+                                        <div class="s_website_form_field s_website_form_required mb-3 col-12" data-type="char" data-name="Your name">
+                                            <label class="form-label s_website_form_label d-block" for="property_enquiry_name">
+                                                <span class="s_website_form_label_content">Your name</span><span class="s_website_form_mark"> *</span>
+                                            </label>
+                                            <input id="property_enquiry_name" name="contact_name" type="text" required="required" maxlength="200"
+                                                class="form-control s_website_form_input" autocomplete="name" data-fill-with="name"/>
+                                        </div>
+                                        <div class="s_website_form_field s_website_form_required mb-3 col-md-6" data-type="email" data-name="Email">
+                                            <label class="form-label s_website_form_label d-block" for="property_enquiry_email">
+                                                <span class="s_website_form_label_content">Email</span><span class="s_website_form_mark"> *</span>
+                                            </label>
+                                            <input id="property_enquiry_email" name="email_from" type="email" required="required" maxlength="254"
+                                                class="form-control s_website_form_input" autocomplete="email" data-fill-with="email"/>
+                                        </div>
+                                        <div class="s_website_form_field mb-3 col-md-6" data-type="tel" data-name="Phone">
+                                            <label class="form-label s_website_form_label d-block" for="property_enquiry_phone">
+                                                <span class="s_website_form_label_content">Phone</span>
+                                            </label>
+                                            <input id="property_enquiry_phone" name="phone" type="tel" maxlength="80"
+                                                class="form-control s_website_form_input" autocomplete="tel" data-fill-with="phone"/>
+                                        </div>
+                                        <div class="s_website_form_field mb-3 col-12" data-type="selection" data-name="Request">
+                                            <label class="form-label s_website_form_label d-block" for="property_enquiry_kind">
+                                                <span class="s_website_form_label_content">I'm interested in</span>
+                                            </label>
+                                            <select id="property_enquiry_kind" name="property_enquiry_kind" class="form-select s_website_form_input">
+                                                <option value="information">More information</option>
+                                                <option value="viewing">Arranging a viewing</option>
+                                            </select>
+                                        </div>
+                                        <div class="s_website_form_field s_website_form_required mb-4 col-12" data-type="text" data-name="Message">
+                                            <label class="form-label s_website_form_label d-block" for="property_enquiry_message">
+                                                <span class="s_website_form_label_content">Message</span><span class="s_website_form_mark"> *</span>
+                                            </label>
+                                            <textarea id="property_enquiry_message" name="description" rows="6" required="required" maxlength="10000"
+                                                class="form-control s_website_form_input" placeholder="Tell us what you would like to know, or when you would like to visit."/>
+                                        </div>
+                                        <div class="s_website_form_submit col-12">
+                                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Send property enquiry</a>
+                                            <span id="s_website_form_result" class="d-block mt-3"/>
+                                        </div>
+                                    </div>
+                                </form>
+                            </section>
+                        </div>
+                        <aside class="col-lg-5">
+                            <div class="card border rounded-3 overflow-hidden">
+                                <div t-if="product.image_512" class="ratio ratio-16x9">
+                                    <img t-att-src="website.image_url(product, 'image_512')" t-att-alt="product.name" class="card-img-top object-fit-cover"/>
+                                </div>
+                                <div class="card-body p-4">
+                                    <p class="small text-muted mb-2">Your enquiry is about</p>
+                                    <h2 class="h4 mb-3" t-field="product.name"/>
+                                    <t t-call="immoweb_website_sale.property_summary"/>
+                                    <t t-call="website_sale.product_price"/>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+    <template id="property_enquiry_thanks" name="Property enquiry received">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Enquiry received</t>
+            <div id="wrap" class="oe_structure">
+                <section class="container py-5 text-center">
+                    <i class="oi oi-3x text-success mb-3" data-icon="check_circle" aria-hidden="true"/>
+                    <h1 class="h2">Thank you for your enquiry</h1>
+                    <p class="text-muted mb-4">We've received your request. Our team will contact you about the property.</p>
+                    <a href="/properties" class="btn btn-primary">Browse properties</a>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

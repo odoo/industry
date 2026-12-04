@@ -1,0 +1,22 @@
+{
+    "name": "Properties eCommerce",
+    "author": "Odoo S.A.",
+    "summary": "Show property products, shared photos and enquiry buttons on the website",
+    "version": "20.0.3.0.2",
+    "category": "Website/Website",
+    "license": "LGPL-3",
+    "depends": ["immoweb_connector", "website_sale", "website_crm"],
+    "data": [
+        "security/ir.access.csv",
+        "data/product.public.category.csv",
+        "data/website_form.xml",
+        "views/product_views.xml",
+        "views/property_templates.xml",
+        "views/property_enquiry_templates.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "demo": ["demo/properties.xml", "demo/property_images.xml"],
+    "auto_install": True,
+    "installable": True,
+    "application": False,
+}

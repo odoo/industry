@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="property_product_list" model="ir.ui.view">
+        <field name="name">product.template.property.list</field>
+        <field name="model">product.template</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="immoweb_transaction" string="Transaction"/>
+                <field name="immoweb_subtype_id" string="Property type"/>
+                <field name="immoweb_city"/>
+                <field name="immoweb_living_area" optional="show"/>
+                <field name="immoweb_bedrooms" optional="show"/>
+                <field name="immoweb_market_status" widget="badge"/>
+                <field name="immoweb_publish" optional="hide"/>
+            </field>
+            <field name="list_price" position="attributes">
+                <attribute name="string">Price / monthly rent</attribute>
+            </field>
+            <field name="standard_price" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="qty_available" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="property_product_kanban" model="ir.ui.view">
+        <field name="name">product.template.property.kanban</field>
+        <field name="model">product.template</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="product.product_template_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates/t[@t-name='card']/main/div[1]" position="after">
+                <div class="text-muted mb-2">
+                    <field name="immoweb_subtype_id"/>
+                    <span class="mx-1">·</span>
+                    <field name="immoweb_city"/>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <field name="immoweb_transaction" widget="badge"/>
+                    <field name="immoweb_market_status" widget="badge"/>
+                </div>
+                <div class="text-muted small mb-2">
+                    <span invisible="not immoweb_living_area"><field name="immoweb_living_area"/> m²</span>
+                    <span invisible="not immoweb_bedrooms" class="ms-2"><field name="immoweb_bedrooms"/> bedrooms</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_property_products" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="path">properties</field>
+        <field name="domain">[('immoweb_is_property', '=', True), ('immoweb_estate_type', '!=', False)]</field>
+        <field name="context">{'default_immoweb_is_property': True, 'default_sale_ok': True, 'default_purchase_ok': False, 'default_is_storable': False}</field>
+    </record>
+    <record id="property_products_kanban_action_view" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_property_products"/>
+        <field name="sequence">10</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="property_product_kanban"/>
+    </record>
+    <record id="property_products_list_action_view" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_property_products"/>
+        <field name="sequence">20</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="property_product_list"/>
+    </record>
+    <record id="property_products_form_action_view" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_property_products"/>
+        <field name="sequence">30</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product.product_template_only_form_view"/>
+    </record>
+    <record id="action_property_settings" model="ir.actions.act_window">
+        <field name="name">Immoweb settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'immoweb_connector'}</field>
+    </record>
+    <menuitem id="menu_properties" name="Properties" sequence="35"
+        action="action_property_products" web_icon="immoweb_connector,static/description/icon.png"
+        groups="sales_team.group_sale_salesman,product.group_product_manager"/>
+    <menuitem id="menu_property_products" name="Properties" parent="menu_properties"
+        action="action_property_products" sequence="10"/>
+    <menuitem id="menu_property_settings" name="Configuration" parent="menu_properties"
+        action="action_property_settings" groups="base.group_system" sequence="90"/>
+</odoo>
