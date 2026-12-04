@@ -1,6 +1,6 @@
 {
     'name': 'Nonprofit Organization',
-    'version': '2.1',
+    'version': '2.2',
     'category': 'Services',
     'depends': [
         'base_industry_data',
