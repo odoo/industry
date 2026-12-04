@@ -1,6 +1,6 @@
 {
     'name': 'Property Listing',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -21,8 +21,8 @@
         'data/product_public_category.xml',
         'data/ir_default.xml',
         'data/ir_actions_server.xml',
-        'data/ir_actions_act_window.xml',
         'data/product_category.xml',
+        'data/ir_actions_act_window.xml',
         'data/ir_ui_view.xml',
         'data/res_config_settings.xml',
         'data/product_attribute_category.xml',
