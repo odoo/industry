@@ -1,6 +1,6 @@
 {
     'name': 'Automobile Spare Parts',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Retail',
     'depends': [
         'account_check_printing',

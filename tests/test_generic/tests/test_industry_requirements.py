@@ -203,3 +203,15 @@ class TestEnv(IndustryCase):
                     demo_pos_count,
                     demo_load_count + data_load_count,
                 )
+
+    def test_pos_config_owned_by_industry(self):
+        if 'pos.config' not in self.env:
+            return
+        configs = self.env['pos.config'].with_context(active_test=False).search([])
+        for config in configs:
+            xmlids = config._get_external_ids()[config.id]
+            if not any(xmlid.split('.')[0] in self.installed_modules for xmlid in xmlids):
+                _logger.warning(
+                    "The POS '%s' (%s) is not owned by an industry module: uninstalling the industry would leave it behind.",
+                    config.name, ', '.join(xmlids) or 'no xmlid',
+                )
