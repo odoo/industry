@@ -1,6 +1,6 @@
 {
     'name': 'Gallery',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Retail',
     'depends': [
         'base_industry_data',

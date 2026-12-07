@@ -1,6 +1,6 @@
 {
     'name': 'Pet Groomers',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
