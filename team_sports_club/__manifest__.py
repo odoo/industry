@@ -1,6 +1,6 @@
 {
     'name': 'Team Sports Club',
-    'version': '2.6',
+    'version': '2.7',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [

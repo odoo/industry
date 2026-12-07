@@ -1,6 +1,6 @@
 {
     'name': 'Hair Salon',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Services',
     'depends': [
         'appointment_break_management',

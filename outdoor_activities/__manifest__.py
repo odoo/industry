@@ -1,6 +1,6 @@
 {
     'name': 'Outdoor Activities',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_account_payment',
