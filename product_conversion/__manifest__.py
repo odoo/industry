@@ -1,6 +1,6 @@
 {
     'name': 'Product Conversion & Grading Management',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Supply Chain',
     'depends': [
         'mrp',
@@ -12,6 +12,7 @@
         'data/ir_model.xml',
         'data/ir_access.xml',
         'data/ir_model_fields.xml',
+        'data/stock_picking_type.xml',
         'data/ir_actions_server.xml',
         'data/ir_ui_view.xml',
         'data/base_automation.xml',
