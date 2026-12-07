@@ -1,6 +1,6 @@
 {
     'name': 'Microbrewery',
-    'version': '2.12',
+    'version': '2.13',
     'category': 'Supply Chain',
     'depends': [
         'account',
