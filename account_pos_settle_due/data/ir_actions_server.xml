@@ -17,7 +17,43 @@ for order in pos_orders:
     </record>
     <record id="account_pos_settle_due_balance_customer_account" model="ir.actions.server">
         <field name="code"><![CDATA[
-record.invoice_line_ids.filtered('x_pos_order_id').x_pos_order_id.write({'customer_due_total': 0, 'account_move': record.id})
+pos_orders = record.invoice_line_ids.filtered('x_pos_order_id').x_pos_order_id
+for line in record.invoice_line_ids.filtered(lambda l: l.x_pos_order_id.session_id.state == 'closed' and not l.x_pos_order_id.account_move):
+    order = line.x_pos_order_id
+    partner = order.partner_id.commercial_partner_id
+    pay_later_amounts = {}
+    payment_amounts = [(payment, payment.amount) for payment in order.payment_ids]
+    payment_amounts += [(payment, -settle_line.price_unit) for settle_line in order.settled_order_line_ids for payment in settle_line.order_id.payment_ids]
+    for payment, amount in payment_amounts:
+        if payment.payment_method_id.type != 'pay_later':
+            continue
+        if payment.payment_method_id.split_transactions:
+            receivable = (partner.property_account_receivable_id, partner)
+        else:
+            receivable = (payment.session_id._get_receivable_account(payment.payment_method_id), env['res.partner'])
+        pay_later_amounts[receivable] = pay_later_amounts.get(receivable, 0) + amount
+    due = order.customer_due_total
+    transfers = []
+    for (receivable_account, receivable_partner), amount in sorted(pay_later_amounts.items(), key=lambda item: bool(item[0][1])):
+        session_lines = order.session_move_id.line_ids.filtered(lambda l: l.partner_id == receivable_partner and l.account_id == receivable_account and not l.reconciled)
+        amount = order.currency_id.round(min(amount, due))
+        if session_lines and amount > 0:
+            due -= amount
+            transfers.append((receivable_account, receivable_partner, amount, session_lines))
+    if not transfers:
+        continue
+    entry = env['account.move'].with_context({k: v for k, v in env.context.items() if not k.startswith('default_')}).create({
+        'journal_id': order.config_id.journal_id.id,
+        'ref': f"Customer account balance: {order.name} ({record.name})",
+        'line_ids': [Command.create({'name': order.name, 'account_id': line.account_id.id, 'partner_id': partner.id, 'balance': sum(amount for _account, _partner, amount, _lines in transfers)})] + [
+            Command.create({'name': order.name, 'account_id': receivable_account.id, 'partner_id': receivable_partner.id, 'balance': -amount})
+            for receivable_account, receivable_partner, amount, _lines in transfers
+        ],
+    })
+    entry.action_post()
+    for receivable_account, receivable_partner, amount, session_lines in transfers:
+        (entry.line_ids.filtered(lambda l: l.account_id == receivable_account and l.partner_id == receivable_partner) | session_lines).reconcile()
+pos_orders.write({'customer_due_total': 0, 'account_move': record.id})
 ]]></field>
         <field name="model_id" ref="account.model_account_move"/>
         <field name="state">code</field>
