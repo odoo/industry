@@ -1,6 +1,6 @@
 {
     'name': 'Surveying & Mapping',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'depends': [
         'crm',
@@ -32,6 +32,7 @@
         'data/mail_message.xml',
         'data/website_view.xml',
         'data/knowledge_tour.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

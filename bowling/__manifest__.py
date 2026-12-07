@@ -1,6 +1,6 @@
 {
     'name': 'Bowling Alley',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Hospitality',
     'depends': [
         'base_industry_data',
@@ -22,6 +22,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/pos_config.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

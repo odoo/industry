@@ -1,6 +1,6 @@
 {
     'name': 'Corporate Gifts',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Supply Chain',
     'depends': [
         'base_automation',
@@ -51,6 +51,7 @@
         'data/website_view.xml',
         'data/website_menu.xml',
         'data/ir_ui_menu.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

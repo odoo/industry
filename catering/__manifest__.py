@@ -1,5 +1,6 @@
 {
     'name': 'Catering',
+    'version': '1.1',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -34,6 +35,7 @@
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
         'data/ir_ui_menu.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Fitness Center',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Health and Fitness',
     'depends': [
         'base_industry_data',
@@ -46,6 +46,7 @@
         'data/maintenance_equipment.xml',
         'data/appointment_view.xml',
         'data/planning_role.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

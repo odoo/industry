@@ -1,6 +1,6 @@
 {
     'name': 'Dropshipping',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -30,6 +30,7 @@
         'data/mail_message.xml',
         'data/mailing_mailing.xml',
         'data/res_config_settings.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

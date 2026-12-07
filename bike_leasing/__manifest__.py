@@ -1,6 +1,6 @@
 {
     'name': 'Bike Leasing',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Services',
     'depends': [
         'base_automation',
@@ -44,6 +44,7 @@
         'data/website_view.xml',
         'data/payment_provider.xml',
         'data/knowledge_tour.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Vineyard',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -43,6 +43,7 @@
         'data/base_automation.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

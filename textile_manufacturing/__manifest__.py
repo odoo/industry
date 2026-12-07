@@ -1,6 +1,6 @@
 {
     'name': 'Textile Manufacturing',
-    'version': '1.14',
+    'version': '1.15',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -39,6 +39,7 @@
         'data/project_tags.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/ir_attachment_post.xml',

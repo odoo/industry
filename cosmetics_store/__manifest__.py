@@ -1,6 +1,6 @@
 {
     'name': 'Cosmetics Store',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -36,6 +36,7 @@
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
         'data/knowledge_tour.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

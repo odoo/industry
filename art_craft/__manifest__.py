@@ -1,6 +1,6 @@
 {
     'name': 'Arts & Crafts Store',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'depends': [
         'appointment',
@@ -35,6 +35,7 @@
         'data/pos_config.xml',
         'data/ir_ui_menu.xml',
         'data/mail_message.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

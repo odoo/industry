@@ -1,6 +1,6 @@
 {
     'name': 'Florist',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -40,6 +40,7 @@
         'data/mail_message.xml',
         'data/mail_template.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

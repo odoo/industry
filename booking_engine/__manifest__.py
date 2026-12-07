@@ -1,6 +1,6 @@
 {
     'name': 'Booking',
-    'version': '1.37',
+    'version': '1.38',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -47,6 +47,7 @@
         'data/survey_question.xml',
         'data/survey_question_answer.xml',
         'data/spreadsheet_dashboard.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/hr_employee.xml',

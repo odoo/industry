@@ -1,6 +1,6 @@
 {
     'name': 'Garage & Auto repair',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -45,6 +45,7 @@
         'data/knowledge_article.xml',
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/product_product.xml',

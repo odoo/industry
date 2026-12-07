@@ -1,6 +1,6 @@
 {
     'name': 'Sports Facilities',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_crm',
@@ -41,6 +41,7 @@
         'data/knowledge_tour.xml',
         'data/ir_ui_menu.xml',
         'data/planning_shift_template_data.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         # The website record must come first: everything below resolves

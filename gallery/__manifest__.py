@@ -1,6 +1,6 @@
 {
     'name': 'Gallery',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'depends': [
         'base_industry_data',
@@ -36,6 +36,7 @@
         'data/res_partner_grade.xml',
         'data/crm_tag.xml',
         'data/commission_plan.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

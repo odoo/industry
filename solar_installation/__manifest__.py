@@ -1,6 +1,6 @@
 {
     'name': 'Solar Energy Systems',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Construction',
     'depends': [
         'account_followup',
@@ -50,6 +50,7 @@
         'data/website_page.xml',
         'data/website_menu.xml',
         'data/knowledge_tour.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Members Club',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -32,6 +32,7 @@
         'data/blog_tag.xml',
         'data/mailing_filter.xml',
         'data/mailing_mailing.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

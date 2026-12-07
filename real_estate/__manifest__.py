@@ -1,6 +1,6 @@
 {
     'name': 'Real Estate Agency',
-    'version': '2.8',
+    'version': '2.9',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -41,6 +41,7 @@
         'data/website_page.xml',
         'data/uninstall_hook.xml',
         'data/website.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         # The website record comes first: property_listing (a dependency) already

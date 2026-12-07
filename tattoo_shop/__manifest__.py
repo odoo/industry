@@ -1,6 +1,6 @@
 {
     'name': 'Tattoo Shop',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -33,6 +33,7 @@
         'data/mail_message.xml',
         'data/base_automation.xml',
         'data/ir_actions_server.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

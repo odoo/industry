@@ -1,6 +1,6 @@
 {
     'name': 'Marketing Agency',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -41,6 +41,7 @@
         'data/knowledge_article_favorite.xml',
         'data/crm_tag.xml',
         'data/install_apps.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/hr_department.xml',

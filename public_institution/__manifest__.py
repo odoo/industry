@@ -1,6 +1,6 @@
 {
     'name': 'Public Institution',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -24,6 +24,7 @@
         'data/product_product.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/ir_attachment_post.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Talent Acquisition',
-    'version': '1.13',
+    'version': '1.14',
     'category': 'Services',
     'depends': [
         'account',
@@ -54,6 +54,7 @@
         'data/data_cleaning_data.xml',
         'data/website_view.xml',
         'data/uninstall_hook.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_users.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Metal Fabricator',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -29,6 +29,7 @@
         'data/crm_lead.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

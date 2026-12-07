@@ -1,6 +1,6 @@
 {
     'name': 'Veterinary Clinic',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -56,6 +56,7 @@
         'data/appointment_answer.xml',
         'data/appointment_question_2.xml',
         'data/crm_tag.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

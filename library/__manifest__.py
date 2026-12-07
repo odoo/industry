@@ -1,6 +1,6 @@
 {
     'name': 'Library',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -45,6 +45,7 @@
         'data/stock_rule.xml',
         'data/delivery_carrier.xml',
         'data/pos_config.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

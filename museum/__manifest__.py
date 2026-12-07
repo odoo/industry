@@ -1,6 +1,6 @@
 {
     'name': 'Museum',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -38,6 +38,7 @@
         'data/knowledge_article_favorite.xml',
         'data/res_partner_category.xml',
         'data/hr_job.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

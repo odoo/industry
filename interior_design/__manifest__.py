@@ -1,6 +1,6 @@
 {
     'name': 'Interior Design',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Construction',
     'author': 'Odoo S.A.',
     'depends': [
@@ -31,6 +31,7 @@
         'data/project_tags.xml',
         'data/mail_message.xml',
         'data/planning_slot_template.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

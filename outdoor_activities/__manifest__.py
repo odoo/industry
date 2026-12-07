@@ -1,6 +1,6 @@
 {
     'name': 'Outdoor Activities',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_account_payment',
@@ -26,6 +26,7 @@
         'data/knowledge_tour.xml',
         'data/pos_config.xml',
         'data/mail_message.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',

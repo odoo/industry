@@ -32,6 +32,7 @@
         'data/project_task.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/crm_tag.xml',
@@ -77,7 +78,7 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'version': '1.3',
+    'version': '1.4',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
         'data/knowledge_article.xml',

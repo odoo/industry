@@ -1,6 +1,6 @@
 {
     'name': 'Hair Salon',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Services',
     'depends': [
         'base_automation',
@@ -42,6 +42,7 @@
         'data/ir_actions_actions.xml',
         'data/knowledge_tour.xml',
         'data/uninstall_hook.xml',
+        'data/website_theme_apply.xml',
     ],
     'demo': [
         'demo/res_company.xml',
