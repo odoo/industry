@@ -1,6 +1,6 @@
 {
     'name': 'Bar & Pub',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Hospitality',
     'depends': [
         'base_industry_data',
