@@ -9,6 +9,9 @@ _logger = logging.getLogger(__name__)
 
 class TestCommunityCareDashboard(DashboardCase):
     def test_excise_dashboard(self):
+        is_demo = self.env['ir.module.module']._get('community_care').demo
+        if not is_demo:
+            self.skipTest("This test requires demo data")
         dashboards = [
             self.env.ref('community_care.spreadsheet_dashboard_2'),
             self.env.ref('community_care.spreadsheet_dashboard_3'),
