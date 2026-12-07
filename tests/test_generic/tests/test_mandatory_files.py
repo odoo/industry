@@ -17,11 +17,9 @@ class FileTest(IndustryCase):
 
     def test_required_files(self):
         for module in self.installed_modules:
-            needs_translation = False
-            with io.BytesIO() as buffer:
-                trans_export(False, [module], buffer, 'po', self.env)
-                if f"module: {module}" in buffer.getvalue().decode("utf-8"):
-                    needs_translation = True
+            translation_file = Path(get_industry_path() + module + '/i18n/' + module + '.pot')
+            po_files = Path(get_industry_path() + module + '/i18n').glob('*.po')
+            needs_translation = translation_file.exists() and any(po_files)
 
             required_files = {
                 'index html file': '/static/description/index.html',
@@ -42,6 +40,6 @@ class FileTest(IndustryCase):
             if not (module_in_weblate := re.search(module, weblate_config)) and needs_translation:
                 _logger.error("Missing module in .weblate.json")
                 continue
-            elif module_in_weblate and not needs_translation:
+            if module_in_weblate and not needs_translation:
                 _logger.warning("Remove module in .weblate.json")
                 continue
