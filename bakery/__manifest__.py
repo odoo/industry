@@ -1,6 +1,6 @@
 {
     'name': 'Bakery',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -13,13 +13,13 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
+        'data/pos_config.xml',
         'data/product_product.xml',
         'data/ir_attachment.xml',
         'data/knowledge_article_cover.xml',
         'data/knowledge_article.xml',
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/pos_config.xml',
         'data/knowledge_tour.xml',
         'data/hr_department.xml',
         'data/hr_job.xml',
