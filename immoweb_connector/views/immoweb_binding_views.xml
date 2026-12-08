@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_immoweb_binding_list" model="ir.ui.view">
+        <field name="name">immoweb.binding.list</field>
+        <field name="model">immoweb.binding</field>
+        <field name="arch" type="xml">
+            <list string="Immoweb synchronization" create="0" delete="0" decoration-danger="state in ('error', 'uncertain')" decoration-success="state == 'synced'">
+                <field name="name"/>
+                <field name="state" widget="badge"/>
+                <field name="legacy_id"/>
+                <field name="synced_at"/>
+                <field name="next_attempt" optional="hide"/>
+                <field name="last_error" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_immoweb_binding_form" model="ir.ui.view">
+        <field name="name">immoweb.binding.form</field>
+        <field name="model">immoweb.binding</field>
+        <field name="arch" type="xml">
+            <form string="Immoweb synchronization" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_source" type="object" string="Open Odoo property" class="oe_highlight" invisible="source_deleted"/>
+                    <button name="action_retry" type="object" string="Retry synchronization" confirm="This queues the current Odoo data again. If a previous request's outcome is unknown, first reconcile it with Immoweb to avoid a late update overwriting newer data."/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="state" widget="badge"/>
+                            <field name="backend_id"/>
+                            <field name="res_id"/>
+                            <field name="offerer_estate_id"/>
+                            <field name="source_deleted"/>
+                        </group>
+                        <group>
+                            <field name="legacy_id"/>
+                            <field name="classified_id"/>
+                            <field name="listing_url" widget="url"/>
+                            <field name="remote_state"/>
+                            <field name="synced_at"/>
+                            <field name="next_attempt"/>
+                        </group>
+                    </group>
+                    <field name="last_error" nolabel="1" class="text-danger" invisible="not last_error"/>
+                    <notebook>
+                        <page string="Request history">
+                            <field name="request_ids">
+                                <list create="0" delete="0">
+                                    <field name="create_date"/>
+                                    <field name="operation"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="reference_id"/>
+                                    <field name="remote_status"/>
+                                    <field name="revision"/>
+                                </list>
+                                <form string="Immoweb request" create="0" edit="0" delete="0">
+                                    <group>
+                                        <field name="operation"/>
+                                        <field name="state"/>
+                                        <field name="reference_id"/>
+                                        <field name="remote_status"/>
+                                        <field name="submitted_at"/>
+                                        <field name="completed_at"/>
+                                        <field name="error"/>
+                                    </group>
+                                    <notebook>
+                                        <page string="Immoweb result"><field name="status_text" nolabel="1" class="font-monospace"/></page>
+                                        <page string="Sent Odoo data"><field name="payload_text" nolabel="1" class="font-monospace"/></page>
+                                    </notebook>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_immoweb_binding_search" model="ir.ui.view">
+        <field name="name">immoweb.binding.search</field>
+        <field name="model">immoweb.binding</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="legacy_id"/>
+                <field name="offerer_estate_id"/>
+                <filter name="errors" string="Needs attention" domain="[('last_error', '!=', False)]"/>
+                <filter name="queued" string="Pending updates" domain="[('dirty', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_immoweb_bindings" model="ir.actions.act_window">
+        <field name="name">Immoweb synchronization</field>
+        <field name="res_model">immoweb.binding</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_immoweb_binding_search"/>
+    </record>
+</odoo>

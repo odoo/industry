@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="property_product_website_form" model="ir.ui.view">
+        <field name="name">product.template.property.website.form</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="immoweb_connector.product_template_form_immoweb"/>
+        <field name="priority">110</field>
+        <field name="arch" type="xml">
+            <field name="immoweb_publish" position="after">
+                <field name="website_published" string="Publish on website" widget="boolean_toggle" groups="website.group_website_designer"/>
+                <field name="website_id" groups="website.group_multi_website" options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//group[@name='immoweb_photos']" position="replace">
+                <group string="Photos and videos" name="immoweb_photos">
+                    <field name="product_template_image_ids" class="o_website_sale_image_list"
+                        context="{'default_name': name}" mode="kanban" nolabel="1" colspan="2"
+                        widget="x2_many_media_viewer" options="{'convert_to_webp': True}"/>
+                    <div class="text-muted" colspan="2">This gallery is shared with the website. Images are also used for Immoweb; the first image is the main product photo.</div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="property_hide_duplicate_website_fields" model="ir.ui.view">
+        <field name="name">product.template.property.website.fields</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="website_sale.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="immoweb_is_property" invisible="1"/>
+            </xpath>
+            <xpath expr="//page[@name='website_sale']/group[@name='product_template_images']" position="attributes">
+                <attribute name="invisible">immoweb_is_property</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ecom_description']" position="attributes">
+                <attribute name="invisible">immoweb_is_property</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
