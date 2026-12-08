@@ -1,5 +1,6 @@
 {
     'name': 'Custom Industrial Equipment',
+    'version': '1.3',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -77,7 +78,6 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'version': '1.3',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
         'data/knowledge_article.xml',
