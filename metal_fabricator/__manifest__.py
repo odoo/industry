@@ -32,7 +32,6 @@
     ],
     'demo': [
         'demo/res_company.xml',
-        'demo/res_partner.xml',
         'demo/crm_lead.xml',
         'demo/product_supplierinfo.xml',
         'demo/sale_order_spreadsheet.xml',

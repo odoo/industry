@@ -263,6 +263,7 @@ class TestEnv(IndustryCase):
                 "It should change the name and logo of the company to the industry ones.",
                 module,
             )
+        self._check_res_partner_does_not_override_res_company(module, xml_files)
 
         if manifest_content is None:
             _logger.warning("No __manifest__.py found for module %s.", module)
@@ -1022,3 +1023,30 @@ class TestEnv(IndustryCase):
                 element.tag,
                 file_name,
             )
+
+    def _check_res_partner_does_not_override_res_company(self, module, xml_files):
+        """ Most fields of the main company are stored on its partner: when both
+        `base.main_company` and `base.main_partner` set the same field, the record
+        loaded last silently overwrites the value of the other one. """
+        Company = self.env['res.company']
+        # partner field -> company field linked to it
+        linked_fields = {fname: fname for fname in Company._get_company_address_field_names()}
+        for fname, field in Company._fields.items():
+            if field.related and field.related.startswith('partner_id.') and field.related.count('.') == 1:
+                linked_fields[field.related.split('.')[1]] = fname
+
+        company_fields, partner_fields = {}, {}
+        for file_name, (root, _content) in xml_files.items():
+            for field in root.xpath("//record[@id='base.main_company']/field"):
+                company_fields[field.get('name')] = file_name
+            for field in root.xpath("//record[@id='base.main_partner']/field"):
+                partner_fields[field.get('name')] = file_name
+
+        for partner_field, partner_file in partner_fields.items():
+            company_field = linked_fields.get(partner_field)
+            if company_field in company_fields:
+                _logger.warning(
+                    "In module %s, the field '%s' of base.main_partner (%s) overwrites the field '%s' of "
+                    "base.main_company (%s). Only set it on base.main_company.",
+                    module, partner_field, partner_file, company_field, company_fields[company_field],
+                )
