@@ -9,6 +9,7 @@ import pathlib
 import polib
 import re
 import sys
+import time
 from collections import defaultdict
 from lxml import etree
 
@@ -69,6 +70,7 @@ MODELS_WITH_USER_ID = {
     'purchase.order',
     'sale.order',
 }
+MODELS_WITH_USER_ID_QUERY = " or ".join(f"@model='{model}'" for model in MODELS_WITH_USER_ID)
 
 ALLOWED_PYTHON_FILES = [
     '__init__.py',
@@ -91,6 +93,7 @@ RISKY_FIELDS = {
     "filter_domain",
     "filter_pre_domain",
 }
+RISKY_FIELDS_QUERY = " or ".join(f"@name='{field}'" for field in RISKY_FIELDS)
 
 # https://www.odoo.com/contactus
 ODOO_PHONE_NUMBERS = {
@@ -124,6 +127,39 @@ PHONE_NUMBER_RE = re.compile(r'[+(]?\d(?:[\d().\-/ ]|%20)*\d')
 ODOO_EMAIL_RE = re.compile(r'[\w.+-]+@odoo\.com\b', re.IGNORECASE)
 
 MODULE_PO_FILE_DICT = {}
+
+MODELS_FOR_STUDIO = {
+    "ir.actions.act_window",
+    "ir.actions.server",
+    "ir.model",
+    "ir.model.fields",
+}
+MODELS_FOR_STUDIO_QUERY = " or ".join(f"@model='{model}'" for model in MODELS_FOR_STUDIO)
+
+BAD_ATTRIBUTES = {
+    "data-original-src",
+    "data-original-id",
+    "data-mimetype-before-conversion",
+    "data-original-mimetype",
+    "data-attachment-id",
+}
+BAD_ATTRIBUTES_QUERY = " | ".join(
+    [f"//section[@{attr}] | //img[@{attr}] | //div[@{attr}] | //span[@{attr}]" for attr in BAD_ATTRIBUTES],
+)
+
+# Expand this when new fields that can have file paths are added when new files are added
+# The purpose is to limit the search so that we don't have to check every single field in the XML files
+# which would be very slow
+URL_HOLDING_ATTRIBUTES = {
+    "@src",
+    "@file",
+    "@style",
+    "@name='body_arch'",
+    "@name='description'",
+    "@name='message_intro'",
+    "@name='body_html'",
+}
+URL_HOLDING_ATTRIBUTES_QUERY = " or ".join(URL_HOLDING_ATTRIBUTES)
 
 
 def _has_valid_search(eval_string):
@@ -179,8 +215,36 @@ def get_original_name_from_pot(module_name, model_name, xmlid, is_industry):
 class TestEnv(IndustryCase):
 
     def test_xml_files(self):
+        # TEMP profiling: wrap every _check_* method to accumulate its time and call count
+        timings = self._timings = defaultdict(lambda: [0.0, 0])
+
+        def timed(name, method):
+            def wrapper(*args, **kwargs):
+                start = time.perf_counter()
+                try:
+                    return method(*args, **kwargs)
+                finally:
+                    timings[name][0] += time.perf_counter() - start
+                    timings[name][1] += 1
+            return wrapper
+
+        for name in dir(self):
+            if name.startswith('_check_') and name != '_check_files_in_path':
+                setattr(self, name, timed(name, getattr(self, name)))
+
+        total_start = time.perf_counter()
         for module in self.installed_modules:
             self._check_files_in_path(module)
+        total = time.perf_counter() - total_start
+
+        # sub-timings (names starting with '  ↳') are already included in their parent check
+        checks_total = sum(t for name, (t, _) in timings.items() if not name.startswith('  ↳'))
+        lines = [f"{'check':<50} {'total (s)':>10} {'calls':>7} {'avg (ms)':>10} {'%':>6}"]
+        for name, (t, calls) in sorted(timings.items(), key=lambda item: item[1][0], reverse=True):
+            lines.append(f"{name:<50} {t:>10.3f} {calls:>7} {t / calls * 1000:>10.2f} {t / total * 100 if total else 0:>6.1f}")
+        lines.append(f"{'(walk, read, parse, other)':<50} {total - checks_total:>10.3f}")
+        lines.append(f"{'TOTAL':<50} {total:>10.3f}")
+        _logger.info("test_xml timings:\n%s", '\n'.join(lines))
 
     def _check_files_in_path(self, module):
         path = get_industry_path() + module
@@ -192,10 +256,8 @@ class TestEnv(IndustryCase):
         manifest_content = None
         xml_files = {}
         with_demo = self.env['ir.module.module'].search_count([('demo', '=', True)], limit=1)
-        for root, dirs, files in os.walk(path):
-            # sort the directory by alphabetical order so static directory is read first.
-            dirs.sort(reverse=True)
-            for file_name in files:
+        for root, _, files in os.walk(path):
+            for file_name in files:     # File LOOP
                 file_path = os.path.join(root, file_name)
                 ext = os.path.splitext(file_path)[1].lower()
                 if 'static/' in file_path and not any(p in file_path for p in ['src/js/', 'src/widget', 'src/scss', 'src/css', 'src/xml']):
@@ -281,26 +343,35 @@ class TestEnv(IndustryCase):
             self._check_attachment_usage_in_xml(module, xml_files)
 
     def _check_static_files_usage_in_xml(self, root, in_use_files):
-        for element in root.iter():
+        for element in root.xpath("//*[" + URL_HOLDING_ATTRIBUTES_QUERY + "]"):
+            # Check file and src attributes for references to static files
             file_names = {element.attrib.get(key) for key in ["file", "src"]}
 
-            for text in (element.text, element.attrib.get("style")):
-                if text:
-                    file_names.update(
-                        re.findall(
-                            r"url\((?:&quot;|['\"])?(/?[\w.-]+/static/[^'\")&?]+)",
-                            text,
-                        ),
-                    )
+            # Check style attribute for references to static files
+            if style := element.attrib.get("style"):
+                file_names.update(
+                    re.findall(
+                        r"url\((?:&quot;|['\"])?(/?[\w.-]+/static/[^'\")&?]+)",
+                        style,
+                    ),
+                )
 
+            # Check text content for references to static files
             if element.text:
+                file_names.update(
+                    re.findall(
+                        r"url\((?:&quot;|['\"])?(/?[\w.-]+/static/[^'\")&?]+)",
+                        element.text,
+                    ),
+                )
+
                 file_names.update(re.findall(r'src="([^"]+)"', element.text))
 
             in_use_files.update(
                 {
                     file
                     for file in file_names
-                    if file and not file.startswith(('web', '/web', 'https', '/unsplash'))
+                    if file and not file.startswith(('web', '/web', 'https', '/unsplash'))  # Drop false positives
                 },
             )
 
@@ -318,7 +389,7 @@ class TestEnv(IndustryCase):
         ``id="other_module.xmlid"``) are skipped: their usage is checked in
         the module owning them.
         """
-        all_content = "\n".join(content for _tree, content in xml_files.values())
+        candidates = []
         for file_name, (root, _content) in xml_files.items():
             for element in root.xpath("//record[@model='ir.attachment']"):
                 element_id = element.get("id")
@@ -335,19 +406,38 @@ class TestEnv(IndustryCase):
                 if xmlid_module and xmlid_module != module:
                     # This record overrides an attachment of another module, which is responsible for using it.
                     continue
-                usage_re = (
-                    rf"""(?:\bref=["']|\bref\(\s*["']|%\()(?:{re.escape(module)}\.)?{re.escape(xmlid)}\b"""
-                    rf"""|(?<![\w.]){re.escape(module)}\.{re.escape(xmlid)}\b"""
+                key = element.xpath("string(field[@name='key'])").strip()
+                candidates.append((element_id, xmlid, key, file_name))
+        if not candidates:
+            return
+
+        # Scan the content once to collect every referenced xmlid and key,
+        # instead of running one regex per attachment over the whole module.
+        all_content = "\n".join(content for _tree, content in xml_files.values())
+        escaped_module = re.escape(module)
+        used_xmlids = set(re.findall(
+            rf"""(?:\bref=["']|\bref\(\s*["']|%\()(?:{escaped_module}\.)?(\w+)""",
+            all_content,
+        ))
+        used_xmlids.update(re.findall(rf"(?<![\w.]){escaped_module}\.(\w+)", all_content))
+
+        used_keys = set()
+        if keys := {key for _element_id, _xmlid, key, _file_name in candidates if key}:
+            # Keys may contain '/' or '.', so match the known keys rather than a generic pattern.
+            keys_re = "|".join(map(re.escape, sorted(keys, key=len, reverse=True)))
+            used_keys = set(re.findall(
+                rf"/(?:web/image|web/content|(?:web|html)_editor/image_shape)/({keys_re})(?![\w.])",
+                all_content,
+            ))
+
+        for element_id, xmlid, key, file_name in candidates:
+            if xmlid not in used_xmlids and (not key or key not in used_keys):
+                _logger.warning(
+                    "Unused attachment %s defined in %s/%s.",
+                    element_id,
+                    module,
+                    file_name,
                 )
-                if key := element.xpath("string(field[@name='key'])").strip():
-                    usage_re += rf"""|/(?:web/image|web/content|(?:web|html)_editor/image_shape)/{re.escape(key)}(?![\w.])"""
-                if not re.search(usage_re, all_content):
-                    _logger.warning(
-                        "Unused attachment %s defined in %s/%s.",
-                        element_id,
-                        module,
-                        file_name,
-                    )
 
     def _check_static_ids_in_dashboard_file(self, filename, file_path, module):
 
@@ -436,37 +526,26 @@ class TestEnv(IndustryCase):
             _logger.warning("'web_studio' should not be in the dependencies.")
 
     def _check_studio(self, root, file_name):
-        MODELS_FOR_STUDIO = [
-            "ir.actions.act_window",
-            "ir.actions.server",
-            "ir.model",
-            "ir.model.fields",
-        ]
-        for model in MODELS_FOR_STUDIO:
-            if root.xpath(f"//record[@model='{model}']"):
-                _logger.info("%s found in %s, needs studio", model, file_name)
-                return True
+        for record in root.xpath("//record[" + MODELS_FOR_STUDIO_QUERY + "]"):
+            _logger.info("%s found in %s, needs studio", record.get('model'), file_name)
+            return True
 
-        for record in root.xpath("//record[@model='ir.ui.view']"):
-            website_id_field = record.xpath(".//field[@name='website_id']")
-            if not website_id_field:
-                _logger.info("ir.ui.view found in %s, needs studio", file_name)
-                return True
+        for record in root.xpath(
+            "//record[@model='ir.ui.view']"
+            "[not(.//field[@name='website_id'])]",
+        ):
+            _logger.info("ir.ui.view found in %s, needs studio", file_name)
+            return True
         return False
 
     def _check_xml_style(self, s, root, module, file_name):
-        STARTS_WITH = [
-            "<?xml version='1.0' encoding='UTF-8'?>",
-            "<?xml version='1.0' encoding=\"UTF-8\"?>",
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
-            "<?xml version=\"1.0\" encoding='UTF-8'?>",
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
-        ]
         first_line = s.split('\n')[0]
-        if not any(first_line == start_line for start_line in STARTS_WITH):
+        # Check if the first line of the XML file matches the expected XML declaration with UTF-8 encoding
+        # \1, \2 are backreferences to the first and second captured groups (the quotes around version and encoding)
+        if not re.fullmatch(r"""<\?xml version=(['"])1\.0\1 encoding=(['"])(?:UTF|utf)-8\2\?>""", first_line):
             _logger.warning(
                 "XML files should begin with the following line: %s, but %s starts with %s",
-                STARTS_WITH[0],
+                "<?xml version='1.0' encoding='UTF-8'?>",
                 file_name,
                 first_line,
             )
@@ -506,16 +585,16 @@ class TestEnv(IndustryCase):
             )
 
     def _check_trigger_field_ids_is_set(self, root, file_name):
-        for record in root.xpath("//record[@model='base.automation']"):
-            if (
-                record.xpath(".//field[@name='trigger' and (text()='on_create_or_write' or contains(@eval, 'on_create_or_write'))]")
-                and record.xpath(".//field[@name='filter_domain']")
-                and not record.xpath(".//field[@name='trigger_field_ids']")
-            ):
-                _logger.warning(
-                    "Automation %s is missing trigger_field_ids definition (otherwise fields from filter_domain are used).",
-                    record.get('id')
-                )
+        for record in root.xpath(
+            "//record[@model='base.automation']"
+            "[.//field[@name='trigger' and (text()='on_create_or_write' or contains(@eval, 'on_create_or_write'))]]"
+            "[.//field[@name='filter_domain']]"
+            "[not(.//field[@name='trigger_field_ids'])]",
+        ):
+            _logger.warning(
+                "Automation %s is missing trigger_field_ids definition (otherwise fields from filter_domain are used).",
+                record.get('id'),
+            )
 
     def _check_knowledge_article_is_locked(self, root, file_name):
         all_ids, locked_ids = set(), set()
@@ -532,27 +611,26 @@ class TestEnv(IndustryCase):
             )
 
     def _check_is_published_false(self, root, file_name):
-        for record in root.xpath("//record"):
-            model = record.get('model')
-            if model == 'website.page':
-                continue
-            is_published_field = record.xpath(".//field[@name='is_published']/@eval")
-            if is_published_field and is_published_field[0] == "True":
-                _logger.warning(
-                    "Model in %s should not have 'is_published' set to True in data.",
-                    file_name,
-                )
+        for record in root.xpath(
+            "//record[not(@model='website.page')]"
+            "[.//field[@name='is_published']/@eval='True']",
+        ):
+            _logger.warning(
+                "Model %s in %s should not have 'is_published' set to True in data.",
+                record.get('id'),
+                file_name,
+            )
 
     def _check_website_published_false(self, root, file_name):
-        for record in root.xpath("//record"):
-            model = record.get('model')
-            if model == 'website.controller.page':
-                continue
-            website_published_fields = record.xpath(".//field[@name='website_published' and @eval='True']")
-            if website_published_fields:
-                _logger.warning(
-                    f"Model in {file_name} should not have 'website_published' set to True, 'is_published' is preferred in demo only."
-                )
+        for record in root.xpath(
+            "//record[not(@model='website.controller.page')]"
+            "[.//field[@name='website_published']/@eval='True']",
+        ):
+            _logger.warning(
+                "Model %s in %s should not have 'website_published' set to True, 'is_published' is preferred in demo only.",
+                record.get('id'),
+                file_name,
+            )
 
     def _check_duplicate_records(self, root, file_name):
         records = defaultdict(set)
@@ -585,13 +663,12 @@ class TestEnv(IndustryCase):
             records[record_key] |= fields
 
     def _check_record_has_fields(self, root, file_name):
-        for record in root.xpath("//record"):
-            if not record.xpath("./field"):
-                _logger.warning(
-                    "Record %s in %s has no fields defined.",
-                    record.get('id'),
-                    file_name,
-                )
+        for record in root.xpath("//record[not(.//field)]"):
+            _logger.warning(
+                "Record %s in %s has no fields defined.",
+                record.get('id'),
+                file_name,
+            )
 
     def _check_fields(self, root, file_name):
         warned_records = set()
@@ -696,41 +773,39 @@ class TestEnv(IndustryCase):
                     )
 
     def _check_view_active(self, root, file_name):
-        for record in root.xpath("//record[@model='ir.ui.view']"):
-            active_field = record.xpath(".//field[@name='active']/@eval")
-            if not active_field or active_field[0] != "True":
-                _logger.warning(
-                    "You forgot to enforce active=True on ir.ui.view record (id=%s in data/%s).",
-                    record.get('id'),
-                    file_name,
-                )
+        for record in root.xpath(
+            "//record[@model='ir.ui.view']"
+            "[not(.//field[@name='active']/@eval='True')]",
+        ):
+            _logger.warning(
+                "You forgot to enforce active=True on ir.ui.view record (id=%s in data/%s).",
+                record.get('id'),
+                file_name,
+            )
         if file_name == 'knowledge_article.xml':
             return
-        for template in root.xpath("//template"):
-            if template.get('active') != "True":
-                _logger.warning(
-                    "You forgot to enforce active=True on template (id=%s in data/%s).",
-                    template.get('id'),
-                    file_name,
-                )
+        for template in root.xpath("//template[not(@active='True')]"):
+            _logger.warning(
+                "You forgot to enforce active=True on template (id=%s in data/%s).",
+                template.get('id'),
+                file_name,
+            )
 
     def _check_res_config_setting(self, root):
         if root.xpath("//record[@model='res.config.settings']/field[@name='account_price_include']"):
             _logger.warning("This setting needs extra care, see examples on how to deal with account_price_include.")
-        for field in root.xpath("//record[@model='res.config.settings']/field[starts-with(@name, 'module_')]"):
-            if field.get('eval') in ('1', 'True'):
-                _logger.warning(
-                    "You should not install modules in res.config.settings data. "
-                    "Move %s installation to manifest instead", field.get('name')[7:]
-                )
+        for field in root.xpath("//record[@model='res.config.settings']/field[starts-with(@name, 'module_') and (@eval='True' or @eval='1')]"):
+            _logger.warning(
+                "You should not install modules in res.config.settings data. "
+                "Move %s installation to manifest instead", field.get('name')[7:]
+            )
 
     def _check_user_is_set(self, root, previous_records):
         records = previous_records
-        for model in MODELS_WITH_USER_ID:
-            for record in root.xpath(f"//record[@model='{model}']"):
-                record_id = record.get('id')
-                user_field = record.xpath(".//field[@name='user_id']")
-                records[record_id] = records.get(record_id) or bool(user_field)
+        for record in root.xpath("//record[" + MODELS_WITH_USER_ID_QUERY + "]"):
+            record_id = record.get('id')
+            user_field = record.xpath(".//field[@name='user_id']")
+            records[record_id] = records.get(record_id) or bool(user_field)
         return records
 
     def _check_records_without_user_id(self, records):
@@ -763,16 +838,12 @@ class TestEnv(IndustryCase):
             'time.',
             'time(',
         ]
-        for record in root.xpath("//record"):
+        for record in root.xpath("//record[@model!='']"):
             model_name = record.get('model')
-            if not model_name:
-                continue
             model = self.env.get(model_name)
-            fields_set_in_record = {
-                field for field in record.xpath('.//field')
-                if field.getparent().get('id', False) == record.get('id')  # nested record definitions
-            }
-            for field in fields_set_in_record:
+            record_id = record.get('id')
+            # all fields whose parents had id equal to the record id
+            for field in record.xpath(".//field[../@id=$record_id]", record_id=record_id):   # nested record definitions
                 field_name = field.get('name')
                 field_type = model._fields.get(field_name).type
                 if field_type not in ('date', 'datetime'):
@@ -788,42 +859,41 @@ class TestEnv(IndustryCase):
 
     def _check_static_values_in_inputs(self, root, file_name):
         ALLOWED_INPUTS = {"resourceCapacity"}
-        for record in root.xpath("//record"):
-            if record.get('model') != 'ir.ui.view':
+        if not root.xpath("//record[@model='ir.ui.view']"):
+            return
+        for tag in root.xpath("//input[@value] | //option[@value] | //input[@t-att-value] | //option[@t-att-value]"):
+            value = tag.get("value") or tag.get("t-att-value")
+            if not value or not (value.isdigit() or "request.env.ref" in value):
                 continue
-            for tag in root.xpath("//input[@value] | //option[@value] | //input[@t-att-value] | //option[@t-att-value]"):
-                value = tag.get("value") or tag.get("t-att-value")
-                if not value or not (value.isdigit() or "request.env.ref" in value):
-                    continue
-                name = tag.get("name")
-                if name in ALLOWED_INPUTS:
-                    continue
+            name = tag.get("name")
+            if name in ALLOWED_INPUTS:
+                continue
+            line = getattr(tag, "sourceline", "?")
+            _logger.warning(
+                "Static or env-ref value '%s' found in <%s name='%s'> in %s (line %s). "
+                "Avoid using static numbers or request.env.ref in value.",
+                value,
+                tag.tag,
+                name or tag.get("id") or "",
+                file_name,
+                line,
+            )
+
+        for tag in root.xpath("//a[@href] | //a[@t-att-href]"):
+            href = tag.get("href") or tag.get("t-att-href")
+            if not href:
+                continue
+            if href.startswith(("tel:", "mailto:", "javascript:", "#", "http://", "https://")):
+                continue
+            if re.search(r"-\d+$", href) or "request.env.ref" in href:
                 line = getattr(tag, "sourceline", "?")
                 _logger.warning(
-                    "Static or env-ref value '%s' found in <%s name='%s'> in %s (line %s). "
-                    "Avoid using static numbers or request.env.ref in value.",
-                    value,
-                    tag.tag,
-                    name or tag.get("id") or "",
+                    "Static or env-ref record link '%s' found in <a> in %s (line %s). "
+                    "Avoid static ID or request.env.ref in href attribute.",
+                    href,
                     file_name,
                     line,
                 )
-
-            for tag in root.xpath("//a[@href] | //a[@t-att-href]"):
-                href = tag.get("href") or tag.get("t-att-href")
-                if not href:
-                    continue
-                if href.startswith(("tel:", "mailto:", "javascript:", "#", "http://", "https://")):
-                    continue
-                if re.search(r"-\d+$", href) or "request.env.ref" in href:
-                    line = getattr(tag, "sourceline", "?")
-                    _logger.warning(
-                        "Static or env-ref record link '%s' found in <a> in %s (line %s). "
-                        "Avoid static ID or request.env.ref in href attribute.",
-                        href,
-                        file_name,
-                        line,
-                    )
 
     def _check_context_to_stop_mail_sending(self, root, file_name):
 
@@ -837,18 +907,15 @@ class TestEnv(IndustryCase):
                 ', '.join(expected_context),
                 function.get('context') or 'None'
             )
-        for record in root.xpath("//record"):
-            model_name = record.get('model')
-            if model_name != 'slide.channel':
-                continue
-            for user_field in record.xpath(".//field[@name='user_id']"):
-                user_id = user_field.get('eval') or user_field.get('ref')
-                if user_id and user_id != 'False':
-                    _logger.warning(
-                        "Remove or set user_id to False in file '%s' for model '%s' to prevent mail pollution.",
-                        file_name,
-                        model_name
-                    )
+
+        for user_field in root.xpath("//record[@model='slide.channel']/field[@name='user_id' and (@eval or @ref)]"):
+            user_id = user_field.get('eval') or user_field.get('ref')
+            if user_id and user_id != 'False':
+                _logger.warning(
+                    "Remove or set user_id to False in file '%s' for model '%s' to prevent mail pollution.",
+                    file_name,
+                    user_field.getparent().get('model'),
+                )
 
         for function in root.xpath("//function"):
             func_name = function.get('name')
@@ -910,14 +977,13 @@ class TestEnv(IndustryCase):
             )
 
     def _check_portal_login_is_email(self, root, file_name):
-        for record in root.xpath("//record[@model='res.users']"):
-            for login in (record.xpath("./field[@name='login']/text()")):
-                if login and not single_email_re.match(login):
-                    _logger.error(
-                        "The login %s in file %s is incorrect. You should use a valid email format as a login.",
-                        login,
-                        file_name,
-                    )
+        for login in root.xpath("//record[@model='res.users']/field[@name='login']/text()"):
+            if login and not single_email_re.match(login):
+                _logger.error(
+                    "The login %s in file %s is incorrect. You should use a valid email format as a login.",
+                    login,
+                    file_name,
+                )
 
     def _check_base_records_update(self, root, file_name, module):
         for record in root.xpath(".//record"):
@@ -931,37 +997,35 @@ class TestEnv(IndustryCase):
             if record_module == module:
                 continue
 
-            for field in record.xpath(".//field"):
+            for field in record.xpath(".//field[" + RISKY_FIELDS_QUERY + "]"):
                 field_name = field.get('name')
-                if field_name in RISKY_FIELDS:
-                    found = False
-                    if automation := self.env.ref(module + '.uninstall_hook_base_automation', raise_if_not_found=False):
-                        for server_action in automation.action_server_ids:
-                            if any(ref in server_action.code for ref in [f"env.ref('{record_id}', raise_if_not_found=False)", f"env.ref('{record_id}')"]):
-                                found = True
-                                break
-                    if not found:
-                        _logger.warning(
-                            "Module '%s' updates base record '%s' (model: %s) from module '%s' "
-                            "in file '%s', modifying risky field '%s'. "
-                            "Add 'uninstall_hook_base_automation' and 'server_action' to safely clean references on uninstall.",
-                            module,
-                            record_id,
-                            model,
-                            record_module,
-                            file_name,
-                            field_name,
-                        )
+                found = False
+                if automation := self.env.ref(module + '.uninstall_hook_base_automation', raise_if_not_found=False):
+                    for server_action in automation.action_server_ids:
+                        if any(ref in server_action.code for ref in [f"env.ref('{record_id}', raise_if_not_found=False)", f"env.ref('{record_id}')"]):
+                            found = True
+                            break
+                if not found:
+                    _logger.warning(
+                        "Module '%s' updates base record '%s' (model: %s) from module '%s' "
+                        "in file '%s', modifying risky field '%s'. "
+                        "Add 'uninstall_hook_base_automation' and 'server_action' to safely clean references on uninstall.",
+                        module,
+                        record_id,
+                        model,
+                        record_module,
+                        file_name,
+                        field_name,
+                    )
 
     def _check_pos_session(self, root, file_name):
-        for record in root.xpath("//record[@model='pos.session']"):
-            if not record.xpath("./field[@name='state']/text()"):
-                _logger.warning(
-                    "pos.session record with id '%s' in file %s is not initialized. "
-                    "Please initialize the session properly by setting state='opened' or 'closed'",
-                    record.get('id'),
-                    file_name,
-                )
+        for record in root.xpath("//record[@model='pos.session'][not(field[@name='state']/text())]"):
+            _logger.warning(
+                "pos.session record with id '%s' in file %s is not initialized. "
+                "Please initialize the session properly by setting state='opened' or 'closed'",
+                record.get('id'),
+                file_name,
+            )
 
     def _check_main_company_inherit_is_present(self, root, file_name, module):
         for company in root.xpath("//record[@model='res.company' and @id='base.main_company']"):
@@ -975,7 +1039,7 @@ class TestEnv(IndustryCase):
         return False
 
     def _check_name_override_on_external_record(self, root, file_name, module):
-        for record in root.xpath(".//record"):
+        for record in root.xpath("//record"):
             record_id = record.get('id')
             record_model = record.get('model')
             record_module = record_id.split('.')[0] if "." in record_id else module
@@ -1003,22 +1067,13 @@ class TestEnv(IndustryCase):
                         file_name,
                     )
 
+    # Overlap with useless_attributes in _check_xml_style, REMOVE
     def _check_useless_html_attributes(self, root, file_name):
-        bad_attr = {
-            "data-original-src",
-            "data-original-id",
-            "data-mimetype-before-conversion",
-            "data-original-mimetype",
-            "data-attachment-id",
-        }
-        xpath_expr = " | ".join(
-            [f"//section[@{attr}] | //img[@{attr}] | //div[@{attr}] | //span[@{attr}]" for attr in bad_attr],
-        )
-        for element in root.xpath(xpath_expr):
+        for element in root.xpath(BAD_ATTRIBUTES_QUERY):
             _logger.warning(
                 "Useless HTML attribute '%s' found in <%s> in %s. "
                 "Remove unnecessary attributes added by studio or other tools.",
-                next(attr for attr in bad_attr if element.get(attr) is not None),
+                next(attr for attr in BAD_ATTRIBUTES if element.get(attr) is not None),
                 element.tag,
                 file_name,
             )
