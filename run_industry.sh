@@ -16,7 +16,8 @@ usage() {
   echo "                       from whatever's free between 8000-8999 -- nothing addresses it by"
   echo "                       hand, so it doesn't need to be predictable the way -P itself does."
   echo "  -D <name>            Use this exact database name instead of the default"
-  echo "                       '<odoo-version>-<modules>-<port>'"
+  echo "                       '<odoo-version>-<modules>-<port>'. An existing database is only"
+  echo "                       overwritten with -r or -h."
   exit 1
 }
 
@@ -174,9 +175,17 @@ for module in "${MODULES[@]}"; do
   TEST_MODULES+=",test_$module"
 done
 
-#try to init the db to check if it exists
-if $PYTHON_BIN $ODOO_BIN db init $DEP_DB >/dev/null 2>&1; then
-  HARD_RESET=true
+# `db init` fails on an existing database, so it doubles as an existence
+# check. It creates the database when missing, which callers then overwrite.
+# Runs without the debugpy wrapper added below, so it's never attached to.
+PROBE_PYTHON_BIN="$PYTHON_BIN"
+db_missing() {
+  $PROBE_PYTHON_BIN $ODOO_BIN db init "$1" >/dev/null 2>&1
+}
+
+DEP_MISSING=false
+if db_missing "$DEP_DB"; then
+  DEP_MISSING=true
 fi
 
 if $DEBUG; then
@@ -184,7 +193,7 @@ if $DEBUG; then
 fi
 
 # reset the dependency db
-if $HARD_RESET; then
+if $HARD_RESET || $DEP_MISSING; then
   echo "Resetting database '$DEP_DB'..."
   $PYTHON_BIN $ODOO_BIN db init $DEP_DB --force
   echo "Initializing dependencies..."
@@ -193,10 +202,14 @@ if $HARD_RESET; then
     "IndustryUtils().install_internal_dependencies('$INDUSTRY_NAME', env)"
 fi
 
-# reload db when reset
-if $RESET || $HARD_RESET; then
+# reload db when reset, or when it doesn't exist yet. A missing dependency db
+# alone doesn't count: overwriting an existing database (e.g. one given with
+# -D) just because its dependency db had to be built would lose its data.
+if $RESET || $HARD_RESET || db_missing "$DB_NAME"; then
   echo "Copying database '$DEP_DB' into '$DB_NAME'..."
   $PYTHON_BIN $ODOO_BIN db duplicate $DEP_DB $DB_NAME --force
+else
+  echo "Using existing database '$DB_NAME' (use -r to reset it from '$DEP_DB')."
 fi
 
 # install industry module 
