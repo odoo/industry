@@ -35,7 +35,6 @@
     ],
     'demo': [
         'demo/res_company.xml',
-        'demo/res_partner.xml',
         'demo/ir_attachment_post.xml',
         'demo/blog_post.xml',
         'demo/event_event.xml',
