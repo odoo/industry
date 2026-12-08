@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="farm.FarmGeoDrawField">
+        <div class="o_farm_geo_draw w-100">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2" t-if="!this.props.readonly">
+                <t t-if="!this.state.drawing">
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.startDrawing()">
+                        <i class="fa fa-pencil me-1"/><t t-if="this.outline">Redraw outline</t><t t-else="">Draw outline</t>
+                    </button>
+                    <button type="button" class="btn btn-link btn-sm" t-if="this.outline" t-on-click="() => this.clearOutline()">Clear</button>
+                    <button type="button" class="btn btn-primary btn-sm" t-if="this.isGarden and this.outline"
+                        t-att-disabled="this.state.busy" t-on-click="() => this.layOutBeds()">
+                        <i class="fa fa-th-list me-1"/>Lay out beds
+                    </button>
+                </t>
+                <t t-else="">
+                    <span class="text-muted small">
+                        Click each corner (<t t-out="this.state.points"/> so far). Click the first corner, double-click or press Enter to finish. Backspace removes the last point, Escape cancels.
+                    </span>
+                    <button type="button" class="btn btn-primary btn-sm" t-on-click="() => this.finishDrawing()">Finish</button>
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.cancelDrawing()">Cancel</button>
+                </t>
+            </div>
+            <div class="o_farm_geo_map" t-ref="this.mapRef"/>
+        </div>
+    </t>
+
+    <t t-name="farm.FarmMapAction">
+        <div class="o_action o_farm_map_action d-flex flex-column h-100">
+            <div class="o_control_panel d-flex flex-wrap align-items-center gap-3 px-3 py-2 border-bottom">
+                <span class="fs-4">Farm Map</span>
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span class="text-muted">In the ground on</span>
+                    <input type="date" class="form-control form-control-sm w-auto" t-att-value="this.state.date"
+                        t-on-change="(ev) => this.onDateChange(ev)"/>
+                </label>
+                <span class="text-muted small">
+                    <t t-out="this.state.counts.used"/> of <t t-out="this.state.counts.beds"/> beds in use
+                </span>
+                <div class="d-flex flex-wrap gap-2 ms-auto">
+                    <t t-foreach="this.state.legend" t-as="item" t-key="item.name">
+                        <span class="d-inline-flex align-items-center gap-1 small">
+                            <span class="o_farm_map_swatch" t-att-style="'background:' + item.color"/>
+                            <t t-out="item.name"/>
+                        </span>
+                    </t>
+                </div>
+            </div>
+            <div class="position-relative flex-grow-1">
+                <div class="o_farm_map_canvas h-100" t-ref="this.mapRef"/>
+                <div t-if="this.state.empty" class="o_farm_map_empty position-absolute top-50 start-50 translate-middle bg-white p-4 rounded shadow-sm text-center">
+                    <p class="mb-2">No garden is drawn yet.</p>
+                    <button type="button" class="btn btn-primary btn-sm" t-on-click="() => this.openGardens()">Draw a garden</button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

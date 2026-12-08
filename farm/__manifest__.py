@@ -8,6 +8,7 @@
         'product_expiry',
         'project',
         'sale_stock',
+        'web_map',
         'web_studio',
     ],
     'data': [
@@ -44,6 +45,13 @@
         'demo/ir_actions_server.xml',
         'demo/x_planting_wizard.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'farm/static/src/js/farm_map.js',
+            'farm/static/src/xml/farm_map.xml',
+            'farm/static/src/scss/farm_map.scss',
+        ],
+    },
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
         'data/knowledge_article.xml',
