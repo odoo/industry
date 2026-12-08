@@ -1,6 +1,6 @@
 {
     'name': 'Billboard Rental',
-    'version': '1.3',
+    'version': '1.5',
     'category': 'Services',
     'depends': [
         'base_industry_data',

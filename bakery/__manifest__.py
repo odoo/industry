@@ -1,6 +1,6 @@
 {
     'name': 'Bakery',
-    'version': '1.3',
+    'version': '1.5',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [

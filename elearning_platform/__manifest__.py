@@ -1,6 +1,6 @@
 {
     'name': 'eLearning Platform',
-    'version': '1.3',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [

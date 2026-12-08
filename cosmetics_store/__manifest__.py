@@ -1,6 +1,6 @@
 {
     'name': 'Cosmetics Store',
-    'version': '1.6',
+    'version': '1.8',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
