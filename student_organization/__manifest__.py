@@ -48,7 +48,6 @@
         'demo/product_attribute_value.xml',
         'demo/product_template.xml',
         'demo/product_image.xml',
-        'demo/res_partner.xml',
         'demo/purchase_order.xml',
         'demo/sale_order.xml',
         'demo/purchase_order_line.xml',
