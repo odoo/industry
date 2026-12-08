@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="action_plantings" model="ir.actions.act_window">
+        <field name="name">Plantings</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,calendar,form,pivot</field>
+        <field name="domain">[('x_is_planting', '=', True)]</field>
+        <field name="context">{'search_default_not_done': 1}</field>
+        <field name="search_view_id" ref="mrp_production_search_view_farm"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_view_farm')}),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('mrp_production_calendar_view_farm')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('mrp_production_form_view_planting')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('mrp_production_pivot_view_farm')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan your first planting</p>
+            <p>Use Add Plantings: pick a growing protocol, a date and the bed metres. The tasks and the bed are booked for you.</p>
+        </field>
+    </record>
+    <record id="action_add_plantings" model="ir.actions.act_window">
+        <field name="name">Add Plantings</field>
+        <field name="res_model">x_planting_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="x_planting_wizard_view_form"/>
+    </record>
+    <record id="action_crop_map" model="ir.actions.act_window">
+        <field name="name">Crop Map</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">gantt,list,form</field>
+        <field name="domain">[('x_is_in_ground', '=', True), ('state', '!=', 'cancel')]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'gantt', 'view_id': ref('mrp_workorder_gantt_view_crop_map')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_workorder_list_view_farm_tasks')}),
+        ]"/>
+    </record>
+    <record id="action_farm_tasks" model="ir.actions.act_window">
+        <field name="name">Tasks</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">list,gantt,kanban,form</field>
+        <field name="domain">[('production_id.x_is_planting', '=', True), ('x_is_in_ground', '=', False)]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_workorder_list_view_farm_tasks')}),
+        ]"/>
+    </record>
+    <record id="action_harvests" model="ir.actions.act_window">
+        <field name="name">Harvests</field>
+        <field name="res_model">x_farm_harvest</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'default_x_date': context_today().strftime('%Y-%m-%d')}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a harvest</p>
+            <p>Each harvest adds to the planting's yield with its own lot, and can fill the order of a sales channel.</p>
+        </field>
+    </record>
+    <record id="action_farm_workload" model="ir.actions.act_window">
+        <field name="name">Workload</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('production_id.x_is_planting', '=', True), ('x_is_in_ground', '=', False)]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('mrp_workorder_graph_view_farm_workload')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_workorder_list_view_farm_tasks')}),
+        ]"/>
+    </record>
+    <record id="action_revenue_forecast" model="ir.actions.act_window">
+        <field name="name">Revenue Forecast</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('x_is_planting', '=', True), ('state', '!=', 'cancel')]</field>
+        <field name="search_view_id" ref="mrp_production_search_view_farm"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('mrp_production_pivot_view_farm')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_view_farm')}),
+        ]"/>
+    </record>
+    <record id="action_harvest_analysis" model="ir.actions.act_window">
+        <field name="name">Harvest Analysis</field>
+        <field name="res_model">x_farm_harvest</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('x_state', '=', 'done')]</field>
+    </record>
+    <record id="action_crops" model="ir.actions.act_window">
+        <field name="name">Crops</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('x_is_crop', '=', True)]</field>
+        <field name="context">{'default_x_is_crop': True, 'default_is_storable': True, 'default_tracking': 'lot', 'default_categ_id': ref('product_category_crops')}</field>
+    </record>
+    <record id="action_protocols" model="ir.actions.act_window">
+        <field name="name">Growing Protocols</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_protocol', '=', True)]</field>
+        <field name="context">{'default_x_is_protocol': True, 'default_allow_operation_dependencies': True, 'default_picking_type_id': ref('picking_type_planting')}</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_bom_list_view_farm')}),
+        ]"/>
+    </record>
+    <record id="action_gardens_beds" model="ir.actions.act_window">
+        <field name="name">Gardens and Beds</field>
+        <field name="res_model">stock.location</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_farm_type', '!=', False)]</field>
+        <field name="context">{'default_x_farm_type': 'bed', 'default_usage': 'internal', 'default_location_id': ref('stock_location_farm')}</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('stock_location_list_view_farm')}),
+        ]"/>
+    </record>
+    <record id="action_seasons" model="ir.actions.act_window">
+        <field name="name">Seasons</field>
+        <field name="res_model">x_farm_season</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_crop_families" model="ir.actions.act_window">
+        <field name="name">Crop Families</field>
+        <field name="res_model">x_crop_family</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_sales_channels" model="ir.actions.act_window">
+        <field name="name">Sales Channels</field>
+        <field name="res_model">crm.team</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_channel_type', '!=', False)]</field>
+        <field name="context">{'default_x_channel_type': 'market'}</field>
+    </record>
+    <record id="action_harvest_target" model="ir.actions.act_window">
+        <field name="name">Plan by Harvest Target</field>
+        <field name="res_model">x_harvest_target_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="x_harvest_target_wizard_view_form"/>
+    </record>
+    <record id="action_season_copy" model="ir.actions.act_window">
+        <field name="name">Copy a Season</field>
+        <field name="res_model">x_season_copy_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="x_season_copy_wizard_view_form"/>
+    </record>
+</odoo>

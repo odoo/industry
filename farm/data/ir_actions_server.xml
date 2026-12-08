@@ -1,0 +1,420 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="action_planting_place_bed" model="ir.actions.server">
+        <field name="name">Find a Free Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+garden = env['stock.location'].browse(env.context.get('farm_garden_id') or [])
+unplaced = []
+for mo in records.filtered(lambda p: p.x_is_planting and not p.x_bed_id and p.state not in ('done', 'cancel')):
+    workorder = mo.workorder_ids.filtered(lambda w: w.x_is_in_ground and w.state not in ('done', 'cancel'))[:1]
+    if not workorder or not workorder.date_start or not workorder.date_finished:
+        continue
+    date_start, date_finished = workorder.date_start, workorder.date_finished
+    domain = [('x_is_farm_bed', '=', True), ('x_bed_location_id', '!=', False)]
+    if garden:
+        domain.append(('x_bed_location_id', 'child_of', garden.id))
+    free_bed = False
+    candidates = env['mrp.workcenter'].search(domain, order='sequence, id')
+    preferred = env['mrp.workcenter'].browse(env.context.get('farm_prefer_bed_id') or [])
+    if preferred and preferred in candidates:
+        candidates = preferred | (candidates - preferred)
+    for bed in candidates:
+        busy = env['mrp.workorder'].search_count([
+            ('workcenter_id', '=', bed.id),
+            ('x_is_in_ground', '=', True),
+            ('id', '!=', workorder.id),
+            ('state', '!=', 'cancel'),
+            ('date_start', '<', date_finished),
+            ('date_finished', '>', date_start),
+        ], limit=1)
+        if not busy:
+            free_bed = bed
+            break
+    if not free_bed:
+        unplaced.append(mo.name)
+        continue
+    workorder.write({'workcenter_id': free_bed.id})
+    workorder.with_context(bypass_duration_calculation=True).write({
+        'date_start': date_start,
+        'date_finished': date_finished,
+        'duration_expected': (date_finished - date_start).total_seconds() / 60,
+    })
+    mo['x_bed_id'] = free_bed.id
+if unplaced and not env.context.get('farm_silent'):
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': "No free bed",
+            'message': "No bed is free for the whole time in the ground of: %s. They stay on 'Bed to Assign'." % ', '.join(unplaced),
+            'type': 'warning',
+            'sticky': False,
+        },
+    }
+]]></field>
+    </record>
+
+    <record id="action_planting_wizard_confirm" model="ir.actions.server">
+        <field name="name">Create Plantings</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+def at_eight(day):
+    return datetime.datetime.combine(day, datetime.time(8, 0))
+
+created = env['mrp.production']
+for wizard in records:
+    bom = wizard.x_bom_id
+    if not bom:
+        raise UserError("Choose a growing protocol.")
+    if wizard.x_bed_metres <= 0:
+        raise UserError("Enter the bed metres to plant.")
+    if not wizard.x_anchor_date:
+        raise UserError("Enter the field date: the transplant date, or the sowing date for direct seeding.")
+    product = bom.product_id or bom.product_tmpl_id.product_variant_id
+    count = max(wizard.x_count, 1)
+    batch = env['mrp.production']
+    series = count > 1 and ("%s from %s" % (product.name, wizard.x_anchor_date.strftime('%d/%m/%Y'))) or False
+    for index in range(count):
+        date_field = wizard.x_anchor_date + datetime.timedelta(days=index * max(wizard.x_interval_days, 0))
+        nursery_days = bom.x_days_in_nursery if bom.x_planting_method == 'transplant' else 0
+        date_sow = date_field - datetime.timedelta(days=nursery_days)
+        date_harvest_start = date_field + datetime.timedelta(days=bom.x_days_to_maturity)
+        date_harvest_end = date_harvest_start + datetime.timedelta(days=max(bom.x_harvest_window_days, 1))
+        season = wizard.x_season_id or env['x_farm_season'].search([
+            ('x_date_from', '<=', date_field), ('x_date_to', '>=', date_field)], limit=1)
+        mo = env['mrp.production'].create({
+            'product_id': product.id,
+            'bom_id': bom.id,
+            'product_qty': bom.product_qty * wizard.x_bed_metres,
+            'uom_id': bom.uom_id.id,
+            'picking_type_id': env.ref('farm.picking_type_planting').id,
+            'date_start': at_eight(date_sow),
+            'origin': season.x_name or False,
+            'x_is_planting': True,
+            'x_season_id': season.id,
+            'x_bed_metres': wizard.x_bed_metres,
+            'x_date_sow': date_sow,
+            'x_date_field': date_field,
+            'x_date_harvest_start': date_harvest_start,
+            'x_date_harvest_end': date_harvest_end,
+            'x_farm_status': 'planned',
+            'x_series': series,
+        })
+        mo.action_confirm()
+        anchors = {
+            'sowing': date_sow,
+            'field': date_field,
+            'harvest_start': date_harvest_start,
+            'harvest_end': date_harvest_end,
+        }
+        for workorder in mo.workorder_ids:
+            operation = workorder.operation_id
+            if operation.x_is_in_ground:
+                date_start = at_eight(date_field)
+                date_finished = at_eight(date_harvest_end)
+            else:
+                day = anchors.get(operation.x_farm_anchor or 'field', date_field)
+                date_start = at_eight(day + datetime.timedelta(days=operation.x_farm_offset_days))
+                minutes = max(operation.time_cycle_manual * wizard.x_bed_metres, 1)
+                date_finished = date_start + datetime.timedelta(minutes=minutes)
+            workorder.with_context(bypass_duration_calculation=True).write({
+                'date_start': date_start,
+                'date_finished': date_finished,
+                'duration_expected': (date_finished - date_start).total_seconds() / 60,
+            })
+        batch |= mo
+    created |= batch
+    if wizard.x_place_now:
+        env.ref('farm.action_planting_place_bed').with_context(
+            active_model='mrp.production',
+            active_ids=batch.ids,
+            farm_garden_id=wizard.x_garden_id.id,
+            farm_silent=True,
+        ).run()
+
+unplaced = created.filtered(lambda p: not p.x_bed_id) if records.filtered('x_place_now') else env['mrp.production']
+action = env['ir.actions.act_window']._for_xml_id('farm.action_plantings')
+action['domain'] = [('id', 'in', created.ids)]
+action['target'] = 'main'
+if unplaced:
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': "No free bed",
+            'message': "%s planting(s) stay on 'Bed to Assign' because no bed is free for their whole time in the ground: %s" % (
+                len(unplaced), ', '.join(unplaced.mapped('name'))),
+            'type': 'warning',
+            'sticky': True,
+            'next': action,
+        },
+    }
+]]></field>
+    </record>
+
+    <record id="action_bed_create_workcenter" model="ir.actions.server">
+        <field name="name">Create the Bed Work Center</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="usage">base_automation</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for location in records.filtered(lambda l: l.x_farm_type == 'bed' and not l.x_bed_workcenter_id):
+    garden = location.location_id
+    workcenter = env['mrp.workcenter'].create({
+        'name': "%s / %s" % (garden.name, location.name) if garden.x_farm_type == 'garden' else location.name,
+        'x_is_farm_bed': True,
+        'x_bed_location_id': location.id,
+        'sequence': 100,
+    })
+    location['x_bed_workcenter_id'] = workcenter.id
+]]></field>
+    </record>
+
+    <record id="action_workorder_done_update_planting" model="ir.actions.server">
+        <field name="name">Update the Planting From Its Done Work Order</field>
+        <field name="model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="usage">base_automation</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+steps = ['planned', 'sown_nursery', 'sown', 'transplanted', 'harvesting', 'done']
+for workorder in records:
+    mo = workorder.production_id
+    status = workorder.operation_id.x_farm_status
+    if not mo.x_is_planting or not status:
+        continue
+    if steps.index(status) > steps.index(mo.x_farm_status or 'planned'):
+        mo['x_farm_status'] = status
+    if status not in ('sown_nursery', 'sown'):
+        continue
+    moves = mo.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
+    if not moves:
+        continue
+    moves._action_assign()
+    reserved = moves.filtered(lambda m: m.quantity > 0)
+    reserved.write({'picked': True})
+    reserved.with_context(skip_mo_check=True)._action_done()
+    missing = moves - reserved
+    if missing:
+        mo.message_post(body="Not in stock at sowing, not consumed: %s" % ', '.join(missing.product_id.mapped('display_name')))
+]]></field>
+    </record>
+
+    <record id="action_harvest_record" model="ir.actions.server">
+        <field name="name">Record Harvest</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="binding_model_id" ref="x_farm_harvest_model"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for harvest in records.filtered(lambda h: h.x_state != 'done'):
+    mo = harvest.x_production_id
+    if mo.state in ('done', 'cancel'):
+        raise UserError("The planting %s is already closed." % mo.name)
+    if harvest.x_quantity <= 0:
+        raise UserError("Enter the harvested quantity.")
+    product = mo.product_id
+    lot = env['stock.lot']
+    if product.tracking == 'lot':
+        bed_name = mo.x_bed_id.x_bed_location_id.name or mo.name
+        lot_name = "%s-%s" % (harvest.x_date.strftime('%Y%m%d'), bed_name.replace(' ', '').replace('/', '-'))
+        lot = env['stock.lot'].search([('name', '=', lot_name), ('product_id', '=', product.id)], limit=1)
+        if not lot:
+            lot = env['stock.lot'].create({'name': lot_name, 'product_id': product.id})
+        mo.write({'lot_producing_ids': [Command.set(lot.ids)]})
+    # Harvesting more than forecast is normal: keep some quantity open so the planting stays in progress.
+    open_moves = mo.move_finished_ids.filtered(lambda m: m.product_id == product and m.state not in ('done', 'cancel'))
+    remaining = sum(open_moves.mapped('product_uom_qty'))
+    if open_moves and harvest.x_quantity >= remaining:
+        open_moves[:1].write({
+            'product_uom_qty': open_moves[:1].product_uom_qty + harvest.x_quantity - remaining + max(mo.product_qty * 0.1, 1),
+        })
+    mo.write({'qty_producing': mo.qty_produced + harvest.x_quantity})
+    mo._post_inventory(cancel_backorder=False)
+    mo['x_farm_status'] = 'harvesting'
+    vals = {'x_state': 'done', 'x_lot_id': lot.id}
+    team = harvest.x_team_id
+    if team:
+        partner = team.x_harvest_partner_id
+        if not partner:
+            raise UserError("Set the harvest customer on the sales channel %s." % team.name)
+        order = env['sale.order'].search([
+            ('team_id', '=', team.id),
+            ('state', '=', 'draft'),
+            ('x_harvest_date', '=', harvest.x_date),
+        ], limit=1)
+        if not order:
+            order = env['sale.order'].create({
+                'partner_id': partner.id,
+                'team_id': team.id,
+                'x_harvest_date': harvest.x_date,
+                'commitment_date': datetime.datetime.combine(harvest.x_date, datetime.time(12, 0)),
+                'origin': "Harvest %s" % harvest.x_date.strftime('%d/%m/%Y'),
+            })
+        env['sale.order.line'].create({
+            'order_id': order.id,
+            'product_id': product.id,
+            'product_uom_qty': harvest.x_quantity,
+        })
+        vals['x_sale_order_id'] = order.id
+    harvest.write(vals)
+]]></field>
+    </record>
+
+    <record id="action_planting_new_harvest" model="ir.actions.server">
+        <field name="name">New Harvest</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = {
+    'type': 'ir.actions.act_window',
+    'name': "Harvest",
+    'res_model': 'x_farm_harvest',
+    'view_mode': 'form',
+    'views': [(env.ref('farm.x_farm_harvest_view_form').id, 'form')],
+    'target': 'new',
+    'context': {
+        'default_x_production_id': record.id,
+        'default_x_date': str(datetime.date.today()),
+    },
+}
+]]></field>
+    </record>
+
+    <record id="action_planting_end_harvest" model="ir.actions.server">
+        <field name="name">End Harvest</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for mo in records.filtered(lambda p: p.x_is_planting and p.state not in ('done', 'cancel')):
+    if not mo.qty_produced:
+        raise UserError("Nothing was harvested on %s yet. Record a harvest, or cancel the planting." % mo.name)
+    bed_dates = {
+        wo.id: (wo.date_start, wo.date_finished)
+        for wo in mo.workorder_ids
+        if wo.x_is_in_ground and wo.date_start and wo.date_finished
+    }
+    mo.workorder_ids.filtered(lambda w: w.id in bed_dates and w.state not in ('done', 'cancel')).button_finish()
+    mo.write({'qty_producing': mo.qty_produced})
+    mo.with_context(skip_backorder=True, skip_consumption=True).button_mark_done()
+    now = datetime.datetime.now()
+    for workorder in mo.workorder_ids.filtered(lambda w: w.id in bed_dates):
+        date_start, date_finished = bed_dates[workorder.id]
+        date_finished = max(min(date_finished, now), date_start)
+        workorder.with_context(bypass_duration_calculation=True).write({
+            'date_start': date_start,
+            'date_finished': date_finished,
+            'duration_expected': (date_finished - date_start).total_seconds() / 60,
+        })
+    mo['x_farm_status'] = 'done'
+    mo['x_date_harvest_end'] = date_finished.date() if bed_dates else datetime.date.today()
+]]></field>
+    </record>
+    <record id="action_open_crop_map" model="ir.actions.server">
+        <field name="name">Crop Map</field>
+        <field name="model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+beds = env['mrp.workcenter'].search([('x_is_farm_bed', '=', True)], order='sequence, id')
+action = env['ir.actions.act_window']._for_xml_id('farm.action_crop_map')
+action['context'] = {'default_workcenter_id': beds.ids}
+]]></field>
+    </record>
+
+    <record id="action_harvest_target_confirm" model="ir.actions.server">
+        <field name="name">Plan the Plantings</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+planting_wizards = env['x_planting_wizard']
+for wizard in records:
+    bom = wizard.x_bom_id
+    if not bom or bom.product_qty <= 0:
+        raise UserError("Choose a growing protocol with a yield per bed metre.")
+    if wizard.x_qty_per_week <= 0 or not wizard.x_date_from or not wizard.x_date_to or wizard.x_date_to < wizard.x_date_from:
+        raise UserError("Enter the harvest you need each week and a valid period.")
+    window_days = max(bom.x_harvest_window_days, 7)
+    window_weeks = window_days / 7.0
+    target = wizard.x_qty_per_week * (1 + (wizard.x_margin_pct or 0.0) / 100.0)
+    length = wizard.x_bed_metres or 15.0
+    beds = int(-(-(target * window_weeks / bom.product_qty) // length))
+    successions = int(-(-((wizard.x_date_to - wizard.x_date_from).days + 1) // window_days))
+    first_field = wizard.x_date_from - datetime.timedelta(days=bom.x_days_to_maturity)
+    for index in range(beds):
+        planting_wizards |= env['x_planting_wizard'].create({
+            'x_bom_id': bom.id,
+            'x_anchor_date': first_field,
+            'x_bed_metres': length,
+            'x_count': successions,
+            'x_interval_days': window_days,
+            'x_place_now': True,
+            'x_garden_id': wizard.x_garden_id.id,
+        })
+action = env.ref('farm.action_planting_wizard_confirm').with_context(
+    active_model='x_planting_wizard', active_ids=planting_wizards.ids).run()
+]]></field>
+    </record>
+
+    <record id="action_season_copy_confirm" model="ir.actions.server">
+        <field name="name">Copy the Season</field>
+        <field name="model_id" ref="x_season_copy_wizard_model"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+confirm = env.ref('farm.action_planting_wizard_confirm')
+place = env.ref('farm.action_planting_place_bed')
+created = env['mrp.production']
+for wizard in records:
+    source, target = wizard.x_season_from_id, wizard.x_season_to_id
+    if not source or not target or source == target:
+        raise UserError("Choose two different seasons.")
+    years = target.x_date_from.year - source.x_date_from.year
+    beds = env['mrp.workcenter'].search([('x_is_farm_bed', '=', True), ('x_bed_location_id', '!=', False)], order='sequence, id')
+    bed_list = list(beds)
+    plantings = env['mrp.production'].search([
+        ('x_is_planting', '=', True), ('x_season_id', '=', source.id), ('state', '!=', 'cancel'),
+    ], order='x_date_field, id')
+    for old in plantings.filtered(lambda p: p.bom_id and p.x_date_field):
+        planting_wizard = env['x_planting_wizard'].create({
+            'x_bom_id': old.bom_id.id,
+            'x_anchor_date': old.x_date_field + dateutil.relativedelta.relativedelta(years=years),
+            'x_bed_metres': old.x_bed_metres or 15.0,
+            'x_count': 1,
+            'x_season_id': target.id,
+            'x_place_now': False,
+        })
+        result = confirm.with_context(active_model='x_planting_wizard', active_ids=planting_wizard.ids).run()
+        new = env['mrp.production'].browse(result['domain'][0][2])
+        new.write({'x_series': old.x_series})
+        preferred = False
+        if old.x_bed_id in beds:
+            preferred = bed_list[(bed_list.index(old.x_bed_id) + wizard.x_bed_shift) % len(bed_list)]
+        place.with_context(
+            active_model='mrp.production', active_ids=new.ids,
+            farm_prefer_bed_id=preferred.id if preferred else False, farm_silent=True,
+        ).run()
+        created |= new
+action = env['ir.actions.act_window']._for_xml_id('farm.action_plantings')
+action['domain'] = [('id', 'in', created.ids)]
+action['context'] = {}
+unplaced = created.filtered(lambda p: not p.x_bed_id)
+if unplaced:
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': "Season copied",
+            'message': "%s planting(s) copied; %s stay on 'Bed to Assign'." % (len(created), len(unplaced)),
+            'type': 'warning',
+            'sticky': True,
+            'next': action,
+        },
+    }
+]]></field>
+    </record>
+</odoo>

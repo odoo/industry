@@ -1,0 +1,613 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Crops -->
+    <record id="product_template_form_view_farm" model="ir.ui.view">
+        <field name="name">product.template.form.farm</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Farm" name="farm">
+                    <group>
+                        <group>
+                            <field name="x_is_crop"/>
+                            <field name="x_crop_family_id" invisible="not x_is_crop"/>
+                            <field name="x_feeder" invisible="not x_is_crop"/>
+                            <field name="x_frost_tender" invisible="not x_is_crop"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Growing protocols -->
+    <record id="mrp_bom_form_view_farm" model="ir.ui.view">
+        <field name="name">mrp.bom.form.farm</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='components']" position="before">
+                <page string="Growing Protocol" name="farm_protocol" invisible="not x_is_protocol">
+                    <group>
+                        <group string="Timing">
+                            <field name="x_planting_method"/>
+                            <field name="x_days_in_nursery" invisible="x_planting_method != 'transplant'"/>
+                            <field name="x_days_to_maturity"/>
+                            <field name="x_harvest_window_days"/>
+                        </group>
+                        <group string="Spacing">
+                            <field name="x_rows_per_bed"/>
+                            <field name="x_in_row_spacing"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        The quantity of this bill of materials is the yield of one bed metre. Components are per bed metre,
+                        and each step's duration is in minutes per bed metre.
+                    </div>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='product_tmpl_id']" position="after">
+                <field name="x_is_protocol"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="mrp_bom_list_view_farm" model="ir.ui.view">
+        <field name="name">mrp.bom.list.farm</field>
+        <field name="model">mrp.bom</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Growing Protocols">
+                <field name="product_tmpl_id" string="Crop"/>
+                <field name="code" string="Protocol"/>
+                <field name="x_planting_method"/>
+                <field name="x_days_in_nursery" optional="show"/>
+                <field name="x_days_to_maturity"/>
+                <field name="x_harvest_window_days" optional="show"/>
+                <field name="product_qty" string="Yield per Bed Metre"/>
+                <field name="uom_id" string="Unit"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Protocol steps -->
+    <record id="mrp_routing_workcenter_form_view_farm" model="ir.ui.view">
+        <field name="name">mrp.routing.workcenter.form.farm</field>
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_routing_workcenter_form_view"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='workcenter_id']" position="after">
+                <field name="x_farm_anchor"/>
+                <field name="x_farm_offset_days" invisible="x_is_in_ground"/>
+                <field name="x_farm_status"/>
+                <field name="x_is_in_ground"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="mrp_routing_workcenter_bom_tree_view_farm" model="ir.ui.view">
+        <field name="name">mrp.routing.workcenter.bom.list.farm</field>
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_routing_workcenter_bom_tree_view"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='workcenter_id']" position="after">
+                <field name="x_farm_anchor" optional="show"/>
+                <field name="x_farm_offset_days" optional="show"/>
+                <field name="x_farm_status" optional="hide"/>
+                <field name="x_is_in_ground" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Gardens and beds -->
+    <record id="stock_location_form_view_farm" model="ir.ui.view">
+        <field name="name">stock.location.form.farm</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='usage']" position="after">
+                <field name="x_farm_type"/>
+                <field name="x_bed_length" invisible="x_farm_type not in ('garden', 'bed')"/>
+                <field name="x_bed_width" invisible="x_farm_type not in ('garden', 'bed')"/>
+                <field name="x_bed_workcenter_id" invisible="x_farm_type != 'bed'" readonly="True"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="stock_location_list_view_farm" model="ir.ui.view">
+        <field name="name">stock.location.list.farm</field>
+        <field name="model">stock.location</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Gardens and Beds" editable="bottom">
+                <field name="complete_name" readonly="True" optional="show"/>
+                <field name="name"/>
+                <field name="location_id" string="Inside" options="{'no_create': True}"/>
+                <field name="x_farm_type"/>
+                <field name="x_bed_length"/>
+                <field name="x_bed_width"/>
+                <field name="usage" column_invisible="True"/>
+                <field name="x_bed_workcenter_id" readonly="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Plantings -->
+    <record id="mrp_production_form_view_farm" model="ir.ui.view">
+        <field name="name">mrp.production.form.farm</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(action_planting_new_harvest)d" type="action" string="Record Harvest" class="btn-primary"
+                    invisible="not x_is_planting or state not in ('confirmed', 'progress', 'to_close')"/>
+                <button name="%(action_planting_end_harvest)d" type="action" string="End Harvest"
+                    invisible="not x_is_planting or state not in ('progress', 'to_close')"/>
+                <button name="%(action_planting_place_bed)d" type="action" string="Find a Free Bed"
+                    invisible="not x_is_planting or x_bed_id or state in ('done', 'cancel')"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Planting" name="farm_planting" invisible="not x_is_planting">
+                    <div class="alert alert-warning" role="alert" invisible="not x_plan_warnings">
+                        <field name="x_plan_warnings"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="x_is_planting" invisible="True"/>
+                            <field name="x_farm_status" widget="badge"/>
+                            <field name="x_season_id"/>
+                            <field name="x_bed_id" readonly="True"/>
+                            <field name="x_bed_metres"/>
+                            <field name="x_series" invisible="not x_series"/>
+                        </group>
+                        <group>
+                            <field name="x_date_sow"/>
+                            <field name="x_date_field"/>
+                            <field name="x_date_harvest_start"/>
+                            <field name="x_date_harvest_end"/>
+                            <field name="x_expected_revenue" widget="monetary"/>
+                        </group>
+                    </group>
+                    <field name="x_harvest_ids" readonly="True">
+                        <list>
+                            <field name="x_date"/>
+                            <field name="x_quantity" sum="Total"/>
+                            <field name="x_uom_id"/>
+                            <field name="x_team_id"/>
+                            <field name="x_lot_id"/>
+                            <field name="x_sale_order_id"/>
+                            <field name="x_state" widget="badge" decoration-success="x_state == 'done'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="mrp_production_list_view_farm" model="ir.ui.view">
+        <field name="name">mrp.production.list.farm</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Plantings" create="false">
+                <field name="name"/>
+                <field name="product_id" string="Crop"/>
+                <field name="x_bed_id"/>
+                <field name="x_bed_metres" sum="Total"/>
+                <field name="x_date_sow" optional="hide"/>
+                <field name="x_date_field"/>
+                <field name="x_date_harvest_start"/>
+                <field name="x_date_harvest_end" optional="show"/>
+                <field name="product_qty" string="Expected Yield"/>
+                <field name="qty_produced" string="Harvested" optional="show"/>
+                <field name="uom_id" string="Unit"/>
+                <field name="x_expected_revenue" sum="Total" optional="show"/>
+                <field name="x_plan_warnings" string="Warnings" optional="show" class="text-warning"/>
+                <field name="x_farm_status" widget="badge"
+                    decoration-info="x_farm_status in ('sown_nursery', 'sown', 'transplanted')"
+                    decoration-success="x_farm_status == 'harvesting'"
+                    decoration-muted="x_farm_status == 'done'"/>
+                <field name="state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="mrp_production_calendar_view_farm" model="ir.ui.view">
+        <field name="name">mrp.production.calendar.farm</field>
+        <field name="model">mrp.production</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <calendar string="Plantings" date_start="x_date_field" date_stop="x_date_harvest_end" mode="month" color="product_id" quick_create="0" create="0">
+                <field name="product_id"/>
+                <field name="x_bed_id"/>
+                <field name="x_farm_status"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="mrp_production_search_view_farm" model="ir.ui.view">
+        <field name="name">mrp.production.search.farm</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <search string="Plantings">
+                <field name="product_id" string="Crop"/>
+                <field name="x_bed_id"/>
+                <field name="x_season_id"/>
+                <field name="name"/>
+                <filter string="Planned" name="planned" domain="[('x_farm_status', '=', 'planned')]"/>
+                <filter string="Growing" name="growing" domain="[('x_farm_status', 'in', ('sown_nursery', 'sown', 'transplanted'))]"/>
+                <filter string="Harvesting" name="harvesting" domain="[('x_farm_status', '=', 'harvesting')]"/>
+                <filter string="Not Done" name="not_done" domain="[('state', 'not in', ('done', 'cancel'))]"/>
+                <separator/>
+                <filter string="Without a Bed" name="no_bed" domain="[('x_bed_id', '=', False)]"/>
+                <separator/>
+                <filter string="Field Date" name="filter_date_field" date="x_date_field"/>
+                <group>
+                    <filter string="Crop" name="groupby_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Season" name="groupby_season" context="{'group_by': 'x_season_id'}"/>
+                    <filter string="Bed" name="groupby_bed" context="{'group_by': 'x_bed_id'}"/>
+                    <filter string="Status" name="groupby_status" context="{'group_by': 'x_farm_status'}"/>
+                    <filter string="Field Month" name="groupby_date_field" context="{'group_by': 'x_date_field:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="mrp_production_pivot_view_farm" model="ir.ui.view">
+        <field name="name">mrp.production.pivot.farm</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <pivot string="Revenue Forecast" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="x_date_harvest_start" interval="month" type="col"/>
+                <field name="x_expected_revenue" type="measure"/>
+                <field name="x_bed_metres" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Crop map and tasks -->
+    <record id="mrp_workorder_gantt_view_crop_map" model="ir.ui.view">
+        <field name="name">mrp.workorder.gantt.crop.map</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <gantt string="Crop Map" date_start="date_start" date_stop="date_finished"
+                default_group_by="workcenter_id" default_scale="year" scales="month,year"
+                color="product_id" create="0" plan="0" delete="0" total_row="False"
+                decoration-secondary="state == 'done'"
+                display_unavailability="0">
+                <field name="production_id"/>
+                <field name="product_id"/>
+                <field name="state"/>
+                <popover>
+                    <templates>
+                        <t t-name="popover-header">
+                            <field name="product_id"/>
+                        </t>
+                        <t t-name="popover-body">
+                            <div><strong>Planting: </strong> <field name="production_id"/></div>
+                            <div><strong>In the ground: </strong> <field name="date_start" widget="date"/> to <field name="date_finished" widget="date"/></div>
+                        </t>
+                    </templates>
+                </popover>
+            </gantt>
+        </field>
+    </record>
+    <record id="mrp_workorder_list_view_farm_tasks" model="ir.ui.view">
+        <field name="name">mrp.workorder.list.farm.tasks</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Farm Tasks" create="false" decoration-muted="state in ('done', 'cancel')">
+                <field name="date_start" string="Planned" widget="date"/>
+                <field name="name" string="Task"/>
+                <field name="product_id" string="Crop"/>
+                <field name="production_id" string="Planting"/>
+                <field name="workcenter_id" string="Where"/>
+                <field name="duration_expected" string="Time" widget="float_time" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state in ('ready', 'progress')"/>
+                <button name="button_finish" type="object" string="Done" icon="fa-check"
+                    invisible="state in ('done', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+    <record id="mrp_workorder_graph_view_farm_workload" model="ir.ui.view">
+        <field name="name">mrp.workorder.graph.farm.workload</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <graph string="Workload" type="bar" stacked="1" sample="1">
+                <field name="date_start" interval="week"/>
+                <field name="workcenter_id"/>
+                <field name="duration_expected" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Seasons and crop families -->
+    <record id="x_farm_season_view_list" model="ir.ui.view">
+        <field name="name">x_farm_season.list</field>
+        <field name="model">x_farm_season</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Seasons" editable="bottom" default_order="x_date_from desc">
+                <field name="x_name"/>
+                <field name="x_date_from"/>
+                <field name="x_date_to"/>
+                <field name="x_last_spring_frost"/>
+                <field name="x_first_fall_frost"/>
+            </list>
+        </field>
+    </record>
+    <record id="x_crop_family_view_list" model="ir.ui.view">
+        <field name="name">x_crop_family.list</field>
+        <field name="model">x_crop_family</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Crop Families" editable="bottom">
+                <field name="x_name"/>
+                <field name="x_rotation_years"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Harvests -->
+    <record id="x_farm_harvest_view_list" model="ir.ui.view">
+        <field name="name">x_farm_harvest.list</field>
+        <field name="model">x_farm_harvest</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list string="Harvests" default_order="x_date desc">
+                <field name="x_date"/>
+                <field name="x_product_id"/>
+                <field name="x_production_id"/>
+                <field name="x_bed_id" optional="show"/>
+                <field name="x_quantity" sum="Total"/>
+                <field name="x_uom_id"/>
+                <field name="x_team_id"/>
+                <field name="x_revenue" sum="Total" optional="show"/>
+                <field name="x_lot_id" optional="hide"/>
+                <field name="x_sale_order_id" optional="hide"/>
+                <field name="x_state" widget="badge" decoration-success="x_state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="x_farm_harvest_view_form" model="ir.ui.view">
+        <field name="name">x_farm_harvest.form</field>
+        <field name="model">x_farm_harvest</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <form string="Harvest">
+                <header>
+                    <button name="%(action_harvest_record)d" type="action" string="Record" class="btn-primary"
+                        invisible="x_state == 'done'"/>
+                    <field name="x_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_production_id" readonly="x_state == 'done'"
+                                domain="[('x_is_planting', '=', True), ('state', 'in', ('confirmed', 'progress', 'to_close'))]"
+                                options="{'no_create': True}"/>
+                            <field name="x_product_id"/>
+                            <field name="x_bed_id"/>
+                            <field name="x_date" readonly="x_state == 'done'"/>
+                        </group>
+                        <group>
+                            <label for="x_quantity"/>
+                            <div class="o_row">
+                                <field name="x_quantity" readonly="x_state == 'done'"/>
+                                <field name="x_uom_id"/>
+                            </div>
+                            <field name="x_team_id" readonly="x_state == 'done'" options="{'no_create': True}"/>
+                            <field name="x_lot_id" invisible="not x_lot_id"/>
+                            <field name="x_sale_order_id" invisible="not x_sale_order_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="x_farm_harvest_view_search" model="ir.ui.view">
+        <field name="name">x_farm_harvest.search</field>
+        <field name="model">x_farm_harvest</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <search string="Harvests">
+                <field name="x_product_id"/>
+                <field name="x_production_id"/>
+                <field name="x_team_id"/>
+                <filter string="To Record" name="draft" domain="[('x_state', '!=', 'done')]"/>
+                <filter string="Recorded" name="done" domain="[('x_state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Harvest Date" name="filter_x_date" date="x_date"/>
+                <group>
+                    <filter string="Crop" name="groupby_product" context="{'group_by': 'x_product_id'}"/>
+                    <filter string="Sales Channel" name="groupby_team" context="{'group_by': 'x_team_id'}"/>
+                    <filter string="Week" name="groupby_week" context="{'group_by': 'x_date:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="x_farm_harvest_view_pivot" model="ir.ui.view">
+        <field name="name">x_farm_harvest.pivot</field>
+        <field name="model">x_farm_harvest</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <pivot string="Harvest Analysis" sample="1">
+                <field name="x_product_id" type="row"/>
+                <field name="x_team_id" type="col"/>
+                <field name="x_quantity" type="measure"/>
+                <field name="x_revenue" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="x_farm_harvest_view_graph" model="ir.ui.view">
+        <field name="name">x_farm_harvest.graph</field>
+        <field name="model">x_farm_harvest</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <graph string="Harvest Analysis" type="bar" stacked="1" sample="1">
+                <field name="x_date" interval="week"/>
+                <field name="x_team_id"/>
+                <field name="x_revenue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Add plantings -->
+    <record id="x_planting_wizard_view_form" model="ir.ui.view">
+        <field name="name">x_planting_wizard.form</field>
+        <field name="model">x_planting_wizard</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <form string="Add Plantings">
+                <group>
+                    <group>
+                        <field name="x_bom_id" required="True" domain="[('x_is_protocol', '=', True)]"
+                            options="{'no_create': True}"/>
+                        <field name="x_planting_method"/>
+                        <field name="x_anchor_date" string="Transplant Date" required="True" invisible="x_planting_method == 'direct'"/>
+                        <field name="x_anchor_date" string="Sowing Date" required="True" invisible="x_planting_method != 'direct'"/>
+                        <field name="x_bed_metres" required="True"/>
+                    </group>
+                    <group>
+                        <field name="x_count"/>
+                        <field name="x_interval_days" invisible="x_count &lt; 2"/>
+                        <field name="x_season_id" placeholder="Found from the date"/>
+                        <field name="x_place_now"/>
+                        <field name="x_garden_id" invisible="not x_place_now" placeholder="Any garden"
+                            domain="[('x_farm_type', '=', 'garden')]" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    Each planting is a manufacturing order: its tasks are scheduled from the protocol, and its time in the ground
+                    books the first bed that is free for the whole period.
+                </div>
+                <footer>
+                    <button name="%(action_planting_wizard_confirm)d" type="action" string="Create Plantings" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Sales channels -->
+    <record id="crm_team_form_view_farm" model="ir.ui.view">
+        <field name="name">crm.team.form.farm</field>
+        <field name="model">crm.team</field>
+        <field name="inherit_id" ref="sales_team.crm_team_view_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='right']" position="inside">
+                <field name="x_channel_type"/>
+                <field name="x_harvest_day" invisible="not x_channel_type"/>
+                <field name="x_harvest_partner_id" invisible="not x_channel_type"/>
+                <field name="x_season_start" invisible="not x_channel_type"/>
+                <field name="x_season_end" invisible="not x_channel_type"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Planting form: hide the standard buttons that would close or unplan a planting -->
+    <record id="mrp_production_form_view_planting" model="ir.ui.view">
+        <field name="name">mrp.production.form.planting</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_mark_done']" position="replace"/>
+            <xpath expr="//header/button[@name='button_mark_done']" position="replace"/>
+            <xpath expr="//header/button[@name='button_mark_done']" position="replace"/>
+            <xpath expr="//header/button[@name='button_mark_done']" position="replace"/>
+            <xpath expr="//header/button[@name='button_plan']" position="replace"/>
+            <xpath expr="//header/button[@name='button_unplan']" position="replace"/>
+            <xpath expr="//header/button[@name='action_start']" position="replace"/>
+            <xpath expr="//page[@name='components']" position="before">
+                <xpath expr="//page[@name='farm_planting']" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Seed lots -->
+    <record id="stock_lot_form_view_farm" model="ir.ui.view">
+        <field name="name">stock.lot.form.farm</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="x_germination_rate" invisible="not product_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Plan by harvest target -->
+    <record id="x_harvest_target_wizard_view_form" model="ir.ui.view">
+        <field name="name">x_harvest_target_wizard.form</field>
+        <field name="model">x_harvest_target_wizard</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <form string="Plan by Harvest Target">
+                <group>
+                    <group>
+                        <field name="x_bom_id" required="True" domain="[('x_is_protocol', '=', True)]" options="{'no_create': True}"/>
+                        <field name="x_qty_per_week" required="True"/>
+                        <field name="x_date_from" string="Harvest From" required="True"/>
+                        <field name="x_date_to" string="Harvest Until" required="True"/>
+                    </group>
+                    <group>
+                        <field name="x_margin_pct"/>
+                        <field name="x_bed_metres"/>
+                        <field name="x_garden_id" placeholder="Any garden" domain="[('x_farm_type', '=', 'garden')]" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="status" invisible="not x_summary">
+                    <field name="x_summary"/>
+                </div>
+                <footer>
+                    <button name="%(action_harvest_target_confirm)d" type="action" string="Create Plantings" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Copy a season -->
+    <record id="x_season_copy_wizard_view_form" model="ir.ui.view">
+        <field name="name">x_season_copy_wizard.form</field>
+        <field name="model">x_season_copy_wizard</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <form string="Copy a Season">
+                <group>
+                    <field name="x_season_from_id" required="True" options="{'no_create': True}"/>
+                    <field name="x_season_to_id" required="True"/>
+                    <field name="x_bed_shift"/>
+                </group>
+                <div class="text-muted">
+                    Each planting is planned again in the new season, on the same dates one or more years later.
+                    Moving each crop by one or more beds keeps crop families from returning to the same bed;
+                    the Warnings column of the new plantings shows any rotation that is still too short.
+                </div>
+                <footer>
+                    <button name="%(action_season_copy_confirm)d" type="action" string="Copy" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
