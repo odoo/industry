@@ -35,7 +35,7 @@ for wizard in records:
         'raw_material_production_id': mo.id,
         'lot_ids': [(6, 0, wizard.x_quant_id.lot_id.ids)]
     })
-        
+
     mo.action_confirm()
     mo.button_mark_done()
 
@@ -108,19 +108,13 @@ action['context'] = {
 if not records or len(records) != 1:
     raise UserError("This action is limited to a single operation.")
 
-if len(mos := records.x_conversions) == 1:
-    action = {
-        'type': 'ir.actions.act_window',
-        'name': 'Conversion',
-        'res_model': 'mrp.production',
-        'view_mode': 'form',
-        'res_id': mos.id,
-        'target': 'current',
-    }
-else:
-    action = env['ir.actions.act_window']._for_xml_id('mrp.mrp_production_action')
-    action['domain'] = [('id', 'in', mos.ids)]
-    action['context'] = {'search_default_todo': 0}
+mos = records.x_conversions
+action = env['ir.actions.act_window']._for_xml_id('mrp.action_mrp_production_moves')
+action['domain'] = [
+'|',
+('move_id.raw_material_production_id', 'in', mos.ids),
+('move_id.production_id', 'in', mos.ids),
+]
         ]]></field>
     </record>
     <record id="action_reset_convert_attribute" model="ir.actions.server">
