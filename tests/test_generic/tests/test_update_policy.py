@@ -65,6 +65,7 @@ FORCECREATE_EXCEPTIONS = {
     "garage_auto_repair.project_task_type_4",
     "library.stock_route_4",
     "machine_tool_rental.stock_location_18",
+    "product_conversion.stock_picking_type_product_conversion",
     "property_assets_distribution.account_analytic_plan_2",
     "real_estate.sign_item_role_9",
     "real_estate.sign_item_role_10",
