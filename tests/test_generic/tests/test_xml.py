@@ -122,6 +122,7 @@ ODOO_PHONE_NUMBERS = {
 }
 PHONE_NUMBER_RE = re.compile(r'[+(]?\d(?:[\d().\-/ ]|%20)*\d')
 ODOO_EMAIL_RE = re.compile(r'[\w.+-]+@odoo\.com\b', re.IGNORECASE)
+APPSTORE_VERSIONED_LINK_RE = re.compile(r'apps\.odoo\.com/(?:apps/)?modules/[^/\s"\'<>]+/[\w.-]+')
 
 MODULE_PO_FILE_DICT = {}
 
@@ -209,6 +210,7 @@ class TestEnv(IndustryCase):
                     raise "Max file size exceeded"
                 encoded_content = pathlib.Path(file_path).read_bytes()
                 decoded_content = encoded_content.decode('utf8')
+                self._check_appstore_link_without_version(decoded_content, file_path)
                 if ext == '.py':
                     if file_name not in ALLOWED_PYTHON_FILES:
                         _logger.warning(
@@ -907,6 +909,14 @@ class TestEnv(IndustryCase):
                 "Real Odoo phone numbers or emails found in %s: %s. Demo data must only use fake ones.",
                 file_name,
                 ', '.join(sorted(found)),
+            )
+
+    def _check_appstore_link_without_version(self, s, file_path):
+        for link in APPSTORE_VERSIONED_LINK_RE.findall(s):
+            _logger.warning(
+                "%s in %s should not contain a version, as the latest one is used by default.",
+                link,
+                os.path.relpath(file_path, get_industry_path()),
             )
 
     def _check_portal_login_is_email(self, root, file_name):
