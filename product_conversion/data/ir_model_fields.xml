@@ -78,7 +78,7 @@ for wizard in self:
         <field name="depends">x_picking_id</field>
         <field name="compute"><![CDATA[
 for wizard in self:
-    wizard['x_product_id'] = [move.product_id.id for move in wizard.x_picking_id.move_ids if move.product_id.is_storable and move.state != 'cancel'][0]
+    wizard['x_product_id'] = wizard.x_picking_id.move_ids.filtered(lambda m: m.product_id.is_storable and m.state != 'cancel')[:1].product_id.id
         ]]></field>
     </record>
     <record id="x_field_convert_product_wizard_move_id" model="ir.model.fields">
