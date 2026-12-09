@@ -29,6 +29,7 @@
         'data/ir_models.xml',
         'data/ir_access.xml',
         'data/ir_model_fields.xml',
+        'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/sale_order_template.xml',
         'data/ir_actions_act_window.xml',

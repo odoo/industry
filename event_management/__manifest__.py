@@ -25,6 +25,7 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
+        'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/product_category.xml',
         'data/crm_stage.xml',
