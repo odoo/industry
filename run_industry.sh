@@ -85,7 +85,7 @@ COMMUNITY_PATH="odoo/"
 INDUSTRY_PATH="industry/"
 PYTHON_BIN="python3"
 ODOO_BIN="$COMMUNITY_PATH/odoo-bin"
-ADDONS_PATH="$INDUSTRY_PATH/tests,enterprise,$COMMUNITY_PATH/addons,$COMMUNITY_PATH/odoo/addons,design-themes"
+ADDONS_PATH="$INDUSTRY_PATH/tests,enterprise,$COMMUNITY_PATH/addons,$COMMUNITY_PATH/odoo/addons,$INDUSTRY_PATH/addons,design-themes"
 
 # Runs a Python snippet inside `odoo-bin shell` against the given database,
 # $1 is the database, every arg after that
@@ -174,6 +174,25 @@ for module in "${MODULES[@]}"; do
   TEST_MODULES+=",test_$module"
 done
 
+PYTHON_MODULES=$(python3 -c "
+import sys
+sys.path.append('$INDUSTRY_PATH')
+from utils import IndustryUtils
+print(','.join(IndustryUtils().get_python_modules('$INDUSTRY_NAME')))
+")
+echo "Python modules: ${PYTHON_MODULES:-none}"
+
+# The python modules are installed (or upgraded if they already are) with the test modules:
+# the post-install tests only run for the modules installed or upgraded by the command.
+TEST_UPGRADE=""
+if [ -n "$PYTHON_MODULES" ]; then
+  for python_module in ${PYTHON_MODULES//,/ }; do
+    TEST_TAGS+=",/$python_module"
+  done
+  TEST_MODULES+=",$PYTHON_MODULES"
+  TEST_UPGRADE="-u $PYTHON_MODULES"
+fi
+
 #try to init the db to check if it exists
 if $PYTHON_BIN $ODOO_BIN db init $DEP_DB >/dev/null 2>&1; then
   HARD_RESET=true
@@ -203,13 +222,14 @@ fi
 if $INSTALL; then
   echo "Initializing industry module..."
   run_odoo_shell_script "$DB_NAME" \
+    "IndustryUtils().update_python_modules('$INDUSTRY_NAME', env)" \
     "zip = IndustryUtils().get_zip('$INDUSTRY_NAME')" \
     "env['ir.module.module'].with_context(data_module=True)._import_zipfile(zip, force=False, with_demo=$DEMO)"
 fi
 
 if $TEST; then
   echo "Running tests..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES $TEST_UPGRADE -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
 else
   echo "Starting Odoo server..."
   $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT

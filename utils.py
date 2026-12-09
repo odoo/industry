@@ -2,8 +2,9 @@
 import ast
 import os
 import pathlib
+from datetime import UTC, datetime
 from io import BytesIO
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
 
 class IndustryUtils:
@@ -11,6 +12,7 @@ class IndustryUtils:
         self.industry_path = pathlib.Path(__file__).parent
         self.odoo_path = os.path.join(self.industry_path / '../odoo/addons/')
         self.enterprise_path = os.path.join(self.industry_path / '../enterprise/')
+        self.python_addons_path = os.path.join(self.industry_path / 'addons/')
 
     def get_zip(self, module_names: str):
         output = BytesIO()
@@ -45,6 +47,8 @@ class IndustryUtils:
             manifest_file = self.get_manifest(current_module)
             if full_standard_list:
                 if not os.path.exists(manifest_file):
+                    manifest_file = os.path.join(self.python_addons_path, current_module, '__manifest__.py')
+                if not os.path.exists(manifest_file):
                     manifest_file = os.path.join(self.enterprise_path, current_module, '__manifest__.py')
                 if not os.path.exists(manifest_file):
                     manifest_file = os.path.join(self.odoo_path, current_module, '__manifest__.py')
@@ -71,6 +75,57 @@ class IndustryUtils:
         dependencies = self.get_dependencies(module_names)[1]
         modules = env['ir.module.module'].search([('name', 'in', list(dependencies))])
         return modules.button_immediate_install()
+
+    def is_python_module(self, module: str):
+        return os.path.exists(os.path.join(self.python_addons_path, module, '__manifest__.py'))
+
+    def get_python_modules(self, module_names: str):
+        """Return the python modules of the industries: the ones they depend on, and the bridges.
+        """
+        if not os.path.isdir(self.python_addons_path):
+            return []
+        dependencies = self.get_dependencies(module_names, full_standard_list=True)[1]
+        python_modules = []
+        for module in sorted(os.listdir(self.python_addons_path)):
+            if not self.is_python_module(module):
+                continue
+            with open(os.path.join(self.python_addons_path, module, '__manifest__.py'), encoding='utf-8') as f:
+                manifest = ast.literal_eval(f.read())
+            is_bridge = manifest.get('auto_install') and set(manifest.get('depends', [])) <= dependencies
+            if module in dependencies or is_bridge:
+                python_modules.append(module)
+        return python_modules
+
+    def get_python_module_last_change(self, module: str):
+        """Return the date of the last change of the files of a python module,
+        in UTC like the write dates of the records.
+        """
+        last_change = 0
+        for dirname, dirnames, filenames in os.walk(os.path.join(self.python_addons_path, module)):
+            dirnames[:] = [name for name in dirnames if name != '__pycache__']
+            for filename in filenames:
+                last_change = max(last_change, os.path.getmtime(os.path.join(dirname, filename)))
+        return datetime.fromtimestamp(last_change, UTC).replace(tzinfo=None)
+
+    def update_python_modules(self, module_names: str, env):
+        """Install the python modules of the industries, or upgrade them if they changed since their
+        installation: the database of the internal dependencies is reused, it can predate them or have
+        an older version.
+        """
+        if not (python_modules := self.get_python_modules(module_names)):
+            return
+        Module = env['ir.module.module']
+        if Module.search_count([('name', 'in', python_modules)]) < len(python_modules):
+            Module.update_list()  # modules added since the creation of the database
+        modules = Module.search([('name', 'in', python_modules)])
+        to_install = modules.filtered(lambda module: module.state == 'uninstalled')
+        to_upgrade = modules.filtered(lambda module: (
+            module.state == 'installed' and self.get_python_module_last_change(module.name) > module.write_date
+        ))
+        if to_install:
+            to_install.button_immediate_install()
+        if to_upgrade:
+            to_upgrade.button_immediate_upgrade()
 
     def has_module_dependency(self, module_name: str, dependency_module_name: str):
         industries, other_dep = self.get_dependencies(module_name, full_standard_list=True)
