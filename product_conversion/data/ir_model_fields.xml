@@ -43,7 +43,7 @@ for picking in self:
         <field name="readonly">True</field>
         <field name="compute"><![CDATA[
 for picking in self:
-    picking['x_show_convert'] = picking.picking_type_id.code not in ('incoming', 'dropship') and picking.state not in ('draft', 'cancel') and any(move.product_id.is_storable for move in picking.move_ids)
+    picking['x_show_convert'] = picking.picking_type_id.code not in ('incoming', 'dropship') and picking.state not in ('draft', 'cancel', 'done') and any(move.product_id.is_storable for move in picking.move_ids)
         ]]></field>
     </record>
     <record id="x_field_convert_product_wizard_picking_id" model="ir.model.fields">
@@ -73,6 +73,13 @@ for wizard in self:
         <field name="model_id" ref="x_model_convert_product_wizard"/>
         <field name="ttype">many2one</field>
         <field name="relation">product.product</field>
+        <field name="readonly">False</field>
+        <field name="store">True</field>
+        <field name="depends">x_picking_id</field>
+        <field name="compute"><![CDATA[
+for wizard in self:
+    wizard['x_product_id'] = wizard.x_picking_id.move_ids.filtered(lambda m: m.product_id.is_storable and m.state != 'cancel')[:1].product_id.id
+        ]]></field>
     </record>
     <record id="x_field_convert_product_wizard_move_id" model="ir.model.fields">
         <field name="name">x_move_id</field>
@@ -108,7 +115,7 @@ for wizard in self:
     if wizard.x_move_id.move_line_ids:
         move_line = wizard.x_move_id.move_line_ids[:1]
         wizard['x_quant_id'] = self.env['stock.quant'].search([('product_id', '=', move_line.product_id.id), ('location_id', '=', move_line.location_id.id), ('lot_id', '=', move_line.lot_id.id)], limit=1)
-        ]]></field>  
+        ]]></field>
     </record>
     <record id="field_convert_product_wizard_quantity" model="ir.model.fields">
         <field name="name">x_quantity</field>
@@ -179,7 +186,7 @@ for wizard in self:
     if not source:
         wizard['x_allowed_product_ids'] = [(6, 0, [])]
         continue
-    
+
     src_ptavs = source.product_template_attribute_value_ids
     src_convert = src_ptavs.filtered(lambda p: p.attribute_id.x_is_convert_attribute)
     src_fixed = src_ptavs - src_convert
