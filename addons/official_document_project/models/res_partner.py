@@ -1,0 +1,92 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import logging
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.fields import Domain
+
+_logger = logging.getLogger(__name__)
+
+
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
+
+    official_document_sync_enabled = fields.Boolean(
+        string="Daily Sync",
+        help="Include this client in the daily automatic fetch of official documents.",
+    )
+
+    # -------------------------------------------------------------------------
+    # ACTIONS
+    # -------------------------------------------------------------------------
+
+    def action_official_document_sync(self):
+        if not self:
+            raise UserError(self.env._("No contact has been selected."))
+        result = self._official_document_global_sync()
+
+        message_count = sum(len(msgs) for per_partner in result['messages'].values() for msgs in per_partner.values())
+        failed = result['failed']
+        if any(failed.values()):
+            message = self.env._(
+                "%(count)s new message(s) fetched.",
+                count=message_count,
+            )
+            for integration in failed:
+                message += self.env._(
+                    "\nFailed in %(integration)s for: %(partners)s",
+                    integration=integration,
+                    partners=", ".join(failed[integration].mapped('display_name')),
+                )
+        else:
+            message = self.env._("%(count)s new message(s) fetched.", count=message_count)
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': self.env._("Official Documents"),
+                'message': message,
+                'type': 'warning' if any(failed.values()) else 'success',
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    # -------------------------------------------------------------------------
+    # CRON
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _get_official_document_cron_domain(self):
+        return Domain([
+            ('official_document_sync_enabled', '=', True),
+        ])
+
+    @api.model
+    def _cron_official_document_sync(self, batch_size=50):
+        partners = self.search(self._get_official_document_cron_domain(), order='id')
+        self.env['ir.cron']._commit_progress(remaining=len(partners))
+        for start in range(0, len(partners), batch_size):
+            batch = partners[start:start + batch_size]
+            batch._official_document_global_sync()
+            if not self.env['ir.cron']._commit_progress(len(batch)):
+                break
+
+    # -------------------------------------------------------------------------
+    # SYNC LOGIC
+    # -------------------------------------------------------------------------
+
+    def _official_document_global_sync(self):
+        result = {'messages': {}, 'failed': {}}
+        for partner in self:
+            for integration_name, integration in partner._sync_partner_documents().items():
+                if integration.get('status') == 'success':
+                    result['messages'].setdefault(integration_name, {})[partner] = integration.get('messages')
+                else:
+                    result['failed'][integration_name] = result['failed'].get(integration_name, self.browse()) | partner
+        return result
+
+    def _sync_partner_documents(self):
+        self.ensure_one()
+        return {}
