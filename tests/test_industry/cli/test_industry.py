@@ -150,6 +150,17 @@ def _slowest_tests(timings):
     )
 
 
+def _shared_tests(timings):
+    """Tests run in more than one industry (``test_generic``...), each with
+    ``(total Stat, {industry: Stat})``, most total CPU time first."""
+    runs = collections.defaultdict(dict)
+    for industry, timing in timings.items():
+        for test_id, stat in timing['stats'].items():
+            runs[test_id][industry] = stat
+    shared = {test_id: (sum(per_industry.values(), Stat()), per_industry) for test_id, per_industry in runs.items() if len(per_industry) > 1}
+    return sorted(shared.items(), key=lambda item: item[1][0].cpu, reverse=True)
+
+
 def format_timings(timings, top):
     """Summary of ``timings``: {industry: {'install': Stat or None (not
     installed by this run), 'tests': Stat, 'stats': {test_id: Stat}}}."""
@@ -185,8 +196,26 @@ def format_timings(timings, top):
             sum((timing['tests'] for timing in values), Stat()),
             sum(len(timing['stats']) for timing in values),
         ))
-    if slowest := _slowest_tests(timings)[:top]:
-        lines.append(f'Slowest {len(slowest)} tests (CPU time):')
+    shared = _shared_tests(timings)
+    if shared:
+        lines.append(f'Tests run in several industries ({len(shared)} tests, CPU time summed over the industries):')
+        per_module = collections.defaultdict(list)
+        for test_id, (total, per_industry) in shared:
+            per_module[_module_of(test_id)].append((test_id, total, per_industry))
+        for module, tests in sorted(per_module.items(), key=lambda item: -sum(test[1].cpu for test in item[1])):
+            total = sum((test[1] for test in tests), Stat())
+            lines.append(f"  {module:<40} {len(tests):4d} tests  total: {_duration(total)}")
+            for test_id, total, per_industry in tests:
+                slowest_industry, slowest = max(per_industry.items(), key=lambda item: item[1].cpu)
+                lines.append(
+                    f"      {total.cpu:8.2f}s total  {total.cpu / len(per_industry):7.2f}s avg  "
+                    f"{slowest.cpu:7.2f}s max [{slowest_industry}]  {len(per_industry):3d} industries  "
+                    f"{test_id.removeprefix('odoo.addons.')}"
+                )
+    shared_ids = {test_id for test_id, _ in shared}
+    slowest = [test for test in _slowest_tests(timings) if test[1] not in shared_ids][:top]
+    if slowest:
+        lines.append(f'Slowest {len(slowest)} industry-specific tests (CPU time):')
         lines.extend(
             f"  {_duration(stat)} {stat.queries:7d} queries  [{industry}] {test_id}"
             for industry, test_id, stat in slowest
