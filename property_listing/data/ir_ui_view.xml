@@ -10,8 +10,8 @@
         <field name="type">form</field>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='lead_partner']" position="inside">
-                <field name="x_owner_of_id"/>
-                <field name="x_interested_in_id" domain="[('x_is_properties', '=', True), ('active', '=', True)]"/>
+                <field name="x_owner_of_id" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
+                <field name="x_interested_in_id" domain="[('x_is_properties', '=', True), ('active', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
             </xpath>
             <xpath expr="//field[@name='stage_id']" position="after">
                 <button string="Visit" name="%(book_your_visit_server_action)d" type="action" invisible="not x_appointment_ids"/>
@@ -49,76 +49,159 @@
         </field>
     </record>
     <record id="product_template_only_form_view" model="ir.ui.view">
-        <field name="name">product.template.only.form.view.inherit.property.listing</field>
-        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="name">product.template.property.listing.form</field>
         <field name="model">product.template</field>
-        <field name="mode">extension</field>
-        <field name="active" eval="True"/>
         <field name="priority">160</field>
-        <field name="type">form</field>
+        <field name="active" eval="True"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet[@name='product_form']" position="before">
+            <form string="Property">
+                <field name="id" invisible="1"/>
+                <field name="active" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="x_is_properties" invisible="1"/>
+                <field name="x_is_closed" invisible="1"/>
+
                 <header>
-                    <button string="Create Visit Link" name="%(create_appointment_link_server_action)d" type="action" invisible="not x_is_properties or x_appointment_ids or x_is_closed" context="{'from_form_view': True}"/>
+                    <button string="Create Visit Link"
+                            name="%(create_appointment_link_server_action)d"
+                            type="action"
+                            invisible="not x_is_properties or x_appointment_ids or x_is_closed"
+                            context="{'from_form_view': True}"/>
                 </header>
-            </xpath>
-            <xpath expr="//button[@name='action_view_sales']" position="after">
-                <button class="oe_stat_button" icon="star" type="action" name="%(buyers_act_window)d" invisible="not x_is_properties">
-                    <field widget="statinfo" name="x_x_interested_in_crm_lead_count" string="Buyers/Renters"/>
-                </button>
-                <button class="oe_stat_button" icon="key" type="action" name="%(visits_event_act_window)d" invisible="not x_is_properties">
-                    <field widget="statinfo" name="x_x_property_calendar_event_count" string="Visits"/>
-                </button>
-                <button class="oe_stat_button" icon="heart" type="action" name="%(matches_contact_act_window)d" invisible="not x_is_properties" context="{'property_id': id}">
-                    <field widget="statinfo" name="x_x_property_matches_contacts_res_partner_count" string="Matches"/>
-                </button>
-                <button class="oe_stat_button" icon="calendar" type="action" name="%(server_action_property_appointments)d" invisible="not x_appointment_count">
-                    <field widget="statinfo" name="x_appointment_count" string="Appointments"/>
-                </button>
-            </xpath>
-            <xpath expr="//page[@name='sales']" position="after">
-                <page string="Property" invisible="not x_is_properties">
-                    <group>
-                        <group string="Address">
-                            <field name="x_street"/>
-                            <field name="x_zip_code"/>
-                            <field name="x_city"/>
-                            <field name="x_country"/>
-                        </group>
-                        <group string="Owners">
-                            <field name="x_owner_id" widget="many2one_avatar"/>
-                            <field name="x_co_owners_ids" widget="many2many_tags_avatar"/>
-                        </group>
+
+                <sheet name="product_form">
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="star" type="action" name="%(buyers_act_window)d">
+                            <field widget="statinfo" name="x_x_interested_in_crm_lead_count" string="Prospects"/>
+                        </button>
+                        <button class="oe_stat_button" icon="key" type="action" name="%(visits_event_act_window)d">
+                            <field widget="statinfo" name="x_x_property_calendar_event_count" string="Visits"/>
+                        </button>
+                        <button class="oe_stat_button" icon="target_check" type="action"
+                                name="%(matches_contact_act_window)d" context="{'property_id': id}">
+                            <field widget="statinfo" name="x_x_property_matches_contacts_res_partner_count" string="Matches"/>
+                        </button>
+                    </div>
+                     <field name="image_1920" widget="image" class="oe_avatar" options="{'convert_to_webp': True, 'preview_image': 'image_128', 'size': [90, 90], 'zoom': True, 'img_class': 'border rounded h-100 object-fit-contain'}"/>
+                    <div class="oe_title">
+                        <h1 class="d-flex flex-row align-items-center">
+                            <field name="is_favorite" widget="boolean_favorite" nolabel="1" class="w-auto"/>
+                            <field class="text-break" name="name" options="{'line_breaks': False}" widget="text" placeholder="e.g. Villa Rosa"/>
+                        </h1>
+                    </div>
+
+                    <group name="property_price">
+                        <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        <field name="taxes_id" widget="many2many_tags"/>
                     </group>
-                    <group>
-                        <group string="Visits">
-                            <field name="x_agent_id" widget="many2one_avatar"/>
-                            <field name="x_appointment_ids" widget="many2many_uom_tags" force_save="0" readonly="1" options="{'no_create':true,'label_field':'activity_exception_icon','edit_tags':true}"/>
-                            <field name="x_booking_link" widget="CopyClipboardURL" invisible="not x_booking_link"/>
-                        </group>
-                        <group string="Third-parties">
-                            <field name="x_notary_id" widget="many2one_avatar"/>
-                            <field name="x_developer_id" widget="many2one_avatar"/>
-                            <field name="x_contractors_ids" widget="many2many_tags_avatar"/>
-                        </group>
-                    </group>
-                    <group>
-                        <group string="Details">
-                            <field name="x_last_renovation"/>
-                            <field name="x_living_surface"/>
-                            <field name="x_field_surface"/>
-                        </group>
-                    </group>
-                </page>
-            </xpath>
-            <xpath expr="//field[@name='default_code']" position="after">
-                <field name="x_reference_ids" widget="many2many_tags" options="{'edit_tags':true}" invisible="not x_is_properties" help="Incoming emails with these references will create opportunities linked to this product."/>
-            </xpath>
-            <xpath expr="//field[@name='website_ribbon_id']" position="attributes">
-                <attribute name="help">You cannot publish a product with a Draft Ribbon</attribute>
-                <attribute name="widget">badges_many2one</attribute>
-                <attribute name="groups"/>
-            </xpath>
+
+                    <notebook>
+                        <page string="Property" name="property">
+                            <group>
+                                <group string="Address">
+                                    <field name="x_street"/>
+                                    <field name="x_zip_code"/>
+                                    <field name="x_city"/>
+                                    <field name="x_country"/>
+                                </group>
+                                <group string="Details" name="property_details">
+                                    <field name="x_last_renovation"/>
+                                    <field name="x_living_surface"/>
+                                    <field name="x_field_surface"/>
+                                    <field name="x_zoning"/>
+                                    <field name="x_year_of_construction"/>
+                                    <field name="x_vat_regime"/>
+                                    <field name="product_tag_ids" widget="many2many_tags"
+                                        options="{'color_field': 'color'}"/>
+                                </group>
+                            </group>
+                            <group name="internal_property_notes" string="Internal Notes">
+                                <field name="description" nolabel="1" colspan="2"
+                                    placeholder="This note is only for internal purposes."/>
+                            </group>
+                        </page>
+
+                        <page string="Contacts" name="property_contacts">
+                            <group>
+                                <group string="Owners">
+                                    <field name="x_owner_id" widget="many2one_avatar"/>
+                                    <field name="x_co_owners_ids" widget="many2many_tags_avatar"/>
+                                </group>
+                                <group string="Third-parties">
+                                    <field name="x_notary_id" widget="many2one_avatar"/>
+                                    <field name="x_developer_id" widget="many2one_avatar"/>
+                                    <field name="x_contractors_ids" widget="many2many_tags_avatar"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Leads">
+                                    <field name="x_agent_id" widget="many2one_avatar"/>
+                                    <field name="x_appointment_ids" widget="many2many_uom_tags" force_save="0" readonly="1"
+                                        options="{'no_create':true,'label_field':'activity_exception_icon','edit_tags':true}"/>
+                                    <field name="x_booking_link" widget="CopyClipboardURL" invisible="not x_booking_link"/>
+                                    <field name="x_reference_ids" widget="many2many_tags" options="{'edit_tags':true}"
+                                        help="Incoming emails with these references will create opportunities linked to this product."/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page name="variants" string="Attributes" groups="product.group_product_variant">
+                            <field name="attribute_line_ids" widget="one2many"
+                                context="{'show_attribute': False}" force_save="1">
+                                <list string="Variants" editable="bottom" decoration-info="value_count &lt;= 1">
+                                    <field name="value_count" column_invisible="True"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="attribute_id" placeholder="Attribute name (e.g. Color, Size, ... )" readonly="id"/>
+                                    <field name="value_ids"
+                                        placeholder="List of possible values (e.g. Blue, Green, White, ... )"
+                                        widget="many2many_tags_color_dot"
+                                        options="{'can_open': True, 'color_field': 'html_color'}"
+                                        context="{'default_attribute_id': attribute_id,
+                                                    'show_attribute': False,
+                                                    'form_view_ref': 'product.product_attribute_value_form'}"/>
+                                    <button string="Configure" class="float-end btn-secondary"
+                                            type="object" name="action_open_attribute_values"
+                                            groups="product.group_product_variant"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page name="website_sale" string="Online Listing">
+                            <group>
+                                <group name="shop" string="Shop">
+                                    <field name="is_published" widget="boolean_toggle"/>
+                                    <field name="website_sequence"/>
+                                    <field name="website_id" options="{'no_create': True}" groups="website.group_multi_website"/>
+                                    <field name="public_categ_ids" widget="many2many_tags" string="Categories"/>
+                                    <field name="website_ribbon_id" widget="badges_many2one" help="You cannot publish a product with a Draft Ribbon"/>
+                                    <field name="minimum_quantity"/>
+                                </group>
+                                <group name="long_description" string="Long Description">
+                                    <field name="website_description" nolabel="1" colspan="2" widget="html" options="{'codeview': true}"/>
+                                </group>
+                            </group>
+
+                            <group name="product_template_images" string="Media">
+                                <field name="product_template_image_ids"
+                                    add-label="Add Media"
+                                    class="o_website_sale_image_list"
+                                    context="{
+                                        'default_name': name,
+                                        'default_product_tmpl_id': id,
+                                        'kanban_view_ref': 'website_sale.product_template_image_view_kanban',
+                                    }"
+                                    mode="kanban"
+                                    nolabel="1"
+                                    colspan="2"
+                                    widget="product_image_x2_many_media_viewer"
+                                    options="{'convert_to_webp': True}"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
         </field>
     </record>
     <record id="product_template_list_view_inherit" model="ir.ui.view">
@@ -163,7 +246,7 @@
                 <field name="appointment_invite_ids" widget="many2many_tags" options="{'edit_tags':true}"/>
             </xpath>
             <xpath expr="//group[@name='left_details']" position="inside">
-                <field name="x_property_id" domain="[('x_is_properties', '=', True)]"/>
+                <field name="x_property_id" domain="[('x_is_properties', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
             </xpath>
             <xpath expr="//field[@name='location_id']" position="attributes">
                 <attribute name="domain">[]</attribute>
@@ -310,7 +393,24 @@
     </record>
     <record id="map_act_window" model="ir.actions.act_window">
         <field name="search_view_id" ref="product_template_search_view"/>
-        <field name="context">{'search_default_buy': 1,'search_default_rent': 1}</field>
+        <field name="context" eval="{'search_default_buy': 1, 'search_default_rent': 1, 'default_categ_id': ref('product_category_5')}"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'sequence': 1, 'view_mode': 'map'}),
+        (0, 0, {'sequence': 2, 'view_mode': 'kanban'}),
+        (0, 0, {'sequence': 3, 'view_mode': 'list'}),
+        (0, 0, {'sequence': 4, 'view_mode': 'form', 'view_id': ref('product_template_only_form_view')})]"/>
+    </record>
+    <record id="properties_owner_act_window" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'sequence': 1, 'view_mode': 'kanban'}),
+        (0, 0, {'sequence': 2, 'view_mode': 'list'}),
+        (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('product_template_only_form_view')})]"/>
+    </record>
+    <record id="matches_property_act_window" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'sequence': 1, 'view_mode': 'kanban'}),
+        (0, 0, {'sequence': 2, 'view_mode': 'list'}),
+        (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('product_template_only_form_view')})]"/>
     </record>
     <record id="sale_order_view_form_inherit_property_listing" model="ir.ui.view">
         <field name="name">sale.order.view.form.inherit.property.listing</field>
@@ -326,5 +426,8 @@
                 </button>
             </xpath>
         </field>
+    </record>
+    <record id="open_related_property_act_window" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),(0, 0, {'view_mode': 'form', 'view_id': ref('product_template_only_form_view')})]"/>
     </record>
 </odoo>
