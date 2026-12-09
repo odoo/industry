@@ -94,6 +94,19 @@ class BookingEngineAutomationsTestCase(TransactionCase):
     def _expected_nights(self, start_datetime, end_datetime):
         return int(((end_datetime - start_datetime).total_seconds() + 86399) // 86400)
 
+    def _book_and_check_in_room(self, check_out=False):
+        order, sale_line = self._create_sale_line(self.product)
+        order.action_confirm()
+        resources = sale_line.x_resource_ids
+        sale_line.write({'qty_delivered': 1.0})
+        if check_out:
+            sale_line.write({'qty_returned': 1.0})
+        expected_status = "returned" if check_out else "return"
+        self.assertEqual(order.rental_status, expected_status,
+                         f"Test precondition: rental_status should be '{expected_status}'")
+        self.assertEqual(len(resources), 1, "Test precondition: each sale line should have only one ressource")
+        return resources
+
     def test_automation_create_role_on_room_offer_create(self):
         room_offer_product_template = self.room_offer_template
         role = room_offer_product_template.planning_role_id
@@ -130,24 +143,30 @@ class BookingEngineAutomationsTestCase(TransactionCase):
                          "The planning role should be deleted when the product is deleted")
 
     def test_automation_set_resources_occupied_on_check_in(self):
-        order, sale_line = self._create_sale_line(self.product)
-        order.action_confirm()
-        resources = sale_line.x_resource_ids
-        sale_line.write({'qty_delivered': 1.0})
-        self.assertEqual(order.rental_status, 'return',
-                         "Test precondition: rental_status should be 'return'")
-        self.assertEqual(resources[:1].x_occupancy, 'occupied',
+        resources = self._book_and_check_in_room()
+        self.assertEqual(resources.x_occupancy, 'occupied',
                          "The automation should mark room resources as occupied on check in")
 
+    def test_check_in_keeps_room_occupancy_with_hk_off(self):
+        self.env['res.config.settings'].create({
+            'x_module_house_keeping': False,
+        }).execute()
+        resources = self._book_and_check_in_room()
+        self.assertFalse(resources.x_occupancy,
+                         "With house keeping off, check-in shouldn't change the room occupancy")
+
     def test_automation_set_resources_vacant_on_check_out(self):
-        order, sale_line = self._create_sale_line(self.product)
-        order.action_confirm()
-        resources = sale_line.x_resource_ids
-        sale_line.write({'qty_delivered': 1.0, 'qty_returned': 1.0})
-        self.assertEqual(order.rental_status, 'returned',
-                         "Test precondition: rental_status should be 'returned'")
-        self.assertEqual(resources[:1].x_occupancy, 'vacant',
+        resources = self._book_and_check_in_room(check_out=True)
+        self.assertEqual(resources.x_occupancy, 'vacant',
                          "The automation should mark room resources as vacant on check out")
+
+    def test_check_out_keeps_room_occupancy_with_hk_off(self):
+        self.env['res.config.settings'].create({
+            'x_module_house_keeping': False,
+        }).execute()
+        resources = self._book_and_check_in_room(check_out=True)
+        self.assertFalse(resources.x_occupancy,
+                         "With house keeping off, check-out shouldn't change the room occupancy")
 
     def test_action_update_rooms_server_action(self):
         order, sale_line = self._create_sale_line(self.product)
@@ -221,6 +240,19 @@ class BookingEngineAutomationsTestCase(TransactionCase):
         self.assertEqual(task.state, '1_done',
                          "Task should be done when no approvers are required")
 
+    def test_automation_on_task_stage_clean_with_HK_off(self):
+        self.env['res.config.settings'].create({
+            'x_module_house_keeping': False,
+        }).execute()
+        self.env['ir.config_parameter'].sudo().set_bool('booking_engine.x_approvers_setting', False)
+        task = self.env['project.task'].create({
+            'name': 'Housekeeping Task',
+            'project_id': self.project.id,
+            'stage_id': self.stage_clean.id,
+        })
+        self.assertEqual(task.stage_id, self.stage_clean,
+                         "Task should remain in clean_stage when house keeping is disabled")
+
     def test_automation_on_task_stage_ready(self):
         self.env['ir.config_parameter'].sudo().set_bool('booking_engine.x_approvers_setting', True)
 
@@ -235,9 +267,23 @@ class BookingEngineAutomationsTestCase(TransactionCase):
             with Form(task) as t:
                 t.stage_id = self.stage_ready
 
-    def test_automation_update_task_cleaning_state(self):
-        self.env['ir.config_parameter'].sudo().set_bool('booking_engine.x_approvers_setting', True)
+    def test_automation_on_task_stage_ready_with_hk_off(self):
+        self.env['res.config.settings'].create({
+            'x_module_house_keeping': False,
+        }).execute()
+        self.env.company.write({'x_setting_approver_users_ids': [(5, 0, 0)]})
+        task = self.env['project.task'].create({
+            'name': 'Housekeeping Task',
+            'project_id': self.project.id,
+            'stage_id': self.stage_clean.id,
+        })
+        # With HK OFF we shouldn't be taking approvers in consideration
+        with Form(task) as t:
+            t.stage_id = self.stage_ready
+        self.assertEqual(task.stage_id, self.stage_ready)
 
+    def test_resource_stage_follows_task_stage(self):
+        self.env['ir.config_parameter'].sudo().set_bool('booking_engine.x_approvers_setting', True)
         task = self.env['project.task'].create({
             'name': 'Housekeeping Task',
             'project_id': self.project.id,
