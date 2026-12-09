@@ -18,7 +18,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/ir_attachment_pre.xml',
         'data/ir_model.xml',

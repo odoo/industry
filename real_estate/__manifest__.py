@@ -27,8 +27,6 @@
         'data/ir_actions_act_window.xml',
         'data/ir_ui_view.xml',
         'data/ir_ui_menu.xml',
-        'data/product_pricelist.xml',
-        'data/res_config_settings.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
         'data/product_ribbon.xml',

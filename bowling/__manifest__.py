@@ -24,6 +24,7 @@
         'data/pos_config.xml',
     ],
     'demo': [
+        'demo/product_pricelist.xml',
         'demo/res_company.xml',
         'demo/website/website.xml',
         'demo/website/views/website_templates.xml',
