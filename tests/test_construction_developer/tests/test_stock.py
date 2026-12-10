@@ -4,12 +4,13 @@ from .constructiondev_case import ConstructionDevCase
 
 
 class DeliverySourceFromSOTestCase(ConstructionDevCase):
-    def setUp(self):
-        super().setUp()
-        self.partner_1.x_ws_location_id = self.env['stock.location'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner_1.x_ws_location_id = cls.env['stock.location'].create({
             'name': 'Test Worksite',
             'usage': 'internal',
-            'location_id': self.env.ref('construction_developer.stock_location_worksites').id,
+            'location_id': cls.env.ref('construction_developer.stock_location_worksites').id,
         })
 
     def test_delivery_picking_source_set_from_so_worksite(self):
