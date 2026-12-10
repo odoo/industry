@@ -53,7 +53,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
         cls.env["res.config.settings"].create({
             'x_module_house_keeping': True,
             'x_setting_steering': True,
-        }).execute()
+        })
 
     def _create_sale_line(self, product):
         order = self.env['sale.order'].with_context(in_rental_app=True).create({
@@ -720,7 +720,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
             'x_setting_automated_survey': True,
             'x_setting_survey_id': survey.id,
             'x_setting_email_delay': 2,
-        }).execute()
+        })
         self.partner.email = 'guest@example.com'
         self.product.x_is_a_room_offer = True
         due_order, _ = self._create_sale_line(self.product)
