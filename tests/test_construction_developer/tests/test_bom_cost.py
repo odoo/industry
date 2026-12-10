@@ -15,12 +15,13 @@ class BOMCostTestCase(ConstructionDevCase):
         """Tests 'automation_sol_price_and_cost_on_x_bom_id_write', relying on the
         'field_sale_order_line_x_bom_id' auto-select compute (and the BOM-template
         routing) to set x_bom_id on the SOL"""
+        self.bom_product_1.list_price = 40
         sol = self._mk_sol_50_margin(self.so_1, self.bom_product_1)
         self.assertEqual(sol.x_bom_id, self.bom_1, "The SOL should have a BOM")
         self.assertEqual(
             (sol.purchase_price, sol.margin_percent, sol.price_unit),
-            (150, 0.5, 300),
-            "The values on the SOL should be set based on the computed BOM price when there is a BOM on the line",
+            (150, -2.75, 40),
+            "A product with a catalog price should keep its sale price when the BOM cost is updated",
         )
 
         self.bom_1.unlink()
@@ -32,8 +33,19 @@ class BOMCostTestCase(ConstructionDevCase):
             "The values on the SOL should not be set based on the computed BOM price when there is no BOM on the line",
         )
 
+    def test_sol_bom_cost_with_zero_product_price(self):
+        self.bom_product_1.list_price = 0
+        sol = self._mk_sol_50_margin(self.so_1, self.bom_product_1)
+        self.assertEqual(sol.x_bom_id, self.bom_1)
+        self.assertEqual(
+            (sol.purchase_price, sol.margin_percent, sol.price_unit),
+            (150, 0.5, 300),
+            "A product without a catalog price should retain its margin when the BOM cost is updated",
+        )
+
     def test_sol_bom_cost_product_change_registered(self):
         """Tests 'action_view_sale_order_line_bom_list' and 'field_mrp_bom_x_bom_cost'"""
+        self.bom_product_1.list_price = 0
         sol = self._mk_sol_50_margin(self.so_1, self.bom_product_1)
         self.assertEqual(sol.x_bom_id, self.bom_1, "The SOL should have a BOM")
         self.assertEqual(

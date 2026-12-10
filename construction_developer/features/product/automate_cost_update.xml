@@ -4,6 +4,43 @@
         This feature adds automations to modify the cost and vendor lists based on purchase orders. 
     -->
     
+    <record model="ir.model.fields" id="field_res_config_settings_x_product_catalog_cost_update">
+        <field name="name">x_product_catalog_cost_update</field>
+        <field name="field_description">Product Catalog Cost Update</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="compute"><![CDATA[
+self['x_product_catalog_cost_update'] = self.env['ir.config_parameter'].get_bool('construction_developer.product_catalog_cost_update', True)
+        ]]></field>
+    </record>
+    <record model="ir.actions.server" id="action_set_product_catalog_cost_update">
+        <field name="name">Construction Developer: Set Product Catalog Cost Update</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="state">code</field>
+        <field name="code">
+env['ir.config_parameter'].set_bool('construction_developer.product_catalog_cost_update', bool(record.x_product_catalog_cost_update))
+        </field>
+    </record>
+    <record model="base.automation" id="automation_set_product_catalog_cost_update">
+        <field name="name">Construction Developer: Set Product Catalog Cost Update</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="action_server_ids" eval="[(6, 0, [ref('action_set_product_catalog_cost_update')])]"/>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_res_config_settings_x_product_catalog_cost_update')])]"/>
+    </record>
+    <record model="ir.ui.view" id="res_config_settings_view_form_purchase_inherit">
+        <field name="name">res.config.settings.view.form.purchase.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='matrix_setting_container']" position="inside">
+                <setting id="product_catalog_cost_update" help="Automatically update product catalog cost on confirmation of purchase order and supplier invoice">
+                    <field name="x_product_catalog_cost_update"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
     <record model="ir.actions.server" id="action_update_product_cost_and_vendor_list">
         <field name="name">Construction Developer: Update Product Cost and Vendor List</field>
         <field name="model_id" ref="product.model_product_product"/>
@@ -18,7 +55,7 @@ if supplier_info := env['product.supplierinfo'].search([('partner_id', '=', part
         supplier_info['price'] = price
 else:
     supplier_info = env['product.supplierinfo'].create({'partner_id': partner_id, 'product_tmpl_id': record.product_tmpl_id.id, 'product_id': record.id, 'min_qty': qty, 'price': price, 'delay': 0})
-record['standard_price'] = price
+if env['ir.config_parameter'].get_bool('construction_developer.product_catalog_cost_update', True): record['standard_price'] = price
 ((env['product.supplierinfo'].search([('partner_id', '=', partner_id), ('product_tmpl_id', '=', record.product_tmpl_id.id), ('product_id', '=', record.id), ('min_qty', '>=', qty), ('price', '>=', price)])) - supplier_info).unlink()
 </field>
     </record>

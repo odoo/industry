@@ -21,8 +21,8 @@ for bom in self:
 
 
     <!--
-        Update the price and the cost when a bom is selected.
-        Must update all 3 at the same time or the annoying margin gets recomputed in between each change
+        Update the cost when a BOM is selected, and product price is none zero.
+        Must update all 3 at the same time or the annoying margin gets recomputed in between each change when product price is zero.
     -->
     <record model="ir.actions.server" id="action_update_sol_cost_price_margin_on_x_bom_id_write">
         <field name="name">Construction Developer: Update SOL Cost from BOM</field>
@@ -33,7 +33,9 @@ for sol in records:
     old_cost = sol.purchase_price
     bom = sol.x_bom_id
     cost = (bom.product_id or bom.product_tmpl_id.product_variant_id)._compute_bom_price(bom)
-    sol.write({'purchase_price': cost, 'price_unit': sol.currency_id.round(sol.price_unit * cost / old_cost if old_cost and sol.price_unit else (sol.price_unit or cost)), 'x_different_bom_cost': False})
+    values = {'purchase_price': cost, 'x_different_bom_cost': False}
+    if not sol.product_id.list_price: values['price_unit'] = sol.currency_id.round(sol.price_unit * cost / old_cost if old_cost and sol.price_unit else (sol.price_unit or cost))
+    sol.write(values)
 </field>
     </record>
 
