@@ -90,3 +90,27 @@ class ResPartner(models.Model):
     def _sync_partner_documents(self):
         self.ensure_one()
         return {}
+
+    # -------------------------------------------------------------------------
+    # DOCUMENTS
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _official_document_get_folder(self, xmlid, vals):
+        """ Return the folder of the given xmlid. When it was deleted or trashed, create a new one
+        from `vals` and point the xmlid to it, so that it is found again next time.
+        """
+        folder = self.env.ref(xmlid, raise_if_not_found=False)
+        if folder and folder._name == 'documents.document' and folder.active:
+            return folder
+        folder = self.env['documents.document'].sudo().create({'type': 'folder', 'access_internal': 'edit', **vals})
+        self.env['ir.model.data'].sudo()._update_xmlids([{'xml_id': xmlid, 'record': folder, 'noupdate': True}])
+        return folder.sudo(False)
+
+    @api.model
+    def _official_document_get_root_folder(self):
+        """ "Official Documents" folder, parent of the folder of every integration. """
+        return self._official_document_get_folder(
+            'official_document_project.documents_folder_official_document',
+            {'name': self.env._("Official Documents")},
+        )
