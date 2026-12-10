@@ -17,11 +17,8 @@ class FileTest(IndustryCase):
 
     def test_required_files(self):
         for module in self.installed_modules:
-            needs_translation = False
-            with io.BytesIO() as buffer:
-                trans_export(False, [module], buffer, 'po', self.env)
-                if f"module: {module}" in buffer.getvalue().decode("utf-8"):
-                    needs_translation = True
+            translation_file = Path(get_industry_path() + module + '/i18n/' + module + '.pot')
+            is_translated = translation_file.exists() and "module: " + module in translation_file.read_text(encoding="utf-8")
 
             required_files = {
                 'index html file': '/static/description/index.html',
@@ -39,9 +36,20 @@ class FileTest(IndustryCase):
                     _logger.warning("Missing %s at %s", f, module + path)
 
             weblate_config = Path(get_industry_path() + '.weblate.json').read_text(encoding="utf-8")
-            if not (module_in_weblate := re.search(module, weblate_config)) and needs_translation:
-                _logger.error("Missing module in .weblate.json")
+            module_in_weblate = re.search(module, weblate_config)
+            if is_translated and module_in_weblate:
+                # module is translated and in weblate, all good
                 continue
-            elif module_in_weblate and not needs_translation:
-                _logger.warning("Remove module in .weblate.json")
-                continue
+
+            with io.BytesIO() as buffer:
+                needs_translation = False
+                trans_export(False, self.installed_modules, buffer, 'po', self.env)
+                if f"module: {module}" in buffer.getvalue().decode("utf-8"):
+                    needs_translation = True
+
+                if not module_in_weblate and needs_translation:
+                    _logger.error("Missing module in .weblate.json")
+                    continue
+                if module_in_weblate and not needs_translation:
+                    _logger.warning("Remove module in .weblate.json")
+                    continue
