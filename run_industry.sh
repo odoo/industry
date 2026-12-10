@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Usage function
 usage() {
-  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>]"
+  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>] [-T] [-S <n>] [-C <file>]"
   echo "  -n <industry-name>   Name of the industry to run (comma-separated for multiple)"
   echo "  -i                   Import this industry without demo"
   echo "  -d                   Import this industry with demo"
@@ -17,6 +17,10 @@ usage() {
   echo "                       hand, so it doesn't need to be predictable the way -P itself does."
   echo "  -D <name>            Use this exact database name instead of the default"
   echo "                       '<odoo-version>-<modules>-<port>'"
+  echo "  -T                   Time the tests (with -t): print a summary of the CPU and wall-clock time"
+  echo "                       per test module and the slowest tests (by CPU time) once the run is over"
+  echo "  -S <n>               Number of slowest tests listed by -T (default 20, 0 to disable)"
+  echo "  -C <file>            Also write the duration of every test to this CSV file (implies -T)"
   exit 1
 }
 
@@ -30,9 +34,12 @@ DEMO=False
 DEBUG=false
 HTTP_PORT=8069
 DB_NAME_OVERRIDE=""
+TIMING=false
+TIMING_TOP=20
+TIMING_CSV=""
 
 # Parse arguments
-while getopts ":n:idtprhP:D:" opt; do
+while getopts ":n:idtprhP:D:TS:C:" opt; do
   case $opt in
     n)  INDUSTRY_NAME="$OPTARG";;
     i)  INSTALL=true ;;
@@ -43,6 +50,9 @@ while getopts ":n:idtprhP:D:" opt; do
     h)  HARD_RESET=true ;;
     P)  HTTP_PORT="$OPTARG" ;;
     D)  DB_NAME_OVERRIDE="$OPTARG" ;;
+    T)  TIMING=true ;;
+    S)  TIMING_TOP="$OPTARG" ;;
+    C)  TIMING_CSV="$OPTARG"; TIMING=true ;;
     *)  usage ;;
   esac
 done
@@ -148,6 +158,7 @@ echo "Test: $TEST"
 echo "Reset DB: $RESET"
 echo "Hard reset DB: $HARD_RESET"
 echo "Debug: $DEBUG"
+echo "Test timing: $TIMING"
 echo "HTTP port: $HTTP_PORT (gevent: $GEVENT_PORT, debugpy: $DEBUGPY_PORT)"
 
 for module in "${MODULES[@]}"; do
@@ -209,7 +220,19 @@ fi
 
 if $TEST; then
   echo "Running tests..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  if $TIMING; then
+    # The test_industry command (the one runbot runs) times the tests from
+    # inside Odoo. In the existing database, it installs the test modules of
+    # each industry and runs their (post_install) tests.
+    TIMING_ARGS=(--test-timing --test-timing-top "$TIMING_TOP")
+    if [ -n "$TIMING_CSV" ]; then
+      TIMING_ARGS+=(--test-timing-csv "$TIMING_CSV")
+    fi
+    $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" test_industry -d $DB_NAME --singledb --industries="$INDUSTRY_NAME" \
+      --test-enable --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT "${TIMING_ARGS[@]}"
+  else
+    $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  fi
 else
   echo "Starting Odoo server..."
   $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
