@@ -49,6 +49,7 @@
     'demo': [
         'demo/product_product.xml',
         'demo/res_partner.xml',
+        'demo/res_company.xml',
         'demo/fleet_vehicle.xml',
         'demo/project_task.xml',
         'demo/calendar_event.xml',
@@ -74,6 +75,7 @@
     ],
     'author': 'Odoo S.A.',
     'images': ['images/main.png'],
+    'application': True,
     'license': 'OEEL-1',
     'url': "https://www.odoo.com/trial?industry&selected_app=garage_auto_repair",
     'website': "https://www.odoo.com/all-industries",
