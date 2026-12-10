@@ -2,11 +2,12 @@ from .constructiondev_case import ConstructionDevCase
 
 
 class RemarksTestCase(ConstructionDevCase):
-    def setUp(self):
-        super().setUp()
-        self.remark_project = self.env['project.project'].create({'name': 'Remarks'})
-        self.parent_project = self.env['project.project'].create({
-            'name': 'Parent Project', 'x_remark_project_id': self.remark_project.id,
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.remark_project = cls.env['project.project'].create({'name': 'Remarks'})
+        cls.parent_project = cls.env['project.project'].create({
+            'name': 'Parent Project', 'x_remark_project_id': cls.remark_project.id,
         })
 
     def test_is_remark_compute(self):
