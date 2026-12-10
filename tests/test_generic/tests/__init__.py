@@ -2,6 +2,7 @@
 
 from . import dashboard_case
 from . import industry_case
+from . import test_industry_loyalty_programs
 from . import test_industry_mail_behavior
 from . import test_industry_requirements
 from . import test_mandatory_files
