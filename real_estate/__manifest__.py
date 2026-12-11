@@ -1,6 +1,6 @@
 {
     'name': 'Real Estate Agency',
-    'version': '2.8',
+    'version': '2.9',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [

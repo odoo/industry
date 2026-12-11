@@ -1,6 +1,6 @@
 {
     'name': 'Solar Energy Systems',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Construction',
     'depends': [
         'account_followup',

@@ -1,6 +1,6 @@
 {
     'name': 'Bike Leasing',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Services',
     'depends': [
         'base_automation',
