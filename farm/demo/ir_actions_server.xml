@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo noupdate="1">
+    <record id="demo_action_seed_stock" model="ir.actions.server">
+        <field name="name">Farm Demo: Seed Stock</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+today = datetime.date.today()
+stock = env.ref('stock.stock_location_stock')
+for key in ('tomato', 'lettuce', 'kale', 'spinach', 'carrot', 'bean'):
+    seed = env.ref('farm.product_product_seed_%s' % key)
+    lot = env['stock.lot'].create({
+        'name': 'SEED-%s-%s' % (key.upper(), today.year),
+        'product_id': seed.id,
+        'x_germination_rate': 90,
+    })
+    env['stock.quant'].create({
+        'product_id': seed.id,
+        'location_id': stock.id,
+        'lot_id': lot.id,
+        'inventory_quantity': 5000,
+    }).action_apply_inventory()
+]]></field>
+    </record>
+
+    <record id="demo_action_run_season" model="ir.actions.server">
+        <field name="name">Farm Demo: Run the Season Until Today</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+today = datetime.date.today()
+now = datetime.datetime.now()
+plantings = env['mrp.production'].search([('x_is_planting', '=', True), ('state', 'not in', ('done', 'cancel'))])
+tasks = plantings.workorder_ids.filtered(
+    lambda w: not w.x_is_in_ground and w.state not in ('done', 'cancel') and w.date_start and w.date_start < now
+).sorted('date_start')
+for task in tasks:
+    task.button_finish()
+
+teams = [env.ref('farm.crm_team_market'), env.ref('farm.crm_team_csa')]
+record_action = env.ref('farm.action_harvest_record')
+end_action = env.ref('farm.action_planting_end_harvest')
+for mo in plantings.filtered(lambda p: p.x_date_harvest_start and p.x_date_harvest_start <= today).sorted('x_date_harvest_start'):
+    picks = (mo.x_date_harvest_end - mo.x_date_harvest_start).days // 7 + 1
+    per_week = mo.product_qty * 0.9 / picks
+    if mo.uom_id == env.ref('uom.product_uom_kgm'):
+        per_week = round(per_week, 1)
+    else:
+        per_week = max(round(per_week), 1)
+    harvests = env['x_farm_harvest']
+    day = mo.x_date_harvest_start
+    index = 0
+    while day <= min(mo.x_date_harvest_end, today):
+        harvests |= env['x_farm_harvest'].create({
+            'x_production_id': mo.id,
+            'x_date': day,
+            'x_quantity': per_week,
+            'x_team_id': teams[index % 2].id,
+        })
+        day += datetime.timedelta(days=7)
+        index += 1
+    if harvests:
+        record_action.with_context(active_model='x_farm_harvest', active_ids=harvests.ids).run()
+    if mo.x_date_harvest_end < today:
+        end_action.with_context(active_model='mrp.production', active_ids=mo.ids).run()
+]]></field>
+    </record>
+</odoo>

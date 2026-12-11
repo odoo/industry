@@ -1,0 +1,854 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="x_farm_season_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="field_description">Season</field>
+        <field name="model_id" ref="x_farm_season_model"/>
+        <field name="ttype">char</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_farm_season_date_from" model="ir.model.fields">
+        <field name="name">x_date_from</field>
+        <field name="field_description">Start Date</field>
+        <field name="model_id" ref="x_farm_season_model"/>
+        <field name="ttype">date</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_farm_season_date_to" model="ir.model.fields">
+        <field name="name">x_date_to</field>
+        <field name="field_description">End Date</field>
+        <field name="model_id" ref="x_farm_season_model"/>
+        <field name="ttype">date</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_crop_family_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="field_description">Family</field>
+        <field name="model_id" ref="x_crop_family_model"/>
+        <field name="ttype">char</field>
+        <field name="translate">standard</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_crop_family_rotation_years" model="ir.model.fields">
+        <field name="name">x_rotation_years</field>
+        <field name="field_description">Rotation (years)</field>
+        <field name="model_id" ref="x_crop_family_model"/>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="product_template_is_crop" model="ir.model.fields">
+        <field name="name">x_is_crop</field>
+        <field name="field_description">Is a Crop</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="product_template_crop_family_id" model="ir.model.fields">
+        <field name="name">x_crop_family_id</field>
+        <field name="field_description">Crop Family</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_crop_family</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="product_template_feeder" model="ir.model.fields">
+        <field name="name">x_feeder</field>
+        <field name="field_description">Feeder</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="ttype">selection</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="product_template_feeder_selection_light" model="ir.model.fields.selection">
+        <field name="field_id" ref="product_template_feeder"/>
+        <field name="value">light</field>
+        <field name="name">Light</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="product_template_feeder_selection_medium" model="ir.model.fields.selection">
+        <field name="field_id" ref="product_template_feeder"/>
+        <field name="value">medium</field>
+        <field name="name">Medium</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="product_template_feeder_selection_heavy" model="ir.model.fields.selection">
+        <field name="field_id" ref="product_template_feeder"/>
+        <field name="value">heavy</field>
+        <field name="name">Heavy</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="mrp_bom_is_protocol" model="ir.model.fields">
+        <field name="name">x_is_protocol</field>
+        <field name="field_description">Growing Protocol</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_planting_method" model="ir.model.fields">
+        <field name="name">x_planting_method</field>
+        <field name="field_description">Planting Method</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">selection</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_planting_method_selection_direct" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_bom_planting_method"/>
+        <field name="value">direct</field>
+        <field name="name">Direct Seeding</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="mrp_bom_planting_method_selection_transplant" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_bom_planting_method"/>
+        <field name="value">transplant</field>
+        <field name="name">Transplant</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="mrp_bom_days_in_nursery" model="ir.model.fields">
+        <field name="name">x_days_in_nursery</field>
+        <field name="field_description">Days in Nursery</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_days_to_maturity" model="ir.model.fields">
+        <field name="name">x_days_to_maturity</field>
+        <field name="field_description">Days to Maturity</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_harvest_window_days" model="ir.model.fields">
+        <field name="name">x_harvest_window_days</field>
+        <field name="field_description">Harvest Window (days)</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_rows_per_bed" model="ir.model.fields">
+        <field name="name">x_rows_per_bed</field>
+        <field name="field_description">Rows per Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_bom_in_row_spacing" model="ir.model.fields">
+        <field name="name">x_in_row_spacing</field>
+        <field name="field_description">In-Row Spacing (cm)</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="ttype">float</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_routing_workcenter_farm_anchor" model="ir.model.fields">
+        <field name="name">x_farm_anchor</field>
+        <field name="field_description">Scheduled From</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter"/>
+        <field name="ttype">selection</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_routing_workcenter_farm_anchor_selection_sowing" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_anchor"/>
+        <field name="value">sowing</field>
+        <field name="name">Sowing Date</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_anchor_selection_field" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_anchor"/>
+        <field name="value">field</field>
+        <field name="name">Field Date</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_anchor_selection_harvest_start" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_anchor"/>
+        <field name="value">harvest_start</field>
+        <field name="name">First Harvest</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_anchor_selection_harvest_end" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_anchor"/>
+        <field name="value">harvest_end</field>
+        <field name="name">End of Harvest</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_offset_days" model="ir.model.fields">
+        <field name="name">x_farm_offset_days</field>
+        <field name="field_description">Offset (days)</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter"/>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_routing_workcenter_is_in_ground" model="ir.model.fields">
+        <field name="name">x_is_in_ground</field>
+        <field name="field_description">Books the Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter"/>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_routing_workcenter_farm_status" model="ir.model.fields">
+        <field name="name">x_farm_status</field>
+        <field name="field_description">Planting Status When Done</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter"/>
+        <field name="ttype">selection</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="mrp_routing_workcenter_farm_status_selection_sown_nursery" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_status"/>
+        <field name="value">sown_nursery</field>
+        <field name="name">Sown in Nursery</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_status_selection_sown" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_status"/>
+        <field name="value">sown</field>
+        <field name="name">Sown</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_status_selection_transplanted" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_status"/>
+        <field name="value">transplanted</field>
+        <field name="name">Transplanted</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="mrp_routing_workcenter_farm_status_selection_harvesting" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_routing_workcenter_farm_status"/>
+        <field name="value">harvesting</field>
+        <field name="name">Harvesting</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="mrp_workorder_is_in_ground" model="ir.model.fields">
+        <field name="name">x_is_in_ground</field>
+        <field name="field_description">Books the Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="ttype">boolean</field>
+        <field name="related">operation_id.x_is_in_ground</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="stock_location_farm_type" model="ir.model.fields">
+        <field name="name">x_farm_type</field>
+        <field name="field_description">Farm Type</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">selection</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="stock_location_farm_type_selection_garden" model="ir.model.fields.selection">
+        <field name="field_id" ref="stock_location_farm_type"/>
+        <field name="value">garden</field>
+        <field name="name">Garden</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="stock_location_farm_type_selection_bed" model="ir.model.fields.selection">
+        <field name="field_id" ref="stock_location_farm_type"/>
+        <field name="value">bed</field>
+        <field name="name">Bed</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="stock_location_bed_length" model="ir.model.fields">
+        <field name="name">x_bed_length</field>
+        <field name="field_description">Bed Length (m)</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">float</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="stock_location_bed_width" model="ir.model.fields">
+        <field name="name">x_bed_width</field>
+        <field name="field_description">Bed Width (m)</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">float</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="stock_location_path_width" model="ir.model.fields">
+        <field name="name">x_path_width</field>
+        <field name="field_description">Path Width (m)</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">float</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="stock_location_geo_outline" model="ir.model.fields">
+        <field name="name">x_geo_outline</field>
+        <field name="field_description">Outline on the Map</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">text</field>
+    </record>
+    <record id="stock_location_bed_workcenter_id" model="ir.model.fields">
+        <field name="name">x_bed_workcenter_id</field>
+        <field name="field_description">Bed Work Center</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.workcenter</field>
+    </record>
+    <record id="mrp_workcenter_is_farm_bed" model="ir.model.fields">
+        <field name="name">x_is_farm_bed</field>
+        <field name="field_description">Farm Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_workcenter"/>
+        <field name="ttype">boolean</field>
+    </record>
+    <record id="mrp_workcenter_bed_location_id" model="ir.model.fields">
+        <field name="name">x_bed_location_id</field>
+        <field name="field_description">Bed Location</field>
+        <field name="model_id" ref="mrp.model_mrp_workcenter"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">stock.location</field>
+    </record>
+    <record id="mrp_production_is_planting" model="ir.model.fields">
+        <field name="name">x_is_planting</field>
+        <field name="field_description">Is a Planting</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">boolean</field>
+    </record>
+    <record id="mrp_production_season_id" model="ir.model.fields">
+        <field name="name">x_season_id</field>
+        <field name="field_description">Season</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_farm_season</field>
+    </record>
+    <record id="mrp_production_bed_metres" model="ir.model.fields">
+        <field name="name">x_bed_metres</field>
+        <field name="field_description">Bed Metres</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="mrp_production_date_sow" model="ir.model.fields">
+        <field name="name">x_date_sow</field>
+        <field name="field_description">Sowing Date</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="mrp_production_date_field" model="ir.model.fields">
+        <field name="name">x_date_field</field>
+        <field name="field_description">Field Date</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="mrp_production_date_harvest_start" model="ir.model.fields">
+        <field name="name">x_date_harvest_start</field>
+        <field name="field_description">First Harvest</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="mrp_production_date_harvest_end" model="ir.model.fields">
+        <field name="name">x_date_harvest_end</field>
+        <field name="field_description">End of Harvest</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="mrp_production_farm_status" model="ir.model.fields">
+        <field name="name">x_farm_status</field>
+        <field name="field_description">Planting Status</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_planned" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">planned</field>
+        <field name="name">Planned</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_sown_nursery" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">sown_nursery</field>
+        <field name="name">Sown in Nursery</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_sown" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">sown</field>
+        <field name="name">Sown</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_transplanted" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">transplanted</field>
+        <field name="name">Transplanted</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_harvesting" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">harvesting</field>
+        <field name="name">Harvesting</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="mrp_production_farm_status_selection_done" model="ir.model.fields.selection">
+        <field name="field_id" ref="mrp_production_farm_status"/>
+        <field name="value">done</field>
+        <field name="name">Done</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="mrp_production_series" model="ir.model.fields">
+        <field name="name">x_series</field>
+        <field name="field_description">Series</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">char</field>
+    </record>
+    <record id="mrp_production_bed_id" model="ir.model.fields">
+        <field name="name">x_bed_id</field>
+        <field name="field_description">Bed</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.workcenter</field>
+    </record>
+    <record id="mrp_production_expected_revenue" model="ir.model.fields">
+        <field name="name">x_expected_revenue</field>
+        <field name="field_description">Expected Revenue</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">float</field>
+        <field name="depends">product_qty,product_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="compute"><![CDATA[
+for mo in self:
+    mo['x_expected_revenue'] = mo.product_qty * mo.product_id.lst_price
+        ]]></field>
+    </record>
+    <record id="crm_team_channel_type" model="ir.model.fields">
+        <field name="name">x_channel_type</field>
+        <field name="field_description">Channel Type</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="crm_team_channel_type_selection_csa" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">csa</field>
+        <field name="name">CSA Baskets</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="crm_team_channel_type_selection_market" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">market</field>
+        <field name="name">Market</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="crm_team_channel_type_selection_restaurant" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">restaurant</field>
+        <field name="name">Restaurant</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="crm_team_channel_type_selection_online" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">online</field>
+        <field name="name">Online</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="crm_team_channel_type_selection_retail" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">retail</field>
+        <field name="name">Retail</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="crm_team_channel_type_selection_other" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_channel_type"/>
+        <field name="value">other</field>
+        <field name="name">Other</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="crm_team_harvest_day" model="ir.model.fields">
+        <field name="name">x_harvest_day</field>
+        <field name="field_description">Harvest Day</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_0" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">0</field>
+        <field name="name">Monday</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_1" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">1</field>
+        <field name="name">Tuesday</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_2" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">2</field>
+        <field name="name">Wednesday</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_3" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">3</field>
+        <field name="name">Thursday</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_4" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">4</field>
+        <field name="name">Friday</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_5" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">5</field>
+        <field name="name">Saturday</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="crm_team_harvest_day_selection_6" model="ir.model.fields.selection">
+        <field name="field_id" ref="crm_team_harvest_day"/>
+        <field name="value">6</field>
+        <field name="name">Sunday</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="crm_team_season_start" model="ir.model.fields">
+        <field name="name">x_season_start</field>
+        <field name="field_description">Selling From</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="crm_team_season_end" model="ir.model.fields">
+        <field name="name">x_season_end</field>
+        <field name="field_description">Selling Until</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="crm_team_harvest_partner_id" model="ir.model.fields">
+        <field name="name">x_harvest_partner_id</field>
+        <field name="field_description">Harvest Customer</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.partner</field>
+    </record>
+    <record id="sale_order_harvest_date" model="ir.model.fields">
+        <field name="name">x_harvest_date</field>
+        <field name="field_description">Harvest Date</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="x_farm_harvest_production_id" model="ir.model.fields">
+        <field name="name">x_production_id</field>
+        <field name="field_description">Planting</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.production</field>
+        <field name="on_delete">cascade</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_product_id" model="ir.model.fields">
+        <field name="name">x_product_id</field>
+        <field name="field_description">Crop</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">product.product</field>
+        <field name="related">x_production_id.product_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_uom_id" model="ir.model.fields">
+        <field name="name">x_uom_id</field>
+        <field name="field_description">Unit</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">uom.uom</field>
+        <field name="related">x_production_id.uom_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
+    <record id="x_farm_harvest_bed_id" model="ir.model.fields">
+        <field name="name">x_bed_id</field>
+        <field name="field_description">Bed</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.workcenter</field>
+        <field name="related">x_production_id.x_bed_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_date" model="ir.model.fields">
+        <field name="name">x_date</field>
+        <field name="field_description">Harvest Date</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">date</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="field_description">Reference</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">char</field>
+        <field name="depends">x_production_id,x_date</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="compute"><![CDATA[
+for harvest in self:
+    harvest['x_name'] = '%s - %s' % (harvest.x_production_id.product_id.display_name or '', harvest.x_date or '')
+        ]]></field>
+    </record>
+    <record id="x_farm_harvest_quantity" model="ir.model.fields">
+        <field name="name">x_quantity</field>
+        <field name="field_description">Quantity</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="x_farm_harvest_team_id" model="ir.model.fields">
+        <field name="name">x_team_id</field>
+        <field name="field_description">Sales Channel</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">crm.team</field>
+    </record>
+    <record id="x_farm_harvest_lot_id" model="ir.model.fields">
+        <field name="name">x_lot_id</field>
+        <field name="field_description">Harvest Lot</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">stock.lot</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_sale_order_id" model="ir.model.fields">
+        <field name="name">x_sale_order_id</field>
+        <field name="field_description">Sales Order</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">sale.order</field>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="x_farm_harvest_revenue" model="ir.model.fields">
+        <field name="name">x_revenue</field>
+        <field name="field_description">Revenue</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">float</field>
+        <field name="depends">x_quantity,x_product_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="compute"><![CDATA[
+for harvest in self:
+    harvest['x_revenue'] = harvest.x_quantity * harvest.x_product_id.lst_price
+        ]]></field>
+    </record>
+    <record id="x_farm_harvest_state" model="ir.model.fields">
+        <field name="name">x_state</field>
+        <field name="field_description">Status</field>
+        <field name="model_id" ref="x_farm_harvest_model"/>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="x_farm_harvest_state_selection_draft" model="ir.model.fields.selection">
+        <field name="field_id" ref="x_farm_harvest_state"/>
+        <field name="value">draft</field>
+        <field name="name">Draft</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="x_farm_harvest_state_selection_done" model="ir.model.fields.selection">
+        <field name="field_id" ref="x_farm_harvest_state"/>
+        <field name="value">done</field>
+        <field name="name">Recorded</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="mrp_production_harvest_ids" model="ir.model.fields">
+        <field name="name">x_harvest_ids</field>
+        <field name="field_description">Harvests</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">one2many</field>
+        <field name="relation">x_farm_harvest</field>
+        <field name="relation_field">x_production_id</field>
+    </record>
+    <record id="x_planting_wizard_bom_id" model="ir.model.fields">
+        <field name="name">x_bom_id</field>
+        <field name="field_description">Growing Protocol</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.bom</field>
+    </record>
+    <record id="x_planting_wizard_planting_method" model="ir.model.fields">
+        <field name="name">x_planting_method</field>
+        <field name="field_description">Planting Method</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">selection</field>
+        <field name="related">x_bom_id.x_planting_method</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
+    <record id="x_planting_wizard_bed_metres" model="ir.model.fields">
+        <field name="name">x_bed_metres</field>
+        <field name="field_description">Bed Metres per Planting</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="x_planting_wizard_anchor_date" model="ir.model.fields">
+        <field name="name">x_anchor_date</field>
+        <field name="field_description">Field Date</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="x_planting_wizard_count" model="ir.model.fields">
+        <field name="name">x_count</field>
+        <field name="field_description">Plantings</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="x_planting_wizard_interval_days" model="ir.model.fields">
+        <field name="name">x_interval_days</field>
+        <field name="field_description">Every (days)</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="x_planting_wizard_season_id" model="ir.model.fields">
+        <field name="name">x_season_id</field>
+        <field name="field_description">Season</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_farm_season</field>
+    </record>
+    <record id="x_planting_wizard_garden_id" model="ir.model.fields">
+        <field name="name">x_garden_id</field>
+        <field name="field_description">Garden</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">stock.location</field>
+    </record>
+    <record id="x_planting_wizard_place_now" model="ir.model.fields">
+        <field name="name">x_place_now</field>
+        <field name="field_description">Choose Beds Now</field>
+        <field name="model_id" ref="x_planting_wizard_model"/>
+        <field name="ttype">boolean</field>
+    </record>
+    <record id="product_template_frost_tender" model="ir.model.fields">
+        <field name="name">x_frost_tender</field>
+        <field name="field_description">Frost Tender</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="x_farm_season_last_spring_frost" model="ir.model.fields">
+        <field name="name">x_last_spring_frost</field>
+        <field name="field_description">Last Spring Frost</field>
+        <field name="model_id" ref="x_farm_season_model"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="x_farm_season_first_fall_frost" model="ir.model.fields">
+        <field name="name">x_first_fall_frost</field>
+        <field name="field_description">First Fall Frost</field>
+        <field name="model_id" ref="x_farm_season_model"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="mrp_production_plan_warnings" model="ir.model.fields">
+        <field name="name">x_plan_warnings</field>
+        <field name="field_description">Plan Warnings</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="ttype">text</field>
+        <field name="depends">product_id,x_date_field,x_date_harvest_end,x_bed_id,x_season_id,x_is_planting</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+        <field name="compute"><![CDATA[
+for mo in self:
+    notes = []
+    crop = mo.product_id
+    day = mo.x_date_field
+    if mo.x_is_planting and day:
+        season = mo.x_season_id
+        if crop.x_frost_tender and season.x_last_spring_frost and day < season.x_last_spring_frost:
+            notes.append("Frost risk: in the field on %s, before the last spring frost (%s)." % (day, season.x_last_spring_frost))
+        if crop.x_frost_tender and season.x_first_fall_frost and mo.x_date_harvest_end and mo.x_date_harvest_end > season.x_first_fall_frost:
+            notes.append("Frost risk: the harvest runs after the first fall frost (%s)." % season.x_first_fall_frost)
+        if mo.x_bed_id:
+            previous = self.env['mrp.production'].search([
+                ('x_is_planting', '=', True), ('x_bed_id', '=', mo.x_bed_id.id), ('id', '!=', mo.id or 0),
+                ('state', '!=', 'cancel'), ('x_date_field', '<', day)], order='x_date_field desc')
+            family = crop.x_crop_family_id
+            if family and family.x_rotation_years:
+                since = day - datetime.timedelta(days=365 * family.x_rotation_years)
+                same = previous.filtered(lambda p: p.product_id.x_crop_family_id == family and p.x_date_field >= since)
+                if same:
+                    notes.append("Rotation: %s (%s) grew in this bed on %s. Wait %s year(s) between crops of this family." % (
+                        same[0].product_id.name, family.x_name, same[0].x_date_field, family.x_rotation_years))
+            if previous and crop.x_feeder == 'heavy' and previous[0].product_id.x_feeder == 'heavy':
+                notes.append("Fertility: follows %s, another heavy feeder." % previous[0].product_id.name)
+    mo['x_plan_warnings'] = " ".join(notes)
+        ]]></field>
+    </record>
+    <record id="stock_lot_germination_rate" model="ir.model.fields">
+        <field name="name">x_germination_rate</field>
+        <field name="field_description">Germination Rate (%)</field>
+        <field name="model_id" ref="stock.model_stock_lot"/>
+        <field name="ttype">float</field>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="x_harvest_target_wizard_bom_id" model="ir.model.fields">
+        <field name="name">x_bom_id</field>
+        <field name="field_description">Growing Protocol</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">mrp.bom</field>
+    </record>
+    <record id="x_harvest_target_wizard_qty_per_week" model="ir.model.fields">
+        <field name="name">x_qty_per_week</field>
+        <field name="field_description">Harvest per Week</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="x_harvest_target_wizard_date_from" model="ir.model.fields">
+        <field name="name">x_date_from</field>
+        <field name="field_description">From</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="x_harvest_target_wizard_date_to" model="ir.model.fields">
+        <field name="name">x_date_to</field>
+        <field name="field_description">To</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">date</field>
+    </record>
+    <record id="x_harvest_target_wizard_margin_pct" model="ir.model.fields">
+        <field name="name">x_margin_pct</field>
+        <field name="field_description">Safety Margin (%)</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="x_harvest_target_wizard_bed_metres" model="ir.model.fields">
+        <field name="name">x_bed_metres</field>
+        <field name="field_description">Bed Length (m)</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">float</field>
+    </record>
+    <record id="x_harvest_target_wizard_garden_id" model="ir.model.fields">
+        <field name="name">x_garden_id</field>
+        <field name="field_description">Garden</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">stock.location</field>
+    </record>
+    <record id="x_harvest_target_wizard_summary" model="ir.model.fields">
+        <field name="name">x_summary</field>
+        <field name="field_description">Plan</field>
+        <field name="model_id" ref="x_harvest_target_wizard_model"/>
+        <field name="ttype">char</field>
+        <field name="depends">x_bom_id,x_qty_per_week,x_date_from,x_date_to,x_margin_pct,x_bed_metres</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+        <field name="compute"><![CDATA[
+for wizard in self:
+    bom = wizard.x_bom_id
+    text = ""
+    if bom and bom.product_qty > 0 and wizard.x_qty_per_week > 0 and wizard.x_date_from and wizard.x_date_to and wizard.x_date_to >= wizard.x_date_from:
+        window_days = max(bom.x_harvest_window_days, 7)
+        window_weeks = window_days / 7.0
+        target = wizard.x_qty_per_week * (1 + (wizard.x_margin_pct or 0.0) / 100.0)
+        length = wizard.x_bed_metres or 15.0
+        beds = int(-(-(target * window_weeks / bom.product_qty) // length))
+        successions = int(-(-((wizard.x_date_to - wizard.x_date_from).days + 1) // window_days))
+        weekly = beds * length * bom.product_qty / window_weeks
+        first_field = wizard.x_date_from - datetime.timedelta(days=bom.x_days_to_maturity)
+        text = "%s succession(s) every %s days, each on %s bed(s) of %s m, first in the field on %s: about %.1f %s a week (target %.1f with the margin)." % (
+            successions, window_days, beds, length, first_field, weekly, bom.uom_id.name, target)
+    wizard['x_summary'] = text
+        ]]></field>
+    </record>
+    <record id="x_season_copy_wizard_from_id" model="ir.model.fields">
+        <field name="name">x_season_from_id</field>
+        <field name="field_description">Copy From</field>
+        <field name="model_id" ref="x_season_copy_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_farm_season</field>
+    </record>
+    <record id="x_season_copy_wizard_to_id" model="ir.model.fields">
+        <field name="name">x_season_to_id</field>
+        <field name="field_description">Copy To</field>
+        <field name="model_id" ref="x_season_copy_wizard_model"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_farm_season</field>
+    </record>
+    <record id="x_season_copy_wizard_bed_shift" model="ir.model.fields">
+        <field name="name">x_bed_shift</field>
+        <field name="field_description">Move Each Crop by (beds)</field>
+        <field name="model_id" ref="x_season_copy_wizard_model"/>
+        <field name="ttype">integer</field>
+    </record>
+</odoo>
