@@ -1,6 +1,6 @@
 {
     'name': 'Hazardous Product Management',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'depends': [
         'planning_field_service_stock',
