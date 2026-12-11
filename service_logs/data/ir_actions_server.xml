@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="action_server_open_service_log" model="ir.actions.server">
+        <field name="name">Service Logs: Open a log when the shift starts</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+if not ((geolocation := env.context.get('geolocation') or {}).get('success') and env.user.has_group('planning.group_field_service_allow_geolocation')):
+    geolocation = {}
+env['x_service_log'].create({
+    'x_slot_id': record.id,
+    'x_stage_id': record.x_opportunity_id.stage_id.id,
+    'x_user_id': (env.user if env.user in record.user_ids or not record.user_ids else record.user_ids[:1]).id,
+    'x_company_id': record.company_id.id,
+    'x_start_datetime': datetime.datetime.now(),
+    'x_start_latitude': geolocation.get('latitude', 0.0),
+    'x_start_longitude': geolocation.get('longitude', 0.0),
+})
+]]></field>
+    </record>
+    <record id="action_server_close_service_log" model="ir.actions.server">
+        <field name="name">Service Logs: Close the open log when the shift is no longer in progress</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+if not ((geolocation := env.context.get('geolocation') or {}).get('success') and env.user.has_group('planning.group_field_service_allow_geolocation')):
+    geolocation = {}
+env['x_service_log'].search([('x_slot_id', '=', record.id), ('x_end_datetime', '=', False)]).write({
+    'x_end_datetime': datetime.datetime.now(),
+    'x_end_latitude': geolocation.get('latitude', 0.0),
+    'x_end_longitude': geolocation.get('longitude', 0.0),
+})
+]]></field>
+    </record>
+</odoo>

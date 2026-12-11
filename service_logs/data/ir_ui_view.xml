@@ -1,0 +1,118 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="x_service_log_view_list" model="ir.ui.view">
+        <field name="name">x_service_log.view.list</field>
+        <field name="model">x_service_log</field>
+        <field name="type">list</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <list create="0" default_order="x_start_datetime desc">
+                <field name="x_user_id" widget="many2one_avatar_user"/>
+                <field name="x_lead_id"/>
+                <field name="x_stage_id"/>
+                <field name="x_start_datetime"/>
+                <field name="x_start_location_url" widget="url" text="See Location" invisible="not x_start_location_url"/>
+                <field name="x_end_datetime"/>
+                <field name="x_end_location_url" widget="url" text="See Location" invisible="not x_end_location_url"/>
+                <field name="x_duration" widget="float_time" sum="Total"/>
+                <field name="x_company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="x_service_log_view_form" model="ir.ui.view">
+        <field name="name">x_service_log.view.form</field>
+        <field name="model">x_service_log</field>
+        <field name="type">form</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_lead_id"/>
+                            <field name="x_stage_id"/>
+                            <field name="x_slot_id"/>
+                            <field name="x_user_id" widget="many2one_avatar_user"/>
+                            <field name="x_company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="x_start_datetime"/>
+                            <field name="x_start_location_url" widget="url" text="See Location" invisible="not x_start_location_url"/>
+                            <field name="x_end_datetime"/>
+                            <field name="x_end_location_url" widget="url" text="See Location" invisible="not x_end_location_url"/>
+                            <field name="x_duration" widget="float_time"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="x_service_log_view_search" model="ir.ui.view">
+        <field name="name">x_service_log.view.search</field>
+        <field name="model">x_service_log</field>
+        <field name="type">search</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_lead_id"/>
+                <field name="x_user_id"/>
+                <field name="x_stage_id"/>
+                <filter string="Date" name="filter_date" date="x_start_datetime"/>
+                <filter string="Opportunity" name="group_by_lead" context="{'group_by': 'x_lead_id'}"/>
+                <filter string="User" name="group_by_user" context="{'group_by': 'x_user_id'}"/>
+                <filter string="Opportunity Stage" name="group_by_stage" context="{'group_by': 'x_stage_id'}"/>
+                <filter string="Date" name="group_by_date" context="{'group_by': 'x_start_datetime:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="x_service_log_view_pivot" model="ir.ui.view">
+        <field name="name">x_service_log.view.pivot</field>
+        <field name="model">x_service_log</field>
+        <field name="type">pivot</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="x_lead_id" type="row"/>
+                <field name="x_start_datetime" interval="month" type="col"/>
+                <field name="x_duration" type="measure" widget="float_time"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="x_service_log_view_graph" model="ir.ui.view">
+        <field name="name">x_service_log.view.graph</field>
+        <field name="model">x_service_log</field>
+        <field name="type">graph</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <graph>
+                <field name="x_lead_id"/>
+                <field name="x_duration" type="measure" widget="float_time"/>
+            </graph>
+        </field>
+    </record>
+    <record id="crm_lead_view_form_inherit_service_logs" model="ir.ui.view">
+        <field name="name">crm.lead.view.form.inherit.service_logs</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="mode">extension</field>
+        <field name="type">form</field>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='extra']" position="after">
+                <page name="service_logs" string="Service Logs" invisible="type == 'lead'" groups="planning.group_planning_user">
+                    <field name="x_service_log_ids" readonly="1">
+                        <list default_order="x_start_datetime desc">
+                            <field name="x_user_id" widget="many2one_avatar_user"/>
+                            <field name="x_stage_id"/>
+                            <field name="x_start_datetime"/>
+                            <field name="x_start_location_url" widget="url" text="See Location" invisible="not x_start_location_url"/>
+                            <field name="x_end_datetime"/>
+                            <field name="x_end_location_url" widget="url" text="See Location" invisible="not x_end_location_url"/>
+                            <field name="x_duration" widget="float_time" sum="Total"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
