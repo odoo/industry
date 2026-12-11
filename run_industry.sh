@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Usage function
 usage() {
-  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>]"
+  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>] [-l <level> | -L <handlers>]"
   echo "  -n <industry-name>   Name of the industry to run (comma-separated for multiple)"
   echo "  -i                   Import this industry without demo"
   echo "  -d                   Import this industry with demo"
@@ -16,6 +16,8 @@ usage() {
   echo "                       from whatever's free between 8000-8999 -- nothing addresses it by"
   echo "                       hand, so it doesn't need to be predictable the way -P itself does."
   echo "  -D <name>            Use this exact database name instead of the default"
+  echo "  -l <level>           Set log level, same as the --log-level cli argument"
+  echo "  -L <handlers>        Set log handlers, same structure as --log-handler (comma-separated for multiple)"
   echo "                       '<odoo-version>-<modules>-<port>'"
   exit 1
 }
@@ -30,9 +32,11 @@ DEMO=False
 DEBUG=false
 HTTP_PORT=8069
 DB_NAME_OVERRIDE=""
+LOG_LEVEL=""
+LOG_HANDLER=""
 
 # Parse arguments
-while getopts ":n:idtprhP:D:" opt; do
+while getopts ":n:idtprhP:D:l:L:" opt; do
   case $opt in
     n)  INDUSTRY_NAME="$OPTARG";;
     i)  INSTALL=true ;;
@@ -43,6 +47,8 @@ while getopts ":n:idtprhP:D:" opt; do
     h)  HARD_RESET=true ;;
     P)  HTTP_PORT="$OPTARG" ;;
     D)  DB_NAME_OVERRIDE="$OPTARG" ;;
+    l)  LOG_LEVEL="$OPTARG" ;;
+    L)  LOG_HANDLER="$OPTARG" ;;
     *)  usage ;;
   esac
 done
@@ -141,6 +147,18 @@ print(release.series)
   DB_NAME="$ODOO_VERSION-$MODULE_STR-$HTTP_PORT"
 fi
 
+LOG_HANDLERS=""
+if ! [ -z "$LOG_HANDLER" ]; then
+  IFS=',' read -r -a HANDLERS <<< "$LOG_HANDLER"
+  HANDLERS=($(printf '%s\n' "${HANDLERS[@]}" | sort))
+
+  for handler in "${HANDLERS[@]}"; do
+    LOG_HANDLERS+="--log-handler=$handler "
+  done
+elif ! [ -z "$LOG_LEVEL" ]; then
+  LOG_HANDLERS="--log-level=$LOG_LEVEL"
+fi
+
 echo "Industries: $DB_NAME"
 echo "Install: $INSTALL"
 echo "Demo: $DEMO"
@@ -148,6 +166,13 @@ echo "Test: $TEST"
 echo "Reset DB: $RESET"
 echo "Hard reset DB: $HARD_RESET"
 echo "Debug: $DEBUG"
+if ! [ -z "$LOG_HANDLER" ]; then
+  for handler in "${HANDLERS[@]}"; do
+    echo "Enabled log handler : $handler"
+  done
+elif ! [ -z "$LOG_LEVEL" ]; then
+  echo "Log level : $LOG_LEVEL"
+fi
 echo "HTTP port: $HTTP_PORT (gevent: $GEVENT_PORT, debugpy: $DEBUGPY_PORT)"
 
 for module in "${MODULES[@]}"; do
@@ -209,8 +234,8 @@ fi
 
 if $TEST; then
   echo "Running tests..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT $LOG_HANDLERS
 else
   echo "Starting Odoo server..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT $LOG_HANDLERS
 fi
