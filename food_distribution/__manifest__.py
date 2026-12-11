@@ -1,6 +1,6 @@
 {
     'name': 'Food Distribution',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [

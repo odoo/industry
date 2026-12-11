@@ -1,5 +1,6 @@
 {
     'name': 'Appointment Break Management',
+    'version': '1.1',
     'category': 'Services',
     'depends': [
         'appointment',

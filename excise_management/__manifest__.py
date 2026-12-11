@@ -1,6 +1,6 @@
 {
     'name': 'Excise Management',
-    'version': '2.14',
+    'version': '2.15',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [

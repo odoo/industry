@@ -1,6 +1,6 @@
 {
     'name': 'Concert Halls',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [

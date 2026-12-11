@@ -1,6 +1,6 @@
 {
     'name': 'Product Conversion & Grading Management',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Supply Chain',
     'depends': [
         'mrp',

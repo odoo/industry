@@ -1,6 +1,6 @@
 {
     'name': 'HVAC Services',
-    'version': '1.12',
+    'version': '1.13',
     'category': 'Services',
     'depends': [
         'appointment_account_payment',

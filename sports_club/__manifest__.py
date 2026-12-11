@@ -1,6 +1,6 @@
 {
     'name': 'Sports Facilities',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_crm',

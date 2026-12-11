@@ -1,6 +1,6 @@
 {
     'name': 'Talent Acquisition',
-    'version': '1.13',
+    'version': '1.14',
     'category': 'Services',
     'depends': [
         'account',
