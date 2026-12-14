@@ -1,6 +1,6 @@
 {
     'name': 'Property Owner Association',
-    'version': '3.7',
+    'version': '3.8',
     'category': 'Services',
     'depends': [
         'account_check_printing',

@@ -1,6 +1,6 @@
 {
     'name': 'Eyewear Shop',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -46,6 +46,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/crm_tag.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

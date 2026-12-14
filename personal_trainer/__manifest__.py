@@ -1,6 +1,6 @@
 {
     'name': 'Personal Trainer',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_hr',
@@ -25,6 +25,7 @@
         'data/knowledge_article.xml',
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

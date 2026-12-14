@@ -1,6 +1,6 @@
 {
     'name': 'General Contractor',
-    'version': '1.10',
+    'version': '1.11',
     'category': 'Construction',
     'depends': [
         'base_industry_data',
@@ -35,6 +35,7 @@
         'data/sale_order_spreadsheet.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/crm_tag.xml',

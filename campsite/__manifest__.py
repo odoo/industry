@@ -1,6 +1,6 @@
 {
     'name': 'Campsite',
-    'version': '1.16',
+    'version': '1.17',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -27,6 +27,7 @@
         'data/views.xml',
         'data/res_config_settings.xml',
         'data/spreadsheet_dashboard.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

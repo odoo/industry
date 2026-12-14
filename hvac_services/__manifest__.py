@@ -1,11 +1,12 @@
 {
     'name': 'HVAC Services',
-    'version': '1.12',
+    'version': '1.13',
     'category': 'Services',
     'depends': [
         'appointment_account_payment',
         'base_industry_data',
         'contacts',
+        'crm',
         'documents',
         'hazardous_product_management',
         'hr',
@@ -41,6 +42,7 @@
         'data/product_product.xml',
         'data/sale_order_template_line.xml',
         'data/base_automation.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

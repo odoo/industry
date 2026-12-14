@@ -1,6 +1,6 @@
 {
     'name': 'Bar & Pub',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Hospitality',
     'depends': [
         'base_industry_data',
@@ -32,6 +32,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/kitchen_display.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

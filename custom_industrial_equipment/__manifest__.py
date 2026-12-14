@@ -1,6 +1,6 @@
 {
     'name': 'Custom Industrial Equipment',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -33,6 +33,7 @@
         'data/project_task.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/crm_tag.xml',

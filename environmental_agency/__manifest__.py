@@ -1,6 +1,6 @@
 {
     'name': 'Environmental Agency',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -34,6 +34,7 @@
         'data/knowledge_article_favorite.xml',
         'data/document_document.xml',
         'data/hr_job.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

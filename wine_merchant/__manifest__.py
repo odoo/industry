@@ -1,6 +1,6 @@
 {
     'name': 'Wine Shop',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -37,6 +37,7 @@
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

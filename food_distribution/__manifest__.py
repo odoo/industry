@@ -1,11 +1,12 @@
 {
     'name': 'Food Distribution',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
         'appointment_account_payment',
         'base_industry_data',
+        'crm',
         'hr_fleet',
         'mrp_mps',
         'product_expiry',

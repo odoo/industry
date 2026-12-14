@@ -1,6 +1,6 @@
 {
     'name': 'Physical Therapy',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -22,6 +22,7 @@
         'data/mail_message.xml',
         'data/knowledge_tour.xml',
         'data/product_product.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',
