@@ -1,5 +1,24 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo noupdate="1" context="{'mail_auto_subscribe_no_notify': True}">
+    <!-- Sale order 1 discount code -->
+    <record id="apply_coupon_code" model="sale.loyalty.coupon.wizard">
+        <field name="order_id" ref="sale_order_1"/>
+        <field name="coupon_code" model="loyalty.rule" eval="obj().search([('program_id', '=', ref('loyalty_program_2')),], limit=1).code"/>
+    </record>
+
+    <function model="sale.loyalty.coupon.wizard" name="action_apply">
+        <value eval="[ref('apply_coupon_code')]"/>
+    </function>
+
+    <record id="apply_selected_reward" model="sale.loyalty.reward.wizard">
+        <field name="selected_reward_id" ref="loyalty_reward_2"/>
+        <field name="order_id" ref="sale_order_1"/>
+    </record>
+
+    <function model="sale.loyalty.reward.wizard" name="action_apply">
+        <value eval="[ref('apply_selected_reward')]"/>
+    </function>
+
     <!-- Confirm action -->
     <function name="action_confirm" model="sale.order" eval="[[ref('sale_order_1'), ref('sale_order_2'), ref('sale_order_3'), ref('sale_order_4'), ref('sale_order_5')]]"/>
 
