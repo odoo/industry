@@ -1,6 +1,6 @@
 {
     'name': 'Microbrewery',
-    'version': '2.11',
+    'version': '2.12',
     'category': 'Supply Chain',
     'depends': [
         'account',
@@ -58,6 +58,7 @@
         'data/appointment_type.xml',
         'data/website_view.xml',
         'data/sale_order_spreadsheet.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

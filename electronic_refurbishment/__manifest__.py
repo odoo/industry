@@ -1,6 +1,6 @@
 {
     'name': 'Electronic Refurbishment',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -36,6 +36,7 @@
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
         'data/stock_warehouse.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

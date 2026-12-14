@@ -1,6 +1,6 @@
 {
     'name': 'Hardware Store',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Retail',
     'depends': [
         'barcodes',
@@ -34,6 +34,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/knowledge_tour.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

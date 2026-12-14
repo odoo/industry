@@ -1,6 +1,6 @@
 {
     'name': 'Agri-Equipment Rental',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -26,6 +26,7 @@
         'data/knowledge_article_favorite.xml',
         'data/stock_rule.xml',
         'data/quality_point.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

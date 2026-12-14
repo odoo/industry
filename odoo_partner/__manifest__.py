@@ -1,5 +1,6 @@
 {
     'name': 'Odoo Partner',
+    'version': '1.1',
     'category': 'Services',
     'depends': [
         'appointment_account_payment',
@@ -34,6 +35,7 @@
         'data/appointment_type.xml',
         'data/res_config_settings.xml',
         'data/knowledge_tour.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

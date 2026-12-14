@@ -1,6 +1,6 @@
 {
     'name': 'Law Firm',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Services',
     'depends': [
         'ai_agentic',
@@ -39,6 +39,7 @@
         'data/sign_item_role.xml',
         'data/ir_attachment.xml',
         'data/ai_agent.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

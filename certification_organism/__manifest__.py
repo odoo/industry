@@ -1,6 +1,6 @@
 {
     'name': 'Audit & Certification',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -30,6 +30,7 @@
         'data/website_page.xml',
         'data/website_menu.xml',
         'data/website_theme_apply.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

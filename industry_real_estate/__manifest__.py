@@ -1,6 +1,6 @@
 {
     'name': 'Property Management',
-    'version': '3.9',
+    'version': '3.10',
     'category': 'Services',
     'depends': [
         'base_automation',
@@ -32,6 +32,7 @@
         'data/x_meters.xml',
         'data/knowledge_tour.xml',
         'data/uninstall_hook.xml',
+        'data/ir_ui_menu.xml',
         'data/website.xml',
     ],
     'demo': [

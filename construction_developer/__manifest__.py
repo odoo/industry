@@ -1,6 +1,6 @@
 {
     'name': 'Property Developer',
-    'version': '2.14',
+    'version': '2.15',
     'category': 'Construction',
     'depends': [
         'base_industry_data',
@@ -56,6 +56,7 @@
         'data/products_with_boms.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/product_pricelist.xml',
