@@ -1,6 +1,6 @@
 {
     'name': 'Property Developer',
-    'version': '2.14',
+    'version': '2.15',
     'category': 'Construction',
     'depends': [
         'base_industry_data',
