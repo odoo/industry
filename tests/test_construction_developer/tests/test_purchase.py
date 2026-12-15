@@ -7,11 +7,8 @@ class PurchaseDeliverySiteTestCase(ConstructionDevCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.on_site_picking_type = cls.env.ref('construction_developer.stock_picking_type_construction_vendor_on_site_delivery')
-        cls.delivery_site = cls.env['stock.location'].create({
-            'name': 'Test Worksite',
-            'usage': 'internal',
-            'location_id': cls.env.ref('construction_developer.stock_location_worksites').id,
-        })
+        cls.so_1.write({'state': 'sale'})
+        cls.delivery_site = cls.partner_1.x_ws_location_id
 
     def test_po_confirm_applies_delivery_site_to_receipt(self):
         """Tests 'automation_on_delivery_from_po_creation'"""
@@ -38,6 +35,15 @@ class PurchaseDeliverySiteTestCase(ConstructionDevCase):
         self.assertEqual(
             po.picking_ids.location_dest_id, self.delivery_site,
             "The receipt's destination should be the chosen delivery site, not the picking type's default",
+        )
+        self.assertEqual(
+            po.picking_ids.move_ids.forecasted_location_id, self.delivery_site,
+            "The receipt moves should be forecasted in the chosen delivery site, not in the WS stock location",
+        )
+        po.picking_ids.location_dest_id = self.env.ref('stock.stock_location_stock')
+        self.assertEqual(
+            po.picking_ids.move_ids.forecasted_location_id, self.env.ref('stock.stock_location_stock'),
+            "The forecast should follow a destination changed by hand",
         )
 
     def test_delivery_site_not_applied_when_destination_already_overridden(self):
