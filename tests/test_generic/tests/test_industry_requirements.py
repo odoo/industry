@@ -9,7 +9,7 @@ from lxml import etree
 
 from odoo.tools import cloc
 
-from .industry_case import IndustryCase, get_industry_path
+from .industry_case import IndustryCase, get_data_files, get_industry_path
 
 _logger = logging.getLogger(__name__)
 
@@ -129,18 +129,17 @@ class TestEnv(IndustryCase):
                 )
 
     @staticmethod
-    def _are_pos_config_and_onboarding_used(path, folder_data, folder_name):
+    def _are_pos_config_and_onboarding_used(path, file_paths):
         pos_config_defined = False
         pos_config_count = 0
         load_onboarding_called = False
         load_count = 0
-        for file_name in folder_data:
-            file_path = os.path.join(path, folder_name, file_name)
-            encoded_content = pathlib.Path(file_path).read_bytes()
+        for file_path in file_paths:
+            encoded_content = pathlib.Path(path, file_path).read_bytes()
             try:
                 tree = etree.fromstring(encoded_content)
             except etree.XMLSyntaxError as e:
-                _logger.error("XML syntax error in file %s: %s", file_name, e)
+                _logger.error("XML syntax error in file %s: %s", file_path, e)
                 return False, 0, False, 0
             for record in tree.xpath("//function[@model='pos.config']"):
                 function_name = record.get('name')
@@ -160,16 +159,16 @@ class TestEnv(IndustryCase):
             return
         for module in self.installed_industries:
             path = get_industry_path() + module
+            # files loaded as data, wherever they are in the module; the rest is not guaranteed to be loaded
+            data_files = get_data_files(path)
             data, demo = [], []
-            for root, dirs, files in os.walk(path):
+            for root, _dirs, files in os.walk(path):
                 for file_name in files:
                     if file_name.endswith('.xml'):
-                        if root.split('/')[-1] == 'data':
-                            data.append(file_name)
-                        elif root.split('/')[-1] == 'demo':
-                            demo.append(file_name)
-            data_pos_config_defined, data_pos_count, data_load_onboarding_called, data_load_count = TestEnv._are_pos_config_and_onboarding_used(path, data, 'data')
-            demo_pos_config_defined, demo_pos_count, demo_load_onboarding_called, demo_load_count = TestEnv._are_pos_config_and_onboarding_used(path, demo, 'demo')
+                        file_path = os.path.relpath(os.path.join(root, file_name), path)
+                        (data if file_path in data_files else demo).append(file_path)
+            data_pos_config_defined, data_pos_count, data_load_onboarding_called, data_load_count = TestEnv._are_pos_config_and_onboarding_used(path, data)
+            demo_pos_config_defined, demo_pos_count, demo_load_onboarding_called, demo_load_count = TestEnv._are_pos_config_and_onboarding_used(path, demo)
             if demo_pos_config_defined and not demo_load_onboarding_called and not data_load_onboarding_called:
                 _logger.warning(
                     "In module '%s', a pos.config is defined in the demo, but no load_onboarding_ scenario function is called in the data or in the demo. You should load a scenario in the data to set up the POS properly, and if needed overwrite some fields.",
