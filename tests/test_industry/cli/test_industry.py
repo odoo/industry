@@ -40,7 +40,7 @@ def get_industry_db_name(industry_module):
     with open(utils.IndustryUtils().get_manifest(industry_module), encoding="utf-8") as f:
         display_name = ast.literal_eval(f.read()).get('name') or industry_module
     db_name = re.sub(r'[^a-zA-Z0-9]+', '_', display_name).strip('_') or industry_module
-    return db_name
+    return db_name[:32]
 
 
 def duplicate(db_original_name, db_name):
