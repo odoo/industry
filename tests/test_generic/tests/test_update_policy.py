@@ -50,7 +50,7 @@ FORCECREATE_EXCEPTIONS = {
     "architects.crm_stage_5",
     "booking_engine.project_task_type_17",
     "booking_engine.project_task_type_18",
-    "construction_developer.stock_location_worksites",
+    "construction_developer.stock_warehouse_worksites",
     "corporate_gifts.project_project_1",
     "corporate_gifts.project_project_2",
     "corporate_gifts.project_task_type_4",
