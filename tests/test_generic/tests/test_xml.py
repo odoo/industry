@@ -14,7 +14,7 @@ from lxml import etree
 
 from odoo.modules import get_module_path
 from odoo.tools.mail import single_email_re
-from .industry_case import IndustryCase, get_industry_path
+from .industry_case import IndustryCase, get_data_files, get_industry_path
 
 sys.path.append(pathlib.Path(__file__).parent.parent.parent.parent.as_posix())
 from utils import IndustryUtils
@@ -193,6 +193,7 @@ class TestEnv(IndustryCase):
         manifest_content = None
         xml_files = {}
         with_demo = self.env['ir.module.module'].search_count([('demo', '=', True)], limit=1)
+        data_files = get_data_files(path)
         for root, dirs, files in os.walk(path):
             # sort the directory by alphabetical order so static directory is read first.
             dirs.sort(reverse=True)
@@ -223,7 +224,8 @@ class TestEnv(IndustryCase):
                         manifest_content = decoded_content
                     continue
 
-                if root.split('/')[-1] == 'demo' and not with_demo:
+                is_data = os.path.relpath(file_path, path) in data_files
+                if not is_data and not with_demo:
                     continue
                 try:
                     tree = etree.fromstring(encoded_content)
@@ -251,14 +253,14 @@ class TestEnv(IndustryCase):
                 self._check_portal_login_is_email(tree, file_name)
                 self._check_pos_session(tree, file_name)
                 self._check_record_has_fields(tree, file_name)
-                if root.split('/')[-1] == 'data':
+                if is_data:
                     self._check_view_active(tree, file_name)
                     self._check_is_published_false(tree, file_name)
                     self._check_base_records_update(tree, file_name, module)
                     self._check_name_override_on_external_record(tree, file_name, module)
                     if not is_studio_required and file_name != 'ir_module_module_dependency.xml':
                         is_studio_required = self._check_studio(tree, file_name)
-                if root.split('/')[-1] == 'demo':
+                else:
                     has_main_company_record = has_main_company_record or self._check_main_company_inherit_is_present(tree, file_name, module)
 
         if not has_main_company_record and module in self.installed_industries and with_demo:
