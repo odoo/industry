@@ -843,16 +843,35 @@ class TestEnv(IndustryCase):
             )
         for record in root.xpath("//record"):
             model_name = record.get('model')
-            if model_name != 'slide.channel':
-                continue
-            for user_field in record.xpath(".//field[@name='user_id']"):
-                user_id = user_field.get('eval') or user_field.get('ref')
-                if user_id and user_id != 'False':
-                    _logger.warning(
-                        "Remove or set user_id to False in file '%s' for model '%s' to prevent mail pollution.",
-                        file_name,
-                        model_name
-                    )
+            try:
+                context_dict = {
+                    **ast.literal_eval(root.get('context', '{}')),
+                    **ast.literal_eval(record.get('context', '{}')),
+                }
+            except (ValueError, SyntaxError):
+                context_dict = {}
+            if model_name == 'calendar.event':
+                is_appointment = record.xpath("./field[@name='appointment_type_id']")
+                status = record.xpath("string(./field[@name='appointment_status'])").strip()
+                if is_appointment and status in ('', 'booked', 'request'):
+                    missing_context = [key for key in ('no_mail_to_attendees', 'mail_notrack') if not context_dict.get(key)]
+                    if missing_context:
+                        _logger.warning(
+                            "Context '%s' should be set to True in file '%s' for record '%s' to prevent mail pollution. Found context: '%s'",
+                            ', '.join(missing_context),
+                            file_name,
+                            record.get('id'),
+                            context_dict or 'None',
+                        )
+            if model_name == 'slide.channel':
+                for user_field in record.xpath(".//field[@name='user_id']"):
+                    user_id = user_field.get('eval') or user_field.get('ref')
+                    if user_id and user_id != 'False':
+                        _logger.warning(
+                            "Remove or set user_id to False in file '%s' for model '%s' to prevent mail pollution.",
+                            file_name,
+                            model_name,
+                        )
 
         for function in root.xpath("//function"):
             func_name = function.get('name')

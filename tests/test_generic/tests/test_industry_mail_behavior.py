@@ -96,3 +96,17 @@ class IndustryMailBehaviorTestCase(IndustryCase):
                     "This case is not yet covered — please review and handle this scenario to prevent potential message and mail pollution.",
                     ext_ids,
                 )
+
+    def test_calendar_alarm_presence(self):
+        if 'calendar.event' not in self.env:
+            self.skipTest("calendar is not installed")
+        for alarm in self.env['calendar.alarm'].search([('alarm_type', '=', 'email')]):
+            events = self.env['calendar.event'].search([('alarm_ids', 'in', alarm.ids)])
+            if events:
+                for record in events.get_external_id().values():
+                    if record:
+                        _logger.warning(
+                            "Record '%s' might send mail reminders. Add '%s' to the record to prevent mail pollution.",
+                            record,
+                            '<field name="alarm_ids" eval="[(6, 0, [])]"/>',
+                        )
