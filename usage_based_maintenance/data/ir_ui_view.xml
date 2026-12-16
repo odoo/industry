@@ -13,14 +13,16 @@
                         invisible="x_active" />
                     <group name="main_details">
                         <group name="left_column">
-                            <field name="x_product_id" />
-                            <field name="x_serial_id" domain="[('x_product_tmpl_id', '=', x_product_id)]" />
+                            <field name="x_product_id" readonly="context.get('default_x_product_id')" />
+                            <field name="x_serial_id"
+                                domain="[('x_product_tmpl_id', '=', x_product_id)] + ([('id', 'in', context['move_lot_ids'])] if context.get('move_lot_ids') else [])" />
                         </group>
                         <group name="right_column">
                             <field name="x_date" options="{'warn_future':true}" />
                             <field name="x_run_time" options="{'digits':[2,1]}"
                                 string="Run-Time (h)" />
-                            <field name="x_run_time_increment_h" />
+                            <field name="x_run_time_increment_h"
+                                invisible="not x_run_time_increment_h" />
                         </group>
                     </group>
                     <group>
@@ -93,8 +95,8 @@
                         string="Run-Time" />
                 </button>
                 <button class="oe_stat_button" icon="refresh" type="action"
-                    name="%(project_maintenance_act_window)d">
-                    <field widget="statinfo" name="x_x_serial_project_task_count"
+                    name="%(planning_maintenance_act_window)d">
+                    <field widget="statinfo" name="x_x_serial_planning_slot_count"
                         string="Maintenance" />
                 </button>
             </xpath>
@@ -151,27 +153,55 @@
             </xpath>
         </field>
     </record>
-    <record id="project_task_form_custom" model="ir.ui.view">
-        <field name="name">project.task.form.view.usage_based_maintenance</field>
-        <field name="inherit_id" ref="project.view_task_form2" />
+    <record id="planning_slot_form_custom" model="ir.ui.view">
+        <field name="name">planning.slot.form.view.usage_based_maintenance</field>
+        <field name="inherit_id" ref="planning.planning_view_form" />
         <field name="mode">extension</field>
-        <field name="model">project.task</field>
+        <field name="model">planning.slot</field>
         <field name="active" eval="True" />
-        <field name="priority">9990</field>
+        <field name="priority">160</field>
         <field name="type">form</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='tag_ids']/.." position="inside">
-                <field name="x_maintenance" />
+            <xpath expr="//div[@name='button_box']" position="after">
+                <field name="x_maintenance"
+                    widget="badge"
+                    class="float-end w-auto"
+                    invisible="not x_maintenance"
+                    decoration-primary="x_maintenance == 'recurrent'"
+                    decoration-danger="x_maintenance == 'corrective'"
+                />
+            </xpath>
+            <xpath expr="//group[@name='slot_info_right']" position="inside">
                 <field name="x_recurring_maintenance_rule_id"
+                    string="Maintenance Rule"
                     invisible="x_maintenance != 'recurrent'"
                     required="x_maintenance == 'recurrent'"
                     options="{'no_open':true}"
-                    widget=""
                 />
-                <label for="x_serial_id" />
-                <div class="d-flex" name="serial">
+                <label for="x_serial_id" invisible="not x_maintenance" />
+                <div class="d-flex" name="serial" invisible="not x_maintenance">
                     <field class="oe_inline" name="x_serial_id" />
                     <field name="x_product_id" />
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="planning_slot_card_custom" model="ir.ui.view">
+        <field name="name">planning.slot.card.view.usage_based_maintenance</field>
+        <field name="inherit_id" ref="planning.planning_view_card" />
+        <field name="mode">extension</field>
+        <field name="model">planning.slot</field>
+        <field name="active" eval="True" />
+        <field name="priority">160</field>
+        <field name="type">card</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='card_top']" position="before">
+                <div class="mb-1" invisible="not x_maintenance">
+                    <field name="x_maintenance"
+                        widget="badge"
+                        decoration-primary="x_maintenance == 'recurrent'"
+                        decoration-danger="x_maintenance == 'corrective'"
+                    />
                 </div>
             </xpath>
         </field>
@@ -185,10 +215,17 @@
         <field name="priority">160</field>
         <field name="type">form</field>
         <field name="arch" type="xml">
-            <xpath expr="//button[@name='action_cancel']" position="after">
-                <button string="Record Run-Time"
+            <xpath expr="//field[@name='move_ids']/list/button[@name='action_show_details']" position="after">
+                <field name="product_tmpl_id" column_invisible="1" />
+                <button string="Run-Time"
                     type="action"
                     name="%(record_run_time_meter)d"
+                    context="{
+                        'default_x_product_id': product_tmpl_id,
+                        'default_x_date': context_today().strftime('%Y-%m-%d'),
+                        'default_x_serial_id': lot_ids[0] if lot_ids and lot_ids[1] not in lot_ids else False,
+                        'move_lot_ids': lot_ids,
+                    }"
                 />
             </xpath>
             <xpath expr="//field[@name='lot_ids']" position="attributes">
