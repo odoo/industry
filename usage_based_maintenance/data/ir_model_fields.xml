@@ -111,61 +111,61 @@ for record in self: record['x_run_time_meter_h'] = max(record.x_run_time_meter_i
         <field name="selectable" eval="False" />
         <field name="store" eval="False" />
     </record>
-    <record id="project_model_project_task_x_run_time_meter_when_done_field" model="ir.model.fields">
+    <record id="planning_model_planning_slot_x_run_time_meter_when_done_field" model="ir.model.fields">
         <field name="ttype">integer</field>
         <field name="copied" eval="True" />
         <field name="field_description">Run-Time Increment (h) when done</field>
-        <field name="model_id" ref="project.model_project_task" />
+        <field name="model_id" ref="planning.model_planning_slot" />
         <field name="name">x_run_time_meter_when_done</field>
     </record>
-    <record id="project_model_project_task_x_maintenance_field" model="ir.model.fields">
+    <record id="planning_model_planning_slot_x_maintenance_field" model="ir.model.fields">
         <field name="ttype">selection</field>
         <field name="copied" eval="True" />
         <field name="field_description">Maintenance</field>
-        <field name="model_id" ref="project.model_project_task" />
+        <field name="model_id" ref="planning.model_planning_slot" />
         <field name="name">x_maintenance</field>
-        <field name="help">Captures the origin of the task:
+        <field name="help">Captures the origin of the shift:
             - Recurrent from recurring maintenance rules
             - Corrective from failed quality checks</field>
     </record>
-    <record id="project_model_project_task_x_maintenance_selection_recurrent"
+    <record id="planning_model_planning_slot_x_maintenance_selection_recurrent"
         model="ir.model.fields.selection">
-        <field name="name">Recurrent</field>
-        <field name="field_id" ref="project_model_project_task_x_maintenance_field" />
+        <field name="name">Recurrent Maintenance</field>
+        <field name="field_id" ref="planning_model_planning_slot_x_maintenance_field" />
         <field name="value">recurrent</field>
     </record>
-    <record id="project_model_project_task_x_maintenance_selection_corrective"
+    <record id="planning_model_planning_slot_x_maintenance_selection_corrective"
         model="ir.model.fields.selection">
-        <field name="name">Corrective</field>
-        <field name="field_id" ref="project_model_project_task_x_maintenance_field" />
+        <field name="name">Corrective Maintenance</field>
+        <field name="field_id" ref="planning_model_planning_slot_x_maintenance_field" />
         <field name="value">corrective</field>
     </record>
-    <record id="project_model_project_task_x_serial_field" model="ir.model.fields">
+    <record id="planning_model_planning_slot_x_serial_field" model="ir.model.fields">
         <field name="ttype">many2one</field>
         <field name="copied" eval="True" />
         <field name="field_description">Serial</field>
-        <field name="model_id" ref="project.model_project_task" />
+        <field name="model_id" ref="planning.model_planning_slot" />
         <field name="name">x_serial_id</field>
         <field name="relation">stock.lot</field>
     </record>
-    <record id="project_model_project_task_x_product_field" model="ir.model.fields">
+    <record id="planning_model_planning_slot_x_product_field" model="ir.model.fields">
         <field name="ttype">many2one</field>
         <field name="related">x_serial_id.product_id</field>
         <field name="field_description">Product</field>
-        <field name="model_id" ref="project.model_project_task" />
+        <field name="model_id" ref="planning.model_planning_slot" />
         <field name="name">x_product_id</field>
         <field name="readonly" eval="True" />
         <field name="relation">product.product</field>
         <field name="store" eval="False" />
     </record>
-    <record id="stock_model_stock_lot_x_x_serial_project_task_count_field" model="ir.model.fields">
+    <record id="stock_model_stock_lot_x_x_serial_planning_slot_count_field" model="ir.model.fields">
         <field name="compute"><![CDATA[
-for record in self: record['x_x_serial_project_task_count'] = self.env['project.task'].search_count([('x_serial_id', '=', record.id),('x_maintenance','!=',False)])
+for record in self: record['x_x_serial_planning_slot_count'] = self.env['planning.slot'].search_count([('x_serial_id', '=', record.id),('x_maintenance','!=',False)])
 ]]></field>
         <field name="ttype">integer</field>
         <field name="field_description">Serial count</field>
         <field name="model_id" ref="stock.model_stock_lot" />
-        <field name="name">x_x_serial_project_task_count</field>
+        <field name="name">x_x_serial_planning_slot_count</field>
         <field name="readonly" eval="True" />
         <field name="selectable" eval="False" />
         <field name="store" eval="False" />
@@ -240,7 +240,7 @@ for record in self: record['x_name'] = record.x_product_id.name + " - " + str(re
         <field name="ttype">float</field>
         <field name="copied" eval="True" />
         <field name="field_description">Run-Time Increment (h)</field>
-        <field name="help">Run-time increment between two maintenance tasks</field>
+        <field name="help">Run-time increment between two maintenance shifts</field>
         <field name="model_id" ref="x_recurring_maintenance_rules_model" />
         <field name="name">x_run_time_increment_h</field>
     </record>
@@ -257,12 +257,12 @@ for record in self: record['x_recurring_maintenance_rules_count'] = self.env['x_
         <field name="selectable" eval="False" />
         <field name="store" eval="False" />
     </record>
-    <record id="project_model_project_task_x_recurring_maintenance_rule_field"
+    <record id="planning_model_planning_slot_x_recurring_maintenance_rule_field"
         model="ir.model.fields">
         <field name="ttype">many2one</field>
         <field name="copied" eval="True" />
         <field name="field_description">Recurring Maintenance Rule</field>
-        <field name="model_id" ref="project.model_project_task" />
+        <field name="model_id" ref="planning.model_planning_slot" />
         <field name="name">x_recurring_maintenance_rule_id</field>
         <field name="relation">x_recurring_maintenance_rules</field>
     </record>
