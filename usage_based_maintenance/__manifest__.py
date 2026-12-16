@@ -1,10 +1,10 @@
 {
     'name': 'Usage Based Maintenance',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Construction',
     'author': 'Odoo S.A.',
     'depends': [
-        'planning_field_service_sale_worksheet',
+        'planning_field_service',
         'purchase',
         'quality_control',
         'sale_stock_renting',
@@ -13,6 +13,7 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
+        'data/planning_role.xml',
         'data/ir_model.xml',
         'data/ir_model_fields.xml',
         'data/ir_actions_act_window.xml',
