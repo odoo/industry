@@ -13,57 +13,60 @@ for i in range(len(rtms)):
     </record>
     <record id="run_time_meter_when_done" model="ir.actions.server">
         <field name="code"><![CDATA[
-for task in records: task['x_run_time_meter_when_done'] = task.x_serial_id.x_run_time_meter_h
+for slot in records: slot['x_run_time_meter_when_done'] = slot.x_serial_id.x_run_time_meter_h
     ]]></field>
-        <field name="model_id" ref="project.model_project_task"/>
+        <field name="model_id" ref="planning.model_planning_slot"/>
         <field name="state">code</field>
         <field name="name">Run-Time Meter When Done</field>
         <field name="usage">base_automation</field>
     </record>
-    <record id="create_recurrent_tasks_server_action" model="ir.actions.server">
-        <field name="name">Create Recurrent Tasks Based On Recurring Maintenance Rules</field>
+    <record id="create_recurrent_shifts_server_action" model="ir.actions.server">
+        <field name="name">Create Recurrent Shifts Based On Recurring Maintenance Rules</field>
         <field name="model_id" ref="stock.model_stock_lot"/>
         <field name="state">code</field>
         <field name="usage">ir_cron</field>
         <field name="code"><![CDATA[
+technician = env.ref('usage_based_maintenance.planning_role_technician', raise_if_not_found=False)
 for maintenance_rule in env['x_recurring_maintenance_rules'].search([('x_active', '=', True)]):
     for serial in maintenance_rule.x_product_id.x_serial_ids:
-        tasks = env['project.task'].search([('x_serial_id', '=', serial.id), ('x_recurring_maintenance_rule_id', '=', maintenance_rule.id)])
-        last_maintenance = max(tasks.filtered(lambda t: t.state == '1_done').mapped('x_run_time_meter_when_done'), default=0.0)
-        on_maintenance = len(tasks.filtered(lambda t: t.state not in ['1_done', '1_canceled'])) > 0
+        slots = env['planning.slot'].search([('x_serial_id', '=', serial.id), ('x_recurring_maintenance_rule_id', '=', maintenance_rule.id)])
+        last_maintenance = max(slots.filtered(lambda s: s.state == '4_completed').mapped('x_run_time_meter_when_done'), default=0.0)
+        on_maintenance = len(slots.filtered(lambda s: s.state != '4_completed')) > 0
         if not on_maintenance and serial.x_run_time_meter_h - last_maintenance >= maintenance_rule.x_run_time_increment_h:
-            project_task = env['project.task'].create({
+            env['planning.slot'].create({
                 'name': '[Recurrent] ' + serial.name,
                 'x_serial_id': serial.id,
-                'partner_id': env.ref('base.main_company').id,
+                'partner_id': env.company.partner_id.id,
+                'role_id': technician.id if technician else False,
                 'x_maintenance': 'recurrent',
                 'x_recurring_maintenance_rule_id': maintenance_rule.id,
-                'project_id': env.ref('planning_field_service_sale_timesheet.fsm_project').id,
             })
     ]]></field>
     </record>
-    <record id="create_recurrent_tasks_cron" model="ir.cron">
+    <record id="create_recurrent_shifts_cron" model="ir.cron">
         <field name="interval_type">days</field>
         <field name="interval_number">1</field>
         <field name="state">code</field>
-        <field name="ir_actions_server_id" ref="create_recurrent_tasks_server_action"/>
+        <field name="ir_actions_server_id" ref="create_recurrent_shifts_server_action"/>
     </record>
     <!-- May be triggered differently depending on the module, so the code to call this server action is in the module using usage_based_maintenance -->
-    <record id="create_corrective_task" model="ir.actions.server">
+    <record id="create_corrective_shift" model="ir.actions.server">
         <field name="model_id" ref="stock.model_stock_move"/>
         <field name="state">code</field>
-        <field name="name">Create Corrective Task</field>
+        <field name="name">Create Corrective Shift</field>
         <field name="usage">base_automation</field>
         <field name="code"><![CDATA[
+technician = env.ref('usage_based_maintenance.planning_role_technician', raise_if_not_found=False)
 for record in records:
     if not record.picking_id.quality_check_fail: continue
     for lot in record.move_line_ids.lot_id:
-        project_task = env['project.task'].create({
+        env['planning.slot'].create({
             'name': '[Corrective] ' + lot.name,
             'x_serial_id': lot.id,
-            'partner_id': record.picking_id.partner_id.id,
-            'project_id': env.ref('planning_field_service_sale_timesheet.fsm_project').id,
+            'partner_id': record.sale_line_id.order_id.partner_id.id or record.picking_id.partner_id.id,
+            'role_id': technician.id if technician else False,
             'x_maintenance': 'corrective',
+            'sale_line_id': record.sale_line_id.id,
         })
         ]]></field>
     </record>
