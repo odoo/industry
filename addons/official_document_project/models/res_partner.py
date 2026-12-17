@@ -16,6 +16,12 @@ class ResPartner(models.Model):
         string="Daily Sync",
         help="Include this client in the daily automatic fetch of official documents.",
     )
+    official_document_project_id = fields.Many2one(
+        'project.project',
+        string="Official Documents Project",
+        help="Project in which the tasks of the official documents are created. "
+             "If empty, the most recent project of the contact is used.",
+    )
 
     # -------------------------------------------------------------------------
     # ACTIONS
@@ -28,19 +34,20 @@ class ResPartner(models.Model):
 
         message_count = sum(len(msgs) for per_partner in result['messages'].values() for msgs in per_partner.values())
         failed = result['failed']
-        if any(failed.values()):
-            message = self.env._(
-                "%(count)s new message(s) fetched.",
-                count=message_count,
+        no_project = result['no_project']
+        message = self.env._("%(count)s new message(s) fetched.", count=message_count)
+        for integration in failed:
+            message += self.env._(
+                "\nFailed in %(integration)s for: %(partners)s",
+                integration=integration,
+                partners=", ".join(failed[integration].mapped('display_name')),
             )
-            for integration in failed:
-                message += self.env._(
-                    "\nFailed in %(integration)s for: %(partners)s",
-                    integration=integration,
-                    partners=", ".join(failed[integration].mapped('display_name')),
-                )
-        else:
-            message = self.env._("%(count)s new message(s) fetched.", count=message_count)
+        if no_project:
+            message += self.env._(
+                "\nNot synchronized, no project for: %(partners)s",
+                partners=", ".join(no_project.mapped('display_name')),
+            )
+        is_warning = any(failed.values()) or bool(no_project)
 
         return {
             'type': 'ir.actions.client',
@@ -48,7 +55,7 @@ class ResPartner(models.Model):
             'params': {
                 'title': self.env._("Official Documents"),
                 'message': message,
-                'type': 'warning' if any(failed.values()) else 'success',
+                'type': 'warning' if is_warning else 'success',
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
@@ -61,6 +68,7 @@ class ResPartner(models.Model):
     def _get_official_document_cron_domain(self):
         return Domain([
             ('official_document_sync_enabled', '=', True),
+            '|', ('official_document_project_id', '!=', False), ('project_ids', '!=', False),
         ])
 
     @api.model
@@ -77,9 +85,24 @@ class ResPartner(models.Model):
     # SYNC LOGIC
     # -------------------------------------------------------------------------
 
+    def _official_document_get_project(self):
+        """ Project in which the tasks of the official documents of the partner are created:
+        the one set on the partner, else its most recent project.
+        """
+        self.ensure_one()
+        if not self.official_document_project_id and \
+            (project := self.project_ids.sorted(
+                lambda project: (project.create_date, project.id), reverse=True,
+            )[:1]):
+            self.official_document_project_id = project.id
+        return self.official_document_project_id
+
     def _official_document_global_sync(self):
-        result = {'messages': {}, 'failed': {}}
+        result = {'messages': {}, 'failed': {}, 'no_project': self.browse()}
         for partner in self:
+            if not partner._official_document_get_project():
+                result['no_project'] |= partner
+                continue
             for integration_name, integration in partner._sync_partner_documents().items():
                 if integration.get('status') == 'success':
                     result['messages'].setdefault(integration_name, {})[partner] = integration.get('messages')
