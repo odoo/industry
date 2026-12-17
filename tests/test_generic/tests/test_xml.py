@@ -557,15 +557,16 @@ class TestEnv(IndustryCase):
             )
 
     def _check_trigger_field_ids_is_set(self, root, file_name):
-        for record in root.xpath(
+        ids = ", ".join(record.get('id') for record in root.xpath(
             "//record[@model='base.automation']"
             "[.//field[@name='trigger' and (text()='on_create_or_write' or contains(@eval, 'on_create_or_write'))]]"
             "[.//field[@name='filter_domain']]"
             "[not(.//field[@name='trigger_field_ids'])]",
-        ):
+        ))
+        if ids:
             _logger.warning(
-                "Automation %s is missing trigger_field_ids definition (otherwise fields from filter_domain are used).",
-                record.get('id'),
+                "Automations missing trigger_field_ids definition (otherwise fields from filter_domain are used): %s",
+                ids,
             )
 
     def _check_knowledge_article_is_locked(self, root, file_name):
@@ -575,32 +576,35 @@ class TestEnv(IndustryCase):
                 all_ids.add(record_id)
                 if record.xpath(".//field[@name='is_locked']/@eval") in [["True"], ["1"]]:
                     locked_ids.add(record_id)
-        for record_id in all_ids - locked_ids:
+        ids = ", ".join(record_id for record_id in all_ids - locked_ids)
+        if ids:
             _logger.warning(
-                "Knowledge article %s in %s should have 'is_locked' set to True.",
-                record_id,
+                "Knowledge articles %s in %s should have 'is_locked' set to True.",
+                ids,
                 file_name,
             )
 
     def _check_is_published_false(self, root, file_name):
-        for record in root.xpath(
+        ids = ", ".join(record.get('id') for record in root.xpath(
             "//record[not(@model='website.page')]"
             "[.//field[@name='is_published']/@eval='True']",
-        ):
+        ))
+        if ids:
             _logger.warning(
-                "Model %s in %s should not have 'is_published' set to True in data.",
-                record.get('id'),
+                "Models %s in %s should not have 'is_published' set to True in data.",
+                ids,
                 file_name,
             )
 
     def _check_website_published_false(self, root, file_name):
-        for record in root.xpath(
+        ids = ", ".join(record.get('id') for record in root.xpath(
             "//record[not(@model='website.controller.page')]"
             "[.//field[@name='website_published']/@eval='True']",
-        ):
+        ))
+        if ids:
             _logger.warning(
-                "Model %s in %s should not have 'website_published' set to True, 'is_published' is preferred in demo only.",
-                record.get('id'),
+                "Models %s in %s should not have 'website_published' set to True, 'is_published' is preferred in demo only.",
+                ids,
                 file_name,
             )
 
@@ -635,10 +639,11 @@ class TestEnv(IndustryCase):
             records[record_key] |= fields
 
     def _check_record_has_fields(self, root, file_name):
-        for record in root.xpath("//record[not(.//field)]"):
+        ids = ", ".join(record.get('id') for record in root.xpath("//record[not(.//field)]"))
+        if ids:
             _logger.warning(
-                "Record %s in %s has no fields defined.",
-                record.get('id'),
+                "Records %s in %s have no fields defined.",
+                ids,
                 file_name,
             )
 
@@ -745,31 +750,34 @@ class TestEnv(IndustryCase):
                     )
 
     def _check_view_active(self, root, file_name):
-        for record in root.xpath(
+        ids = ", ".join(record.get('id') for record in root.xpath(
             "//record[@model='ir.ui.view']"
             "[not(.//field[@name='active']/@eval='True')]",
-        ):
+        ))
+        if ids:
             _logger.warning(
-                "You forgot to enforce active=True on ir.ui.view record (id=%s in data/%s).",
-                record.get('id'),
+                "You forgot to enforce active=True on ir.ui.view records (ids=[%s] in data/%s).",
+                ids,
                 file_name,
             )
         if file_name == 'knowledge_article.xml':
             return
-        for template in root.xpath("//template[not(@active='True')]"):
+        ids = ", ".join(template.get('id') for template in root.xpath("//template[not(@active='True')]"))
+        if ids:
             _logger.warning(
-                "You forgot to enforce active=True on template (id=%s in data/%s).",
-                template.get('id'),
+                "You forgot to enforce active=True on templates (ids=[%s] in data/%s).",
+                ids,
                 file_name,
             )
 
     def _check_res_config_setting(self, root):
         if root.xpath("//record[@model='res.config.settings']/field[@name='account_price_include']"):
             _logger.warning("This setting needs extra care, see examples on how to deal with account_price_include.")
-        for field in root.xpath("//record[@model='res.config.settings']/field[starts-with(@name, 'module_') and (@eval='True' or @eval='1')]"):
+        field_names = ", ".join(field.get('name')[7:] for field in root.xpath("//record[@model='res.config.settings']/field[starts-with(@name, 'module_') and (@eval='True' or @eval='1')]"))
+        if field_names:
             _logger.warning(
                 "You should not install modules in res.config.settings data. "
-                "Move %s installation to manifest instead", field.get('name')[7:]
+                "Move %s installation to manifest instead", field_names,
             )
 
     def _check_user_is_set(self, root, previous_records):
@@ -781,9 +789,9 @@ class TestEnv(IndustryCase):
         return records
 
     def _check_records_without_user_id(self, records):
-        for record, has_user in records.items():
-            if not has_user:
-                _logger.warning("You forgot to assign user_id(s) to the record with id=%s.", record)
+        ids = ", ".join(record for record, has_user in records.items() if not has_user)
+        if ids:
+            _logger.warning("You forgot to assign user_id(s) to the records with ids=[%s].", ids)
 
     def _check_change_theme_method(self, root, file_name):
         for record in root.xpath("//function[@name='button_immediate_install' and @model='ir.module.module']"):
@@ -879,14 +887,15 @@ class TestEnv(IndustryCase):
                 function.get('context') or 'None'
             )
 
-        for user_field in root.xpath("//record[@model='slide.channel']/field[@name='user_id' and (@eval or @ref)]"):
-            user_id = user_field.get('eval') or user_field.get('ref')
-            if user_id and user_id != 'False':
-                _logger.warning(
-                    "Remove or set user_id to False in file '%s' for model '%s' to prevent mail pollution.",
-                    file_name,
-                    user_field.getparent().get('model'),
-                )
+        models = ", ".join(user_field.getparent().get('model') for user_field in root.xpath("//record[@model='slide.channel']/field[@name='user_id' and (@eval or @ref)]")
+            if (user_id := user_field.get('eval') or user_field.get('ref')) and user_id and user_id != 'False')
+
+        if models:
+            _logger.warning(
+                "Remove or set user_id to False in file '%s' for models '%s' to prevent mail pollution.",
+                file_name,
+                models,
+            )
 
         for function in root.xpath("//function"):
             func_name = function.get('name')
@@ -924,15 +933,14 @@ class TestEnv(IndustryCase):
 
     def _check_text_based_xpath(self, root, file_name):
         TEXT_XPATH_PATTERN = re.compile(r"text\(")
-        for xpath_node in root.xpath("//xpath[@expr]"):
-            expr = xpath_node.get("expr")
-            if TEXT_XPATH_PATTERN.search(expr):
-                _logger.warning(
-                    "Text-dependent xpath detected in %s: expr='%s'."
-                    " Avoid using text-based conditions and use class/name/id attributes instead.",
-                    file_name,
-                    expr,
-                )
+        expresions = "', '".join(expr for xpath_node in root.xpath("//xpath[@expr]") if (expr := xpath_node.get("expr")) and TEXT_XPATH_PATTERN.search(expr))
+        if expresions:
+            _logger.warning(
+                "Text-dependent xpath detected in %s: exprs=['%s']."
+                " Avoid using text-based conditions and use class/name/id attributes instead.",
+                file_name,
+                expresions,
+            )
 
     def _check_odoo_contact_data(self, s, file_name):
         found = {match.group() for match in ODOO_EMAIL_RE.finditer(s)}
@@ -956,13 +964,14 @@ class TestEnv(IndustryCase):
             )
 
     def _check_portal_login_is_email(self, root, file_name):
-        for login in root.xpath("//record[@model='res.users']/field[@name='login']/text()"):
-            if login and not single_email_re.match(login):
-                _logger.error(
-                    "The login %s in file %s is incorrect. You should use a valid email format as a login.",
-                    login,
-                    file_name,
-                )
+        logins = ", ".join(login for login in root.xpath("//record[@model='res.users']/field[@name='login']/text()")
+            if login and not single_email_re.match(login))
+        if logins:
+            _logger.error(
+                "The logins %s in file %s is incorrect. You should use a valid email format as a login.",
+                logins,
+                file_name,
+            )
 
     def _check_base_records_update(self, root, file_name, module):
         for record in root.xpath(".//record"):
@@ -998,11 +1007,12 @@ class TestEnv(IndustryCase):
                     )
 
     def _check_pos_session(self, root, file_name):
-        for record in root.xpath("//record[@model='pos.session'][not(field[@name='state']/text())]"):
+        ids = ", ".join(record.get('id') for record in root.xpath("//record[@model='pos.session'][not(field[@name='state']/text())]"))
+        if ids:
             _logger.warning(
-                "pos.session record with id '%s' in file %s is not initialized. "
+                "pos.session records with ids '%s' in file %s are not initialized. "
                 "Please initialize the session properly by setting state='opened' or 'closed'",
-                record.get('id'),
+                ids,
                 file_name,
             )
 
