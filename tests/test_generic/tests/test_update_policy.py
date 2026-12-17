@@ -89,11 +89,12 @@ def iter_xml_files(modules):
 class TestUpdatePolicy(IndustryCase):
 
     def test_update_policy(self):
+        with_demo = self.env['ir.module.module'].search_count([('demo', '=', True)], limit=1)
         for module, file_name, root in iter_xml_files(self.installed_modules):
             is_demo = file_name.split(os.sep)[1] == "demo"
             if not is_demo:
                 self._check_update_status(root, file_name)
-            self._check_forcecreate(root, file_name, module, is_demo)
+            self._check_forcecreate(root, file_name, module, is_demo, with_demo)
 
     def _check_update_status(self, root, filename):
         for record in root.xpath("//record") + root.xpath("//function") + root.xpath("//template"):
@@ -126,18 +127,24 @@ class TestUpdatePolicy(IndustryCase):
                     filename,
                 )
 
-    def _check_forcecreate(self, root, file_name, module, is_demo=False):
+    def _check_forcecreate(self, root, file_name, module, is_demo=False, with_demo=False):
         # records in the 'features' folder are needed for the industry to work
         in_features = file_name.split(os.sep)[1] == "features"
         for record in root.xpath("//record | //template"):
             record_id = record.get("id")
-            # external_xmlids of other modules only need a forcecreate
+            # external_xmlids of other modules only need a forcecreate and must exist
             if "." in record_id and not record_id.startswith(module + "."):
                 if not record.get("forcecreate"):
                     _logger.warning(
                         "You should use forcecreate when using an external XML ID in %s: %s",
                         file_name,
                         record_id,
+                    )
+                if (with_demo or not is_demo) and not self.env.ref(record_id, raise_if_not_found=False):
+                    _logger.warning(
+                        "External XML ID %s does not exist, use a local XML ID instead in %s",
+                        record_id,
+                        file_name,
                     )
                 continue
             if is_demo:  # only the previous check is relevant for demo data
