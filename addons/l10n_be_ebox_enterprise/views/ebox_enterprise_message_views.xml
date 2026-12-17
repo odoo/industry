@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ebox_enterprise_message_view_list" model="ir.ui.view">
+        <field name="name">l10n_be_ebox_enterprise.message.list</field>
+        <field name="model">l10n_be_ebox_enterprise.message</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'error'" decoration-muted="state == 'new'">
+                <field name="receipt_date"/>
+                <field name="subject"/>
+                <field name="sender_name"/>
+                <field name="doc_type"/>
+                <field name="domain"/>
+                <field name="period"/>
+                <field name="task_id" optional="show"/>
+                <field name="state" widget="badge" optional="show"
+                       decoration-success="state == 'done'" decoration-danger="state == 'error'"/>
+                <field name="ebox_message_id" optional="hide"/>
+                <field name="message_type_id" optional="hide"/>
+                <field name="registry_url" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ebox_enterprise_message_view_search" model="ir.ui.view">
+        <field name="name">l10n_be_ebox_enterprise.message.search</field>
+        <field name="model">l10n_be_ebox_enterprise.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="sender_name"/>
+                <filter name="filter_error" string="Error" domain="[('state', '=', 'error')]"/>
+                <filter name="filter_new" string="To Process" domain="[('state', '=', 'new')]"/>
+                <separator/>
+                <filter name="group_doc_type" string="Document Type" context="{'group_by': 'doc_type'}"/>
+                <filter name="group_domain" string="Domain" context="{'group_by': 'domain'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="ebox_enterprise_message_view_form" model="ir.ui.view">
+        <field name="name">l10n_be_ebox_enterprise.message.form</field>
+        <field name="model">l10n_be_ebox_enterprise.message</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_download_main_content" type="object" string="Download Main Document"
+                            class="btn-primary"
+                            invisible="not has_main_content or main_content_downloaded"
+                            confirm="The message will be marked as read in e-Box Enterprise. Continue?"/>
+                    <button name="action_retry" type="object" string="Retry" invisible="state != 'error'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="state != 'error'">
+                    <field name="error_message"/>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="subject" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="sender_name"/>
+                            <field name="receipt_date"/>
+                            <field name="task_id"/>
+                            <field name="main_content_downloaded"/>
+                        </group>
+                        <group>
+                            <field name="doc_type"/>
+                            <field name="domain"/>
+                            <field name="period"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="tag_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="e-Box Data" name="ebox_data">
+                            <group>
+                                <field name="ebox_message_id" readonly="1"/>
+                                <field name="message_type_id" readonly="1"/>
+                                <field name="registry_url" readonly="1"/>
+                            </group>
+                            <group string="Payment Data">
+                                <field name="payment_data" widget="json" readonly="1" nolabel="1" colspan="2"/>
+                            </group>
+                            <group string="Message">
+                                <field name="payload" widget="json" readonly="1" nolabel="1" colspan="2"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
