@@ -3,7 +3,6 @@
     'version': '1.9',
     'category': 'Services',
     'depends': [
-        'appointment_break_management',
         'base_geolocalize',
         'calendar',
         'contacts',
@@ -17,6 +16,7 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
+        'data/res_config_settings_views.xml',
         'data/ir_attachment_pre.xml',
         'data/pos_config.xml',
         'data/pos_category.xml',
