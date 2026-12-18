@@ -55,6 +55,8 @@
     ],
     'demo': [
         'demo/res_company.xml',
+        'demo/crm_tag.xml',
+        'demo/crm_lead.xml',
         'demo/stock_warehouse_orderpoint.xml',
         'demo/stock_lot.xml',
         'demo/stock_quant.xml',

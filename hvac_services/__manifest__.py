@@ -49,6 +49,8 @@
         'demo/res_partner.xml',
         'demo/res_users.xml',
         'demo/hr_employee.xml',
+        'demo/crm_tag.xml',
+        'demo/crm_lead.xml',
         'demo/purchase_order.xml',
         'demo/purchase_order_line.xml',
         'demo/product_supplierinfo.xml',

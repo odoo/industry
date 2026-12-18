@@ -66,6 +66,7 @@
         'demo/x_mandate.xml',
         'demo/res_partner.xml',
         'demo/x_customer_mandate.xml',
+        'demo/crm_tag.xml',
         'demo/crm_lead.xml',
         'demo/equity_ubo.xml',
         'demo/hr_department.xml',
