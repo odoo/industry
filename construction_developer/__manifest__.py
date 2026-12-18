@@ -41,6 +41,10 @@
         'features/mrp/work_breakdown_structure/override_deadline_with_custom_field.xml',
         'features/mrp/work_breakdown_structure/work_breakdown_structure.xml',
 
+        'features/situations/situation_line.xml',
+        'features/situations/ir_access.xml',
+        'features/situations/sale_order.xml',
+
 
         'features/product/cost_nature.xml',
         'data/product_category.xml',
@@ -57,6 +61,14 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'construction_developer/static/src/assets/submit_situation_loader.js',
+        ],
+        'spreadsheet.o_spreadsheet': [
+            'construction_developer/static/src/bundle/submit_situation.js',
+        ],
+    },
     'demo': [
         'demo/product_pricelist.xml',
         'demo/stock_location.xml',
