@@ -1,6 +1,6 @@
 {
     'name': 'Fine Dining Restaurant',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Hospitality',
     'depends': [
         'account_followup',

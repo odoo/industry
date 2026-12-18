@@ -1,6 +1,6 @@
 {
     'name': 'Bike Shop',
-    'version': '2.1',
+    'version': '2.2',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [

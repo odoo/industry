@@ -1,6 +1,6 @@
 {
     'name': 'Beverage Distributor',
-    'version': '2.9',
+    'version': '2.10',
     'category': 'Supply Chain',
     'depends': [
         'base_automation',
