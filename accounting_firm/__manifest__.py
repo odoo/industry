@@ -1,6 +1,12 @@
 {
     'name': 'Accounting Firm',
+<<<<<<< 51e576683f0632498ab50691dcb875fdd979fc87
     'version': '1.12',
+||||||| 76779025e6cfdba269b01a11e3567933a264f16b
+    'version': '1.2',
+=======
+    'version': '1.3',
+>>>>>>> fa6ed715fe4fa3b26daa883e320da5bab41d8a96
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
