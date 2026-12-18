@@ -48,6 +48,7 @@
         'data/crm_tag.xml',
     ],
     'demo': [
+        'demo/product_pricelist.xml',
         'demo/res_company.xml',
         'demo/website/website.xml',
         'demo/res_partner.xml',
