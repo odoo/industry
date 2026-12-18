@@ -30,6 +30,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/ir_attachment_post.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

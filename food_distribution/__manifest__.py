@@ -6,6 +6,7 @@
     'depends': [
         'appointment_account_payment',
         'base_industry_data',
+        'crm',
         'hr_fleet',
         'mrp_mps',
         'product_expiry',
@@ -54,6 +55,8 @@
     ],
     'demo': [
         'demo/res_company.xml',
+        'demo/crm_tag.xml',
+        'demo/crm_lead.xml',
         'demo/stock_warehouse_orderpoint.xml',
         'demo/stock_lot.xml',
         'demo/stock_quant.xml',

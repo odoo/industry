@@ -33,6 +33,7 @@
         'data/project_task.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/crm_tag.xml',

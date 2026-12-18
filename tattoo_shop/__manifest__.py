@@ -33,6 +33,7 @@
         'data/mail_message.xml',
         'data/base_automation.xml',
         'data/ir_actions_server.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

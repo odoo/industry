@@ -22,6 +22,7 @@
         'data/mail_message.xml',
         'data/knowledge_tour.xml',
         'data/product_product.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

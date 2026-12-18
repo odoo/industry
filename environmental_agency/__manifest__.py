@@ -34,6 +34,7 @@
         'data/knowledge_article_favorite.xml',
         'data/document_document.xml',
         'data/hr_job.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

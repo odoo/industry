@@ -40,6 +40,7 @@
         'data/knowledge_article_favorite.xml',
         'data/website_event_templates.xml',
         'data/website_menu.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

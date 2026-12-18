@@ -39,6 +39,7 @@
         'data/sign_item_role.xml',
         'data/ir_attachment.xml',
         'data/ai_agent.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

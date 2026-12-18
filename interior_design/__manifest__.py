@@ -31,6 +31,7 @@
         'data/project_tags.xml',
         'data/mail_message.xml',
         'data/planning_slot_template.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

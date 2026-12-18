@@ -32,6 +32,7 @@
         'data/x_meters.xml',
         'data/knowledge_tour.xml',
         'data/uninstall_hook.xml',
+        'data/ir_ui_menu.xml',
         'data/website.xml',
     ],
     'demo': [

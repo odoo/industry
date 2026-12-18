@@ -22,6 +22,7 @@
         'data/product_template.xml',
         'data/product_product.xml',
         'data/res_config_settings.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

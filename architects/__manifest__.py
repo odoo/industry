@@ -46,6 +46,7 @@
         'data/website_theme_apply.xml',
         'data/spreadsheet_dashboard.xml',
         'data/uninstall_hook.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

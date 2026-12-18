@@ -30,6 +30,7 @@
         'data/mail_message.xml',
         'data/knowledge_tour.xml',
         'data/website_view.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

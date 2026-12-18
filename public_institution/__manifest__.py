@@ -24,6 +24,7 @@
         'data/product_product.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/ir_attachment_post.xml',

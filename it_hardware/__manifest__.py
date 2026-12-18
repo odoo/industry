@@ -38,6 +38,7 @@
         'data/website_theme_apply.xml',
         'data/helpdesk_config.xml',
         'data/knowledge_tour.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

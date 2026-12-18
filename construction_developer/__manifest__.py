@@ -56,6 +56,7 @@
         'data/products_with_boms.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/product_pricelist.xml',

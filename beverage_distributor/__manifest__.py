@@ -42,6 +42,7 @@
         'data/pos_config.xml',
         'data/res_config_settings.xml',
         'data/knowledge_tour.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

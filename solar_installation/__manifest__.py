@@ -50,6 +50,7 @@
         'data/website_page.xml',
         'data/website_menu.xml',
         'data/knowledge_tour.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

@@ -41,6 +41,7 @@
         'data/knowledge_article_favorite.xml',
         'data/crm_tag.xml',
         'data/install_apps.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/hr_department.xml',

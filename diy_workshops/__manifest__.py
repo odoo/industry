@@ -28,6 +28,7 @@
         'data/mail_message.xml',
         'data/website_menu.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         # Creates the website record and repoints the base.default_website

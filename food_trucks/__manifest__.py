@@ -19,6 +19,7 @@
         'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/res_config_settings.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

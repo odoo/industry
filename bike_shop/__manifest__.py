@@ -38,6 +38,7 @@
         'data/res_config_settings.xml',
         'data/appointment_type.xml',
         'data/helpdesk_team.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/res_company.xml',

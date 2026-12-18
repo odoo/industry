@@ -41,6 +41,7 @@
         'data/mailing_mailing.xml',
         'data/mail_message.xml',
         'data/knowledge_article_favorite.xml',
+        'data/ir_ui_menu.xml',
     ],
     'demo': [
         'demo/product_product.xml',
