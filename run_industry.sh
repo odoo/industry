@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Usage function
 usage() {
-  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>]"
+  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>] [-- <odoo-bin arguments>]"
   echo "  -n <industry-name>   Name of the industry to run (comma-separated for multiple)"
   echo "  -i                   Import this industry without demo"
   echo "  -d                   Import this industry with demo"
@@ -18,6 +18,7 @@ usage() {
   echo "  -D <name>            Use this exact database name instead of the default"
   echo "                       '<odoo-version>-<modules>-<port>'. An existing database is only"
   echo "                       overwritten with -r or -h."
+  echo "  -- <odoo-bin args>   Any odoo-bin cli arguments EXCEPT -d and --addons-path (already used in the script)"
   exit 1
 }
 
@@ -45,6 +46,18 @@ while getopts ":n:idtprhP:D:" opt; do
     P)  HTTP_PORT="$OPTARG" ;;
     D)  DB_NAME_OVERRIDE="$OPTARG" ;;
     *)  usage ;;
+  esac
+done
+
+shift $((OPTIND - 1))
+
+# Verification of cli arguments
+for arg in "$@"; do
+  case "$arg" in
+    -d|--addons-path)
+      echo "Error : unauthorised argument '$arg'. The script uses this for its setup, you cannot overwrite it" >&2
+      exit 1
+      ;;
   esac
 done
 
@@ -93,19 +106,27 @@ ADDONS_PATH="$INDUSTRY_PATH/tests,enterprise,$COMMUNITY_PATH/addons,$COMMUNITY_P
 # is one line of the snippet's own payload (whatever sits between the
 # imports and the final commit).
 run_odoo_shell_script() {
-  local db="$1"; shift
+  local db="$1";
+  local lines="$2"; shift 2
+  local cmd_lines=""
+  i=0
+  while [ "$i" -lt "$lines" ]; do
+    cmd_lines+="${cmd_lines:+$'\n'}$1"
+    shift
+    i=$((i + 1))
+  done
   local tmp_py
   tmp_py=$(mktemp)
   {
     echo "import sys"
     echo "sys.path.append('$INDUSTRY_PATH')"
     echo "from utils import IndustryUtils"
-    printf '%s\n' "$@"
+    printf '%s\n' "$cmd_lines"
     echo 'print("")'
     echo "env.cr.commit()"
     echo "exit()"
   } > "$tmp_py"
-  $PYTHON_BIN $ODOO_BIN shell --addons-path="$ADDONS_PATH" -d "$db" < "$tmp_py"
+  $PYTHON_BIN $ODOO_BIN shell --addons-path="$ADDONS_PATH" -d "$db" "$@" < "$tmp_py"
   rm -f "$tmp_py"
 }
 
@@ -198,8 +219,9 @@ if $HARD_RESET || $DEP_MISSING; then
   $PYTHON_BIN $ODOO_BIN db init $DEP_DB --force
   echo "Initializing dependencies..."
   $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" module install base_import_module -d $DEP_DB
-  run_odoo_shell_script "$DEP_DB" \
-    "IndustryUtils().install_internal_dependencies('$INDUSTRY_NAME', env)"
+  run_odoo_shell_script "$DEP_DB" 1 \
+    "IndustryUtils().install_internal_dependencies('$INDUSTRY_NAME', env)" \
+    "$@"
 fi
 
 # reload db when reset, or when it doesn't exist yet. A missing dependency db
@@ -215,15 +237,16 @@ fi
 # install industry module 
 if $INSTALL; then
   echo "Initializing industry module..."
-  run_odoo_shell_script "$DB_NAME" \
+  run_odoo_shell_script "$DB_NAME" 2 \
     "zip = IndustryUtils().get_zip('$INDUSTRY_NAME')" \
-    "env['ir.module.module'].with_context(data_module=True)._import_zipfile(zip, force=False, with_demo=$DEMO)"
+    "env['ir.module.module'].with_context(data_module=True)._import_zipfile(zip, force=False, with_demo=$DEMO)" \
+    "$@"
 fi
 
 if $TEST; then
   echo "Running tests..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT "$@"
 else
   echo "Starting Odoo server..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT "$@"
 fi
