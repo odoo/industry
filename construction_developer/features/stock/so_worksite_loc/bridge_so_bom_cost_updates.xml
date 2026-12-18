@@ -1,18 +1,46 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
     <!--
-        This feature adds a stock location on the delivery address of every SO after confirmation
-        under the Worksites/ virtual location.
+        This feature adds a worksite warehouse on the delivery address of every SO after confirmation
+        below the Worksites (WS) warehouse.
     -->
     <record model="ir.actions.server" id="action_create_delivery_location_on_sales_order_confirm">
         <field name="name">Construction Developer: Create Delivery Location</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="state">code</field>
         <field name="code">
-for so in records:
-    if so.x_any_sol_bom:
-        wh = env['ir.model.data']._xmlid_to_res_id('construction_developer.stock_location_worksites')
-        so.partner_shipping_id['x_ws_location_id'] = env['stock.location'].create({'name': f"{so.partner_shipping_id.name}", 'usage': 'internal', 'location_id': wh, 'replenish_location': True})
+partners = records.partner_shipping_id
+all_warehouses = env['stock.warehouse'].with_context(active_test=False).search([])
+codes, names = set(all_warehouses.mapped('code')), set(all_warehouses.mapped('name'))
+vals_list = []
+for partner in partners:
+    name = partner.name or partner.display_name
+    # short name is WS + uppercased name, suffixed with a counter on clash (WSJOHNDOE, WSJOHNDOE2, ...), same for the name
+    code = base_code = 'WS' + ''.join(c for c in name.upper() if c.isalnum())
+    wh_name = f"WS - {name}"
+    count = 1
+    while code in codes or wh_name in names:
+        count += 1
+        code, wh_name = f"{base_code}{count}", f"WS - {name} ({count})"
+    codes.add(code)
+    names.add(wh_name)
+    vals_list.append({
+        'name': wh_name,
+        'code': code,
+        'partner_id': partner.id,
+        'buy_to_resupply': False,
+        'manufacture_to_resupply': False,
+    })
+warehouses = env['stock.warehouse'].create(vals_list)
+# warehouse creation sets the partner customer and vendor locations to transit
+partners.write({'property_stock_customer': env.ref('stock.stock_location_customers').id, 'property_stock_supplier': env.ref('stock.stock_location_suppliers').id})
+env['stock.rule'].search([('warehouse_id', 'in', warehouses.ids)]).action_archive()
+warehouses.route_ids.action_archive()
+env['stock.picking.type'].search([('warehouse_id', 'in', warehouses.ids)]).action_archive()
+worksites_location = env.ref('construction_developer.stock_location_worksites')
+for warehouse in warehouses:
+    warehouse.view_location_id.write({'name': warehouse.name, 'barcode': warehouse.code, 'location_id': worksites_location.id})
+    warehouse.partner_id['x_ws_location_id'] = warehouse.lot_stock_id
 </field>
     </record>
 
@@ -20,7 +48,7 @@ for so in records:
         <field name="name">Construction Developer: Create delivery location on Sales Order confirm</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="trigger">on_create_or_write</field>
-        <field name="filter_domain">[('state', '!=', 'draft'), ('partner_shipping_id.x_ws_location_id', '=', False)]</field>
+        <field name="filter_domain">[('state', '=', 'sale'), ('partner_shipping_id.x_ws_location_id', '=', False)]</field>
         <field name="action_server_ids" eval="[(6, 0, [ref('action_create_delivery_location_on_sales_order_confirm')])]"/>
         <field name="trigger_field_ids" eval="[(6, 0, [ref('sale.field_sale_order__state')])]"/>
     </record>

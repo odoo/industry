@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo noupdate="1">
+    <record id="stock_warehouse_worksites" model="stock.warehouse">
+        <field name="name">Worksites</field>
+        <field name="code">WS</field>
+        <field name="buy_to_resupply" eval="False"/>
+        <field name="manufacture_to_resupply" eval="False"/>
+    </record>
+    <function model="ir.model.data" name="_update_xmlids">
+        <value model="stock.warehouse" eval="[{'xml_id': 'construction_developer.stock_location_worksites', 'record': obj(ref('stock_warehouse_worksites')).view_location_id, 'noupdate': True}]"/>
+    </function>
+    <function model="stock.location" name="write">
+        <value model="stock.warehouse" eval="obj(ref('stock_warehouse_worksites')).lot_stock_id.ids"/>
+        <value eval="{'replenish_location': False}"/>
+    </function>
+    <function model="stock.rule" name="action_archive">
+        <value model="stock.rule" eval="obj().search([('warehouse_id', '=', ref('stock_warehouse_worksites'))]).ids"/>
+    </function>
+    <function model="stock.route" name="action_archive">
+        <value model="stock.warehouse" eval="obj(ref('stock_warehouse_worksites')).route_ids.ids"/>
+    </function>
+    <function model="stock.picking.type" name="action_archive">
+        <value model="stock.picking.type" eval="obj().search([('warehouse_id', '=', ref('stock_warehouse_worksites'))]).ids"/>
+    </function>
+</odoo>

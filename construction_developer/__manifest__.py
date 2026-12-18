@@ -1,6 +1,6 @@
 {
     'name': 'Property Developer',
-    'version': '2.15',
+    'version': '2.16',
     'category': 'Construction',
     'depends': [
         'base_industry_data',
@@ -12,7 +12,7 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/stock_location.xml',
+        'data/stock_warehouse.xml',
 
         'features/product/automate_cost_update.xml',
         'features/product/pricelist_margin.xml',
@@ -59,7 +59,7 @@
     ],
     'demo': [
         'demo/product_pricelist.xml',
-        'demo/stock_location.xml',
+        'demo/stock_warehouse.xml',
         'demo/res_company.xml',
         'demo/project_project.xml',
         'demo/carport_showcase.xml',
