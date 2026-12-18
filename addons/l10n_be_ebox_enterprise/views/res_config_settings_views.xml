@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.l10n.be.ebox.enterprise</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority" eval="40"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Contacts" string="Contacts" name="contacts" groups="base.group_system">
+                    <block title="e-Box Enterprise" id="l10n_be_ebox_enterprise_settings">
+                        <setting id="l10n_be_ebox_enterprise_connection" string="Connection" company_dependent="1"
+                                 help="Fetch the official documents of your clients from their Belgian e-Box Enterprise.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="l10n_be_ebox_enterprise_mode" string="Environment" class="col-lg-4 o_light_label"/>
+                                    <field name="l10n_be_ebox_enterprise_mode" widget="radio" options="{'horizontal': true}" class="col-lg-8"/>
+                                </div>
+                                <div class="row">
+                                    <label for="l10n_be_ebox_enterprise_client_id" string="Client ID" class="col-lg-4 o_light_label"/>
+                                    <field name="l10n_be_ebox_enterprise_client_id" placeholder="OAuth client ID from ChaMan" class="col-lg-8"/>
+                                </div>
+                                <div class="row">
+                                    <label for="l10n_be_ebox_enterprise_certificate_id" string="Certificate" class="col-lg-4 o_light_label"/>
+                                    <field name="l10n_be_ebox_enterprise_certificate_id" class="col-lg-8"
+                                           context="{'default_company_id': company_id}"
+                                           options="{'no_quick_create': True}"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    In the Social Security Channel Management (ChaMan), register an OAuth client
+                                    with the X.509 certificate of your organization, and give it access to the
+                                    e-Box Enterprise representative consultation scope. Then fill in its client ID
+                                    and upload the same certificate here, with its private key (e.g. a .p12 file).
+                                </div>
+                                <div class="mt8">
+                                    <button name="action_l10n_be_ebox_enterprise_test_connection" type="object"
+                                            string="Test Connection" icon="fa-plug" class="btn-link"
+                                            invisible="not l10n_be_ebox_enterprise_client_id or not l10n_be_ebox_enterprise_certificate_id"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_contacts_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'contacts', 'bin_size': False}</field>
+    </record>
+
+    <menuitem id="menu_contacts_settings"
+              name="Settings"
+              parent="contacts.res_partner_menu_config"
+              action="action_contacts_settings"
+              groups="base.group_system"
+              sequence="0"/>
+</odoo>
