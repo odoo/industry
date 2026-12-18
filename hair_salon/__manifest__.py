@@ -1,9 +1,8 @@
 {
     'name': 'Hair Salon',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Services',
     'depends': [
-        'appointment_break_management',
         'base_geolocalize',
         'calendar',
         'contacts',
@@ -17,6 +16,7 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
+        'data/res_config_settings_views.xml',
         'data/ir_attachment_pre.xml',
         'data/pos_config.xml',
         'data/pos_category.xml',
@@ -35,7 +35,6 @@
         'data/appointment_type.xml',
         'data/ir_ui_menu.xml',
         'data/knowledge_tour.xml',
-        'data/uninstall_hook.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -70,7 +69,6 @@
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/knowledge_article.xml",
-        "data/uninstall_hook.xml",
         "static/src/js/my_tour.js",
         "demo/website/pages/home.xml",
         "demo/website/pages/contactus.xml",
