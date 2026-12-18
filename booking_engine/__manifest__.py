@@ -47,6 +47,7 @@
         'data/survey_question.xml',
         'data/survey_question_answer.xml',
         'data/spreadsheet_dashboard.xml',
+        'data/default_install.xml'
     ],
     'demo': [
         'demo/hr_job.xml',
