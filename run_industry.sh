@@ -86,7 +86,7 @@ COMMUNITY_PATH="odoo/"
 INDUSTRY_PATH="industry/"
 PYTHON_BIN="python3"
 ODOO_BIN="$COMMUNITY_PATH/odoo-bin"
-ADDONS_PATH="$INDUSTRY_PATH/tests,enterprise,$COMMUNITY_PATH/addons,$COMMUNITY_PATH/odoo/addons,design-themes"
+ADDONS_PATH="$INDUSTRY_PATH/tests,enterprise,$COMMUNITY_PATH/addons,$COMMUNITY_PATH/odoo/addons,$INDUSTRY_PATH/addons,design-themes"
 
 # Runs a Python snippet inside `odoo-bin shell` against the given database,
 # $1 is the database, every arg after that
@@ -175,6 +175,18 @@ for module in "${MODULES[@]}"; do
   TEST_MODULES+=",test_$module"
 done
 
+PYTHON_MODULES=$(python3 -c "
+import sys
+sys.path.append('$INDUSTRY_PATH')
+from utils import IndustryUtils
+print(','.join(IndustryUtils().get_python_modules('$INDUSTRY_NAME')))
+")
+echo "Python modules: ${PYTHON_MODULES:-none}"
+for module in ${PYTHON_MODULES//,/ }; do
+  TEST_TAGS+=",/$module"
+  TEST_MODULES+=",$module"
+done
+
 # `db init` fails on an existing database, so it doubles as an existence
 # check. It creates the database when missing, which callers then overwrite.
 # Runs without the debugpy wrapper added below, so it's never attached to.
@@ -225,5 +237,5 @@ if $TEST; then
   $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
 else
   echo "Starting Odoo server..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" ${PYTHON_MODULES:+-i $PYTHON_MODULES} -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
 fi
