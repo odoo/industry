@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo noupdate="1">
+  <record id="pos_session_1" model="pos.session">
+    <field name="config_id" ref="point_of_sale.pos_config_retail"/>
+    <field name="user_id" ref="base.user_admin"/>
+    <field name="state">opening_control</field>
+  </record>
+  <function model="pos.session" name="set_opening_control" eval="[[ref('pos_session_1')], 0, '']"/>
+  <record id="pos_order_1" model="pos.order">
+    <field name="session_id" ref="pos_session_1"/>
+    <field name="partner_id" ref="res_partner_25"/>
+    <field name="user_id" ref="base.user_admin"/>
+    <field name="amount_tax">0</field>
+    <field name="amount_total">0</field>
+    <field name="amount_paid">0</field>
+    <field name="amount_return">0</field>
+    <field name="lines" model="product.product" eval="[(0, 0, {
+      'product_id': ref('product_product_65'), 'qty': 4,
+      'price_unit': obj(ref('product_product_65')).lst_price,
+      'tax_ids': [(6, 0, obj(ref('product_product_65')).taxes_id.ids)],
+      'price_subtotal': 0, 'price_subtotal_incl': 0,
+    }),
+    (0, 0, {
+      'product_id': ref('product_product_18'), 'qty': 2,
+      'price_unit': obj(ref('product_product_18')).lst_price,
+      'tax_ids': [(6, 0, obj(ref('product_product_18')).taxes_id.ids)],
+      'price_subtotal': 0, 'price_subtotal_incl': 0,
+    })]"/>
+  </record>
+  <function model="pos.order" name="_compute_prices" eval="[[ref('pos_order_1')]]"/>
+  <record id="pos_payment_1" model="pos.payment">
+    <field name="pos_order_id" ref="pos_order_1"/>
+    <field name="payment_method_id" model="pos.config" eval="obj(ref('point_of_sale.pos_config_retail')).payment_method_ids.filtered(lambda method: method.type == 'cash')[:1].id"/>
+    <field name="amount" model="pos.order" eval="obj(ref('pos_order_1')).amount_total"/>
+  </record>
+  <function model="pos.order" name="_process_saved_order" eval="[[ref('pos_order_1')], False]"/>
+  <function model="pos.session" name="close_session_from_ui" eval="[[ref('pos_session_1')]]"/>
+
+  <record id="pos_session_2" model="pos.session">
+    <field name="config_id" ref="point_of_sale.pos_config_retail"/>
+    <field name="user_id" ref="base.user_admin"/>
+    <field name="state">opening_control</field>
+  </record>
+  <function model="pos.session" name="set_opening_control" eval="[[ref('pos_session_2')], 0, '']"/>
+  <record id="pos_order_2" model="pos.order">
+    <field name="session_id" ref="pos_session_2"/>
+    <field name="user_id" ref="base.user_admin"/>
+    <field name="amount_tax">0</field>
+    <field name="amount_total">0</field>
+    <field name="amount_paid">0</field>
+    <field name="amount_return">0</field>
+    <field name="lines" model="product.product" eval="[(0, 0, {
+      'product_id': ref('product_product_43'), 'qty': 2,
+      'price_unit': obj(ref('product_product_43')).lst_price,
+      'tax_ids': [(6, 0, obj(ref('product_product_43')).taxes_id.ids)],
+      'price_subtotal': 0, 'price_subtotal_incl': 0,
+      'is_total_cost_computed': True,
+    }),
+    (0, 0, {
+      'product_id': ref('product_product_35'), 'qty': 1,
+      'price_unit': obj(ref('product_product_35')).lst_price,
+      'tax_ids': [(6, 0, obj(ref('product_product_35')).taxes_id.ids)],
+      'price_subtotal': 0, 'price_subtotal_incl': 0,
+      'is_total_cost_computed': True,
+    })]"/>
+  </record>
+  <function model="pos.order" name="_compute_prices" eval="[[ref('pos_order_2')]]"/>
+  <record id="pos_payment_2" model="pos.payment">
+    <field name="pos_order_id" ref="pos_order_2"/>
+    <field name="payment_method_id" model="pos.config" eval="obj(ref('point_of_sale.pos_config_retail')).payment_method_ids.filtered(lambda method: method.type == 'cash')[:1].id"/>
+    <field name="amount" model="pos.order" eval="obj(ref('pos_order_2')).amount_total"/>
+  </record>
+  <function model="pos.order" name="_process_saved_order" eval="[[ref('pos_order_2')], False]"/>
+  <function model="pos.session" name="close_session_from_ui" eval="[[ref('pos_session_2')]]"/>
+</odoo>
