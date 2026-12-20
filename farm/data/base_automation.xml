@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="automation_bed_create_workcenter" model="base.automation">
+        <field name="name">Farm: Create a Work Center for Each Bed</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="action_server_ids" eval="[(6, 0, [ref('action_bed_create_workcenter')])]"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="filter_domain">[('x_farm_type', '=', 'bed'), ('x_bed_workcenter_id', '=', False)]</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('stock_location_farm_type')])]"/>
+    </record>
+    <record id="automation_workorder_done_update_planting" model="base.automation">
+        <field name="name">Farm: Update the Planting When a Task Is Done</field>
+        <field name="model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="action_server_ids" eval="[(6, 0, [ref('action_workorder_done_update_planting')])]"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="filter_domain">[('state', '=', 'done'), ('production_id.x_is_planting', '=', True)]</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('mrp.field_mrp_workorder__state')])]"/>
+    </record>
+</odoo>
