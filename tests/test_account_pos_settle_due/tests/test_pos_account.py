@@ -85,3 +85,131 @@ class TestPosOrderAccount(TransactionCase):
         move.action_post()
         self.assertEqual(pos_order.customer_due_total, 0)
         self.assertEqual(pos_order.account_move, move)
+        self.assertEqual(self.partner.total_due, move.amount_total, "The order should only be due through the invoice")
+
+    def test_pos_order_partially_paid_invoiced_after_closing(self):
+        bank_payment_method = self.env['pos.payment.method'].create({
+            'name': 'Bank',
+            'journal_id': self.env['account.journal'].search([('type', '=', 'bank'), ('company_id', '=', self.env.company.id)], limit=1).id,
+            'split_transactions': True,
+        })
+        combined_account_payment_method = self.env['pos.payment.method'].create({
+            'name': 'Customer Account (combined)',
+            'split_transactions': False,
+        })
+        self.pos_config.payment_method_ids = [Command.link(bank_payment_method.id), Command.link(combined_account_payment_method.id)]
+        self.pos_config.open_ui()
+        session = self.pos_config.current_session_id
+
+        self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 0,
+            'lines': [Command.create({
+                'product_id': self.pos_config.deposit_product_id.id,
+                'qty': 0,
+                'price_unit': 10.0,
+                'price_subtotal': 0,
+                'price_subtotal_incl': 0,
+            })],
+            'name': 'Order 00001-001-0002',
+            'partner_id': self.partner.id,
+            'payment_ids': [
+                Command.create({
+                    'amount': 10.0,
+                    'payment_method_id': bank_payment_method.id,
+                    'name': '2023-01-01 09:00:00',
+                }),
+                Command.create({
+                    'amount': -10.0,
+                    'payment_method_id': self.account_payment_method.id,
+                    'name': '2023-01-01 09:00:00',
+                }),
+            ],
+            'session_id': session.id,
+            'to_invoice': False,
+            'uuid': '00001-001-0002',
+        }])
+        result = self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 100.0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 100.0,
+            'lines': [Command.create({
+                'product_id': self.product.id,
+                'qty': 1,
+                'price_unit': 100.0,
+                'price_subtotal': 100.0,
+                'price_subtotal_incl': 100.0,
+                'full_product_name': 'Test Product',
+            })],
+            'name': 'Order 00001-001-0001',
+            'partner_id': self.partner.id,
+            'payment_ids': [
+                Command.create({
+                    'amount': 20.0,
+                    'payment_method_id': bank_payment_method.id,
+                    'name': '2023-01-01 10:00:00',
+                }),
+                Command.create({
+                    'amount': 50.0,
+                    'payment_method_id': self.account_payment_method.id,
+                    'name': '2023-01-01 10:00:00',
+                }),
+                Command.create({
+                    'amount': 30.0,
+                    'payment_method_id': combined_account_payment_method.id,
+                    'name': '2023-01-01 10:00:00',
+                }),
+            ],
+            'session_id': session.id,
+            'to_invoice': False,
+            'uuid': '00001-001-0001',
+        }])
+        session.action_pos_session_closing_control()
+
+        self.pos_config.open_ui()
+        settle_session = self.pos_config.current_session_id
+        self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 0,
+            'lines': [Command.create({
+                'product_id': self.pos_config.settle_due_product_id.id,
+                'qty': 0,
+                'price_unit': 20.0,
+                'price_subtotal': 0,
+                'price_subtotal_incl': 0,
+                'settled_order_id': result['pos.order'][0]['id'],
+            })],
+            'name': 'Order 00002-001-0001',
+            'partner_id': self.partner.id,
+            'payment_ids': [
+                Command.create({
+                    'amount': 20.0,
+                    'payment_method_id': bank_payment_method.id,
+                    'name': '2023-01-02 10:00:00',
+                }),
+                Command.create({
+                    'amount': -20.0,
+                    'payment_method_id': self.account_payment_method.id,
+                    'name': '2023-01-02 10:00:00',
+                }),
+            ],
+            'session_id': settle_session.id,
+            'to_invoice': False,
+            'uuid': '00002-001-0001',
+        }])
+        settle_session.action_pos_session_closing_control()
+
+        move = self.env['account.move'].with_context(default_move_type='out_invoice').create({'partner_id': self.partner.id})
+        move.action_post()
+        self.assertEqual(move.amount_total, 50)
+        self.assertEqual(self.partner.total_due, 50, "Only the unsettled Customer Account part should be due, through the invoice")
+        session_receivable_lines = session.move_id.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
+        self.assertTrue(all(session_receivable_lines.mapped('reconciled')), "The closing entry's receivables should all be balanced")
+
+        self.env['account.payment.register'].with_context(active_model='account.move', active_ids=move.ids).create({})._create_payments()
+        self.assertEqual(self.partner.total_due, 0)
