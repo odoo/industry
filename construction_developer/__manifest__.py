@@ -3,11 +3,10 @@
     'version': '2.15',
     'category': 'Construction',
     'depends': [
+        'base_automation',
         'base_industry_data',
         'construction',
         'mrp_account',
-        'web_gantt',
-        'web_studio',
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
