@@ -65,6 +65,7 @@
         'demo/website/pages/about_us.xml',
         'demo/website/pages/menu.xml',
         'demo/website/server_actions.xml',
+        'demo/calendar_event.xml'
     ],
     'license': 'OEEL-1',
     'author': 'Odoo S.A.',
