@@ -1,6 +1,6 @@
 {
     'name': 'Hair Salon',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Services',
     'depends': [
         'appointment_break_management',
@@ -35,7 +35,6 @@
         'data/appointment_type.xml',
         'data/ir_ui_menu.xml',
         'data/knowledge_tour.xml',
-        'data/uninstall_hook.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -70,7 +69,6 @@
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/knowledge_article.xml",
-        "data/uninstall_hook.xml",
         "static/src/js/my_tour.js",
         "demo/website/pages/home.xml",
         "demo/website/pages/contactus.xml",
