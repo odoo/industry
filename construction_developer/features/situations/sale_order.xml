@@ -1,0 +1,102 @@
+<odoo>
+    <!-- sale.order : link to x_situation_line and situation counter -->
+    <record id="field_sale_order_x_situation_line_ids" model="ir.model.fields">
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="name">x_situation_line_ids</field>
+        <field name="field_description">Situations</field>
+        <field name="ttype">one2many</field>
+        <field name="relation">x_situation_line</field>
+        <field name="relation_field">x_sale_order_id</field>
+        <field name="copied" eval="False"/>
+    </record>
+
+    <record id="field_sale_order_x_current_situation" model="ir.model.fields">
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="name">x_current_situation</field>
+        <field name="field_description">Current Situation</field>
+        <field name="ttype">integer</field>
+        <field name="copied" eval="False"/>
+    </record>
+
+    <!-- counter start at 1 for new order -->
+    <record id="ir_default_sale_order_x_current_situation" model="ir.default">
+        <field name="field_id" ref="field_sale_order_x_current_situation"/>
+        <field name="json_value">1</field>
+    </record>
+
+    <record id="server_action_submit_situation" model="ir.actions.server">
+        <field name="name">Submit Situation</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+dashboard = env.ref('construction_developer.spreadsheet_dashboard_progress_report')
+finalize = env.ref('construction_developer.server_action_finalize_situation')
+action = {
+    'type':'ir.actions.client',
+    'tag': 'construction_developer.submit_situation',
+    'params': {
+        'sale_order_id': record.id,
+        'dashboard_id': dashboard.id,
+        'project_id': record.project_id.id,
+        'finalize_action_id': finalize.id
+    }
+}
+        ]]></field>
+    </record>
+
+    <record id="server_action_finalize_situation" model="ir.actions.server">
+        <field name="name">Finalize Situation</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+data = env.context.get('frozen_spreadsheet_data')
+files = env.context.get('frozen_excel_files')
+if not data:
+    raise UserError("Progress report snapshot missing")
+dashboard = env.ref('construction_developer.spreadsheet_dashboard_progress_report')
+Share = env['spreadsheet.dashboard.share']
+Share.action_get_share_url({
+    'dashboard_id': dashboard.id,
+    'spreadsheet_data': data,
+    'excel_files': files
+})
+share = Share.search([('dashboard_id', '=', dashboard.id), ('create_uid', '=', env.uid)],
+    order='id desc', limit=1)
+
+env['x_situation_line'].create({
+    'x_sale_order_id': record.id,
+    'x_date': datetime.date.today(),
+    'x_situation_number': record.x_current_situation or 1,
+    'x_dashboard_spreadsheet_share_id': share.id,
+    'x_state': 'draft',
+})
+action = {'type': 'ir.actions.client', 'tag': 'soft_reload'}        
+        ]]></field>
+    </record>
+
+    <!-- Overwrite the sale order view form to add the situations lines page-->
+    <record id="sale_order_view_form_situations" model="ir.ui.view">
+        <field name="name">sale.order.view.form.situation</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(server_action_submit_situation)d" type="action" string="Submit Situation"
+                    invisible="state != 'sale'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Situations" name="x_situations">
+                    <field name="x_situation_line_ids" readonly="1">
+                        <list default_order="x_date asc, id asc">
+                            <field name="x_date"/>
+                            <field name="x_situation_number"/>
+                            <field name="x_progress_report_url" widget="url" text="Snapshot"/>
+                            <field name="x_state"/>
+                            <field name="x_invoice_id"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
