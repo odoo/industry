@@ -13,7 +13,6 @@
         'quality_mrp_workorder',
         'sale_product_matrix',
         'sale_project',
-        'web_studio',
         'website_crm',
         'website_sale_stock',
     ],

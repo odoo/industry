@@ -51,7 +51,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
         cls.stage_ready = cls.env.ref('booking_engine.project_task_type_18')
         cls.today = Datetime.today()
         cls.env["res.config.settings"].create({
-            'x_module_house_keeping': True,
+            'x_setting_house_keeping': True,
             'x_setting_steering': True,
         }).execute()
 
@@ -149,7 +149,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
 
     def test_check_in_keeps_room_occupancy_with_hk_off(self):
         self.env['res.config.settings'].create({
-            'x_module_house_keeping': False,
+            'x_setting_house_keeping': False,
         }).execute()
         resources = self._book_and_check_in_room()
         self.assertFalse(resources.x_occupancy,
@@ -162,7 +162,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
 
     def test_check_out_keeps_room_occupancy_with_hk_off(self):
         self.env['res.config.settings'].create({
-            'x_module_house_keeping': False,
+            'x_setting_house_keeping': False,
         }).execute()
         resources = self._book_and_check_in_room(check_out=True)
         self.assertFalse(resources.x_occupancy,
@@ -242,7 +242,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
 
     def test_automation_on_task_stage_clean_with_HK_off(self):
         self.env['res.config.settings'].create({
-            'x_module_house_keeping': False,
+            'x_setting_house_keeping': False,
         }).execute()
         self.env['ir.config_parameter'].sudo().set_bool('booking_engine.x_approvers_setting', False)
         task = self.env['project.task'].create({
@@ -269,7 +269,7 @@ class BookingEngineAutomationsTestCase(TransactionCase):
 
     def test_automation_on_task_stage_ready_with_hk_off(self):
         self.env['res.config.settings'].create({
-            'x_module_house_keeping': False,
+            'x_setting_house_keeping': False,
         }).execute()
         self.env.company.write({'x_setting_approver_users_ids': [(5, 0, 0)]})
         task = self.env['project.task'].create({

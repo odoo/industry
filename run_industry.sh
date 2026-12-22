@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Usage function
 usage() {
-  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>]"
+  echo "Usage: ./industry/run_industry.sh -n <industry-name> [-i | -d] [-t] [-p] [-r | -h] [-P <port>] [-D <name>] [-a]"
   echo "  -n <industry-name>   Name of the industry to run (comma-separated for multiple)"
   echo "  -i                   Import this industry without demo"
   echo "  -d                   Import this industry with demo"
@@ -18,6 +18,8 @@ usage() {
   echo "  -D <name>            Use this exact database name instead of the default"
   echo "                       '<odoo-version>-<modules>-<port>'. An existing database is only"
   echo "                       overwritten with -r or -h."
+  echo "  -a                   Install industries from this repository instead of the appstore"
+  echo "                       (e.g. when an x_industry_ setting is checked)"
   exit 1
 }
 
@@ -31,9 +33,10 @@ DEMO=False
 DEBUG=false
 HTTP_PORT=8069
 DB_NAME_OVERRIDE=""
+LOCAL_APPSTORE=false
 
 # Parse arguments
-while getopts ":n:idtprhP:D:" opt; do
+while getopts ":n:idtprhP:D:a" opt; do
   case $opt in
     n)  INDUSTRY_NAME="$OPTARG";;
     i)  INSTALL=true ;;
@@ -44,6 +47,7 @@ while getopts ":n:idtprhP:D:" opt; do
     h)  HARD_RESET=true ;;
     P)  HTTP_PORT="$OPTARG" ;;
     D)  DB_NAME_OVERRIDE="$OPTARG" ;;
+    a)  LOCAL_APPSTORE=true ;;
     *)  usage ;;
   esac
 done
@@ -109,6 +113,38 @@ run_odoo_shell_script() {
   rm -f "$tmp_py"
 }
 
+# Runs odoo-bin with the given arguments. With -a, goes through a wrapper
+# that first replaces the download of industries from the appstore by a zip
+# of this repository's version, so that installing one (e.g. by checking an
+# x_industry_ setting) works locally.
+run_odoo_server() {
+  if ! $LOCAL_APPSTORE; then
+    $PYTHON_BIN $ODOO_BIN "$@"
+    return
+  fi
+  local wrapper
+  wrapper=$(cat <<PYTHON
+import os
+import sys
+sys.path[:0] = [os.path.abspath('$COMMUNITY_PATH'), os.path.abspath('$INDUSTRY_PATH')]
+import odoo.cli
+from odoo.modules.module import initialize_sys_path
+from odoo.tools import config
+from utils import IndustryUtils
+# like odoo.cli.main(), only parse the addons path, to be able to import base_import_module
+config._parse_config([arg for arg in sys.argv[1:] if arg.startswith('--addons-path=')])
+initialize_sys_path()
+from odoo.addons.base_import_module.models.ir_module import IrModuleModule
+if hasattr(IrModuleModule, '_download_data_module_zip'):
+    IrModuleModule._download_data_module_zip = lambda self, module_name: IndustryUtils().get_zip(module_name).getvalue()
+else:
+    print("run_industry.sh: -a has no effect, this Odoo version does not download industries this way")
+odoo.cli.main()
+PYTHON
+)
+  $PYTHON_BIN -c "$wrapper" "$@"
+}
+
 IFS=',' read -r -a MODULES <<< "$INDUSTRY_NAME"
 MODULES=($(printf '%s\n' "${MODULES[@]}" | sort))
 MODULE_STR=$(IFS=- ; echo "${MODULES[*]}")
@@ -150,6 +186,7 @@ echo "Reset DB: $RESET"
 echo "Hard reset DB: $HARD_RESET"
 echo "Debug: $DEBUG"
 echo "HTTP port: $HTTP_PORT (gevent: $GEVENT_PORT, debugpy: $DEBUGPY_PORT)"
+echo "Local appstore: $LOCAL_APPSTORE"
 
 for module in "${MODULES[@]}"; do
   #check module exists
@@ -222,8 +259,8 @@ fi
 
 if $TEST; then
   echo "Running tests..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  run_odoo_server --addons-path="$ADDONS_PATH" -i $TEST_MODULES -d $DB_NAME --test-tags $TEST_TAGS --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
 else
   echo "Starting Odoo server..."
-  $PYTHON_BIN $ODOO_BIN --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
+  run_odoo_server --addons-path="$ADDONS_PATH" -d $DB_NAME --http-port=$HTTP_PORT --gevent-port=$GEVENT_PORT
 fi
