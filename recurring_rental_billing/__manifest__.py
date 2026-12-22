@@ -1,6 +1,6 @@
 {
     'name': 'Recurring Rental Billing',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Construction',
     'author': 'Odoo S.A.',
     'depends': [
