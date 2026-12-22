@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo noupdate="1">
+    <record id="activity_type_opportunity_booking_link" model="mail.activity.type" forcecreate="0">
+        <field name="name">Send appointment booking link</field>
+        <field name="summary">Send a booking link</field>
+        <field name="category">default</field>
+        <field name="icon">mail</field>
+        <field name="res_model">crm.lead</field>
+        <field name="mail_template_ids" eval="[Command.link(ref('mail_template_opportunity_booking_link'))]"/>
+        <field name="suggested_next_type_id" ref="activity_type_enquiry_callback"/>
+        <field name="default_note" type="html"><p>For a linked booking, copy this opportunity's invitation into the email.</p></field>
+    </record>
+    <record id="activity_type_patient_booking_link" model="mail.activity.type" forcecreate="0">
+        <field name="name">Send patient booking link</field>
+        <field name="summary">Invite the patient to book</field>
+        <field name="category">default</field>
+        <field name="icon">mail</field>
+        <field name="res_model">res.partner</field>
+        <field name="mail_template_ids" eval="[Command.link(ref('mail_template_patient_booking_link'))]"/>
+        <field name="suggested_next_type_id" ref="activity_type_next_visit"/>
+        <field name="default_note" type="html"><p>Check the visit type and booking link before sending.</p></field>
+    </record>
+    <record id="activity_plan_booking_invitation" model="mail.activity.plan" forcecreate="0">
+        <field name="name">Dental booking invitation</field>
+        <field name="res_model">crm.lead</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="activity_template_booking_invitation_send" model="mail.activity.plan.template" forcecreate="0">
+        <field name="plan_id" ref="activity_plan_booking_invitation"/>
+        <field name="sequence">10</field>
+        <field name="activity_type_id" ref="activity_type_opportunity_booking_link"/>
+        <field name="responsible_type">role</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">after_plan_date</field>
+        <field name="role_id" ref="role_dental_reception"/>
+    </record>
+    <record id="activity_template_booking_invitation_followup" model="mail.activity.plan.template" forcecreate="0">
+        <field name="plan_id" ref="activity_plan_booking_invitation"/>
+        <field name="sequence">20</field>
+        <field name="activity_type_id" ref="activity_type_enquiry_callback"/>
+        <field name="summary">Check for a booking</field>
+        <field name="responsible_type">role</field>
+        <field name="delay_count">2</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">after_plan_date</field>
+        <field name="note" type="html"><p>If the diary is still empty for this visit, offer a slot.</p></field>
+        <field name="role_id" ref="role_dental_reception"/>
+    </record>
+</odoo>

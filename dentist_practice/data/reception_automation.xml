@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- A transition on an existing record excludes imported historical no-shows and estimates. -->
+    <record id="automation_missed_visit" model="base.automation">
+        <field name="name">Missed visit: offer to rebook</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[Command.set([ref('appointment.field_calendar_event__appointment_status')])]"/>
+        <field name="filter_pre_domain">[('appointment_status', '!=', 'no_show')]</field>
+        <field name="filter_domain" eval="[
+            ('active', '=', True), ('appointment_status', '=', 'no_show'),
+            ('appointment_type_id', 'in', [ref('appointment_new_patient', False) or 0, ref('appointment_hygiene', False) or 0, ref('appointment_urgent', False) or 0, ref('appointment_treatment', False) or 0]),
+            ('activity_ids', 'not any', [
+                ('activity_type_id', '=', ref('mail.mail_activity_data_todo')), ('summary', '=', 'Offer to rebook'),
+            ]),
+        ] if ref('role_dental_reception', False) else [('id', '=', 0)]"/>
+    </record>
+    <record id="action_missed_visit_callback" model="ir.actions.server">
+        <field name="name">Schedule a rebooking call</field>
+        <field name="base_automation_id" ref="automation_missed_visit"/>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="usage">base_automation</field>
+        <field name="state">next_activity</field>
+        <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        <field name="activity_summary">Offer to rebook</field>
+        <field name="activity_note" type="html"><p>Check for a new booking before calling the patient listed on this visit.</p></field>
+        <field name="activity_user_type">role</field>
+        <field name="activity_role_id" eval="ref('role_dental_reception', False)"/>
+        <field name="activity_date_deadline_range">0</field>
+        <field name="activity_date_deadline_range_type">days</field>
+    </record>
+    <record id="automation_treatment_estimate_sent" model="base.automation">
+        <field name="name">Sent treatment estimate: follow up</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[Command.set([ref('sale.field_sale_order__state')])]"/>
+        <field name="filter_pre_domain">[('state', '=', 'draft')]</field>
+        <field name="filter_domain" eval="[
+            ('state', '=', 'sent'),
+            ('sale_order_template_id', '=', ref('sale_order_template_treatment_estimate', False)),
+            ('activity_ids', 'not any', [('activity_type_id', '=', ref('activity_type_estimate_followup_email', False))]),
+        ] if all([ref('sale_order_template_treatment_estimate', False), ref('activity_type_estimate_followup_email', False), ref('role_dental_reception', False)]) else [('id', '=', 0)]"/>
+    </record>
+    <record id="action_treatment_estimate_followup" model="ir.actions.server">
+        <field name="name">Schedule an estimate follow-up</field>
+        <field name="base_automation_id" ref="automation_treatment_estimate_sent"/>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="usage">base_automation</field>
+        <field name="state">next_activity</field>
+        <field name="activity_type_id" eval="ref('activity_type_estimate_followup_email', False)"/>
+        <field name="activity_summary">Follow up on the estimate</field>
+        <field name="activity_note" type="html"><p>Check the quotation and any reply before contacting the patient.</p></field>
+        <field name="activity_user_type">role</field>
+        <field name="activity_role_id" eval="ref('role_dental_reception', False)"/>
+        <field name="activity_date_deadline_range">2</field>
+        <field name="activity_date_deadline_range_type">days</field>
+    </record>
+</odoo>
