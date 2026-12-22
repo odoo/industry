@@ -3,6 +3,7 @@
 import glob
 import logging
 import os
+import re
 
 from lxml import etree
 
@@ -45,35 +46,23 @@ MODELS_TO_FORCECREATE = MODELS_TO_UPDATE.union({
 # create again
 # TODO find a better approach than this hardcoded list
 FORCECREATE_EXCEPTIONS = {
-    "accounting_firm.default_x_mandate_x_mail_template_id",
-    "agri_equipment_rental.stock_location_18",
-    "architects.crm_stage_5",
-    "booking_engine.project_task_type_17",
-    "booking_engine.project_task_type_18",
-    "construction_developer.stock_location_worksites",
-    "corporate_gifts.project_project_1",
-    "corporate_gifts.project_project_2",
-    "corporate_gifts.project_task_type_4",
-    "corporate_gifts.project_task_type_5",
-    "corporate_gifts.project_task_type_6",
-    "electronic_refurbishment.account_tax_2",
-    "excise_management.excises_tax_group",
-    "excise_management.no_excise_tax_purchase",
-    "excise_management.no_excise_tax_sale",
-    "garage_auto_repair.mail_template_task_appointment_booking",
-    "garage_auto_repair.project_stage_1",
-    "garage_auto_repair.project_task_type_4",
-    "library.stock_route_4",
-    "machine_tool_rental.stock_location_18",
-    "product_conversion.stock_picking_type_product_conversion",
-    "property_assets_distribution.account_analytic_plan_2",
-    "real_estate.sign_item_role_9",
-    "real_estate.sign_item_role_10",
-    "tattoo_shop.crm_stage_7",
-    "vineyard.mrp_eco_stage_9",
 }
 
 EXCLUDED_FOLDERS = ("images", "i18n", "static")
+
+# ref('xmlid') in an eval,
+# but not env.ref('xmlid') nor
+# ref('xmlid', raise_if_not_found=False), which are safe
+EVAL_REF_RE = re.compile(
+    r"(?<![\w.])ref\(\s*['\"]([\w.]+)['\"](?!\s*,\s*(?:raise_if_not_found\s*=\s*)?False\b)",
+)
+# %(xmlid)d in an arch or a domain
+ARCH_REF_RE = re.compile(r"%\(([\w.]+)\)d")
+# env.ref('xmlid') or _xmlid_to_res_id('xmlid') in code, with its
+# raise_if_not_found argument when it is given
+CODE_REF_RE = re.compile(
+    r"(\.ref|_xmlid_to_res_id)\(\s*['\"](\w+\.\w+)['\"]\s*(?:,\s*(?:raise_if_not_found\s*=\s*)?(\w+))?",
+)
 
 
 def iter_xml_files(modules):
@@ -86,18 +75,111 @@ def iter_xml_files(modules):
                 yield module, os.path.relpath(file_path, industry_path), etree.parse(file_path).getroot()
 
 
+def iter_crashing_references(code):
+    """ Yield the XML IDs that code gets with a call raising when the record
+    is missing: env.ref() raises by default, _xmlid_to_res_id() does not. """
+    for function, xmlid, raise_if_not_found in CODE_REF_RE.findall(code):
+        if raise_if_not_found == "False":   # exception is bypassed, so no crash
+            continue
+        if function == ".ref" or raise_if_not_found == "True":
+            yield xmlid
+        # all other cases are safe: _xmlid_to_res_id() without raise_if_not_found argument
+
+
+def is_noupdate(element):
+    """ Whether the nearest 'noupdate' attribute around element is set """
+    for parent in element.iterancestors():
+        if "noupdate" in parent.attrib:
+            return parent.attrib["noupdate"].strip().lower() in ("1", "true")
+    return False
+
+
+def iter_references(element):
+    """ Yield (kind, xmlid) for each XML ID that element needs, where kind is
+    'data' for a reference resolved when element is loaded, and 'code' for a
+    reference resolved when the code in one of its fields runs. """
+    for node in [element, *element.iterchildren("field", "value")]:
+        if node.get("ref"):
+            yield "data", node.get("ref")
+        evaluated = node.get("eval") or ""
+        for xmlid in [*EVAL_REF_RE.findall(evaluated), *iter_crashing_references(evaluated)]:
+            yield "data", xmlid
+        if node.tag != "field":
+            continue
+        content = (node.text or "") + "".join(etree.tostring(child, encoding="unicode") for child in node)
+        for xmlid in ARCH_REF_RE.findall(content):
+            yield "data", xmlid
+        for xmlid in iter_crashing_references(content):
+            yield "code", xmlid
+
+
 class TestUpdatePolicy(IndustryCase):
 
     def test_update_policy(self):
         with_demo = self.env['ir.module.module'].search_count([('demo', '=', True)], limit=1)
+        records = {}  # xmlid -> (model, in_features), for the data records
+        references = []  # [(kind, xmlid, file_name, referrer)]
         for module, file_name, root in iter_xml_files(self.installed_modules):
             is_demo = file_name.split(os.sep)[1] == "demo"
             if not is_demo:
                 self._check_update_status(root, file_name)
+                self._collect_references(root, file_name, module, records, references)
             self._check_forcecreate(root, file_name, module, is_demo, with_demo)
+        self._check_references(records, references)
+
+    def _collect_references(self, root, file_name, module, records, references):
+        in_features = file_name.split(os.sep)[1] == "features"
+        for element in root.xpath("//record[@model!='knowledge.article'] | //function"):    # exclude knowledge articles
+            if element.tag == "function":
+                referrer = f"<function model=\"{element.get('model')}\" name=\"{element.get('name')}\">"
+            else:
+                record_id = element.get("id")
+                referrer = record_id if "." in record_id else f"{module}.{record_id}"
+                if referrer.startswith(module + "."):
+                    records[referrer] = (element.get("model"), in_features)
+            # noupdate data is only loaded at install: its references cannot fail afterwards
+            noupdate = is_noupdate(element)
+            for kind, xmlid in iter_references(element):
+                xmlid = xmlid if "." in xmlid else f"{module}.{xmlid}"
+                if xmlid != referrer and not (kind == "data" and noupdate):
+                    references.append((kind, xmlid, file_name, referrer))
+
+    def _check_references(self, records, references):
+        """ Warn about references that fail once a user deletes an industry
+        record (technical records of MODELS_TO_FORCECREATE are not checked):
+        - code getting it with env.ref() crashes when it runs: forcecreate
+          only brings the record back at the next update;
+        - data loaded again on update and referencing it makes the update
+          fail, unless the record is in 'features', which is always created
+          again before its references are loaded.
+        """
+        for kind, xmlid, file_name, referrer in references:
+            if xmlid not in records:
+                continue
+            model, in_features = records[xmlid]
+            if model in MODELS_TO_FORCECREATE:
+                continue
+            if kind == "code":
+                _logger.warning(
+                    "The code of %s crashes once %s is deleted: use env.ref('%s', raise_if_not_found=False) "
+                    "and handle a missing record in %s",
+                    referrer,
+                    xmlid,
+                    xmlid,
+                    file_name,
+                )
+            elif not in_features:
+                _logger.warning(
+                    "%s references %s and is loaded again on update: the update fails once %s is deleted, "
+                    "in %s",
+                    referrer,
+                    xmlid,
+                    xmlid,
+                    file_name,
+                )
 
     def _check_update_status(self, root, filename):
-        for record in root.xpath("//record") + root.xpath("//function") + root.xpath("//template"):
+        for record in root.xpath("//record | //function | //template"):
             model = record.get("model") or record.tag
             noupdate = False
             parent = record.getparent()
