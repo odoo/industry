@@ -3,7 +3,7 @@ import ast
 import os
 import pathlib
 from io import BytesIO
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
 
 class IndustryUtils:
@@ -71,6 +71,18 @@ class IndustryUtils:
         dependencies = self.get_dependencies(module_names)[1]
         modules = env['ir.module.module'].search([('name', 'in', list(dependencies))])
         return modules.button_immediate_install()
+
+    def get_python_modules(self, module_names: str):
+        """Return the bridges of the industries: the python modules of `addons` auto-installed with
+        dependencies of the industries (whatever their countries).
+        """
+        dependencies = self.get_dependencies(module_names)[1]
+        python_modules = []
+        for manifest_file in sorted(self.industry_path.glob('addons/*/__manifest__.py')):
+            manifest = ast.literal_eval(manifest_file.read_text(encoding='utf-8'))
+            if manifest.get('auto_install') and set(manifest.get('depends', [])) <= dependencies:
+                python_modules.append(manifest_file.parent.name)
+        return python_modules
 
     def has_module_dependency(self, module_name: str, dependency_module_name: str):
         industries, other_dep = self.get_dependencies(module_name, full_standard_list=True)
