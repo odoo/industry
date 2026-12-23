@@ -110,10 +110,9 @@
                                                                 <span class="s_website_form_label_content text-400">Material Required</span>
                                                             </label>
                                                             <select class="form-select s_website_form_input" name="tag_ids" id="ospklsn0upd">
-                                                                <option id="ospklsn0upd0" value="*steel_tag*" selected="selected">Steel</option>
-                                                                <option id="ospklsn0upd1" value="*stainless_steel_tag*">Stainless Steel</option>
-                                                                <option id="ospklsn0upd2" value="*aluminum_tag*">Aluminum</option>
-                                                                <option id="ospklsn0upd3" value="*other_material_tag*">Other / Not Sure Yet</option>
+                                                                <t t-foreach="request.env['crm.tag'].sudo().search([])" t-as="tag">
+                                                                    <option t-attf-id="ospklsn0upd{{tag.id}}" t-att-value="tag.id" t-out="tag.name"/>
+                                                                </t>
                                                             </select>
                                                         </div>
                                                         <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_required" data-type="text">
@@ -211,15 +210,6 @@
             </t>
         </field>
     </record>
-    <function model="ir.ui.view" name="write">
-        <value model="ir.ui.view" eval="obj().env.ref('metal_fabricator.view_page_contactus').id"/>
-        <value model="ir.ui.view" eval="{'arch': obj().env.ref('metal_fabricator.view_page_contactus').arch.replace(
-            '*steel_tag*', str(obj().env.ref('metal_fabricator.crm_tag_1').id)).replace(
-            '*stainless_steel_tag*', str(obj().env.ref('metal_fabricator.crm_tag_2').id)).replace(
-            '*aluminum_tag*', str(obj().env.ref('metal_fabricator.crm_tag_3').id)).replace(
-            '*other_material_tag*', str(obj().env.ref('metal_fabricator.crm_tag_4').id))
-        }"/>
-    </function>
     <function model="ir.model.fields" name="formbuilder_whitelist">
         <value eval="'crm.lead'"/>
         <value eval="['tag_ids']"/>

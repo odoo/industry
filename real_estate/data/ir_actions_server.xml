@@ -42,12 +42,15 @@ for rec in records:
         "default_res_id": rec.id,
         'default_set_sign_order': True,
         'default_property': rec.x_interested_in_id,
-        'default_signer_ids': [
-            (0, 0, {'partner_id': rec.partner_id.id, 'role_id': env.ref('real_estate.sign_item_role_9').id}),
-            (0, 0, {'partner_id': rec.x_interested_in_id.x_owner_id.id, 'role_id': env.ref('real_estate.sign_item_role_10').id}),
-        ],
         "default_reference_doc": f"crm.lead,{rec.id}",
     }
+    customer_role = env.ref('real_estate.sign_item_role_9', raise_if_not_found=False)
+    owner_role = env.ref('real_estate.sign_item_role_10', raise_if_not_found=False)
+    if customer_role and owner_role:
+        action['context']['default_signer_ids'] = [
+            (0, 0, {'partner_id': rec.partner_id.id, 'role_id': customer_role.id}),
+            (0, 0, {'partner_id': rec.x_interested_in_id.x_owner_id.id, 'role_id': owner_role.id}),
+        ]
         ]]></field>
     </record>
 </odoo>

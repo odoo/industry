@@ -82,22 +82,6 @@ for view in env['ir.ui.view'].sudo().search([('website_id', '=', website.id)]):
     if MARK in arch:
         view.write({'arch_db': resolve_markers(arch)})
 
-# The contact form files a crm.lead: its "You are ...?" checkboxes carry the
-# database ids of the crm tags, so they are patched in the same way.
-contactus = env.ref('gallery.view_page_contactus')
-tags = {
-    '*artist_tag*': 'gallery.crm_tag_1',
-    '*vendor_tag*': 'gallery.crm_tag_2',
-    '*museum_tag*': 'gallery.crm_tag_3',
-    '*press_tag*': 'gallery.crm_tag_5',
-    '*buyer*': 'gallery.crm_tag_6',
-    '*other_tag*': 'sales_team.categ_oppor8',
-}
-arch = contactus.arch_db or ''
-for marker, xml_id in tags.items():
-    arch = arch.replace(marker, str(env.ref(xml_id).id))
-contactus.write({'arch_db': arch})
-
 menus = env['website.menu']
 base_domain = [('website_id', '=', website.id)]
 

@@ -34,7 +34,9 @@ records.action_confirm()
 if round(sum(records.x_line_ids.mapped('x_share'))) != 100: raise UserError("The Share sum shall equal 100% to confirm the split.")
 note_details = dict()
 split_account_analytic_lines = dict()
-account_plan_column_name = records.env.ref('property_assets_distribution.account_analytic_plan_2')._column_name()
+plan = env.ref('property_assets_distribution.account_analytic_plan_2', raise_if_not_found=False) or env['account.analytic.plan'].search([('x_is_a_property_plan', '=', True)], limit=1)
+if not plan: raise UserError("No analytic plan found. Please configure an analytic plan marked as a property plan.")
+account_plan_column_name = plan._column_name()
 for line in records.x_line_ids:
     original_analytic_line = line.x_analytic_line_id
     analytic_id = line.x_analytic_account_id
@@ -73,10 +75,12 @@ for original_analytic_id, note_lines in note_details.items():
         <field name="state">code</field>
         <field name="code"><![CDATA[split_line_vals = []
 amount_total = 0
+plan = env.ref('property_assets_distribution.account_analytic_plan_2', raise_if_not_found=False) or env['account.analytic.plan'].search([('x_is_a_property_plan', '=', True)], limit=1)
+if not plan: raise UserError("No analytic plan found. Please configure an analytic plan marked as a property plan.")
+account_plan_column_name = plan._column_name()
 for analytic_line in records:
     amount_total += analytic_line.amount
     analytic_amount_split = analytic_line.amount / 2
-    account_plan_column_name = analytic_line.env.ref('property_assets_distribution.account_analytic_plan_2')._column_name()
     # add two split lines
     plan_id = analytic_line[account_plan_column_name].id if analytic_line[account_plan_column_name] else False
     split_line_vals.extend([
@@ -151,13 +155,13 @@ if voters: record['x_attendee_vote_ids'] = env['x_motion_vote'].create(voters).i
         <field name="binding_model_id" ref="calendar.model_calendar_event"/>
         <field name="model_id" ref="calendar.model_calendar_event"/>
         <field name="state">mail_post</field>
-        <field name="template_id" ref="mail_template_3"/>
+        <field name="template_id" eval="ref('mail_template_3', raise_if_not_found=False)"/>
         <field name="name">Condominium: Send General Meeting Report</field>
     </record>
     <record id="action_send_general_meeting_agenda" model="ir.actions.server">
         <field name="binding_model_id" ref="calendar.model_calendar_event"/>
         <field name="model_id" ref="calendar.model_calendar_event"/>
-        <field name="template_id" ref="mail_template_2"/>
+        <field name="template_id" eval="ref('mail_template_2', raise_if_not_found=False)"/>
         <field name="state">mail_post</field>
         <field name="name">Condominium: Send General Meeting Agenda</field>
     </record>
