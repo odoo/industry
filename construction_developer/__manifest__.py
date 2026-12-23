@@ -13,7 +13,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/stock_location.xml',
 
         'features/product/automate_cost_update.xml',
         'features/product/pricelist_margin.xml',
@@ -25,6 +24,7 @@
 
         'features/sale/sol_numbering.xml',
         'features/stock/so_worksite_loc/so_worksite_loc.xml',
+        'data/stock_location.xml',
         'features/stock/route_configs.xml',
         'features/stock/so_confirm_link_stock.xml',
         'features/mrp/so_confirm_link_mrp.xml',

@@ -61,13 +61,9 @@
                                             </label>
                                             <select class="form-select s_website_form_input"
                                                 name="tag_ids" required="" id="o3y641ou74uy">
-                                                <option id="o3y641ou74uy0" value="*become_a_partner_tag*">Become a
-                                                    Partner</option>
-                                                <option id="o3y641ou74uy1" value="*venue_booking_tag*">Venue Booking</option>
-                                                <option id="o3y641ou74uy2" value="*recording_and_streaming_tag*">Recording
-                                                    &amp;amp; Streaming</option>
-                                                <option id="o3y641ou74uy3" value="*other_tag*">Other</option>
-                                                <option id="o3y641ou74uy4" value="*want_to_talk_tag*">Want to Talk</option>
+                                                <t t-foreach="request.env['crm.tag'].sudo().search([])" t-as="tag">
+                                                    <option t-attf-id="o3y641ou74uy{{tag.id}}" t-att-value="tag.id" t-out="tag.name"/>
+                                                </t>
                                             </select>
                                         </div>
 
@@ -116,16 +112,6 @@
             </t>
         </field>
     </record>
-    <function model="ir.ui.view" name="write">
-        <value model="ir.ui.view" eval="obj().env.ref('concert_halls.view_page_business').id"/>
-        <value model="ir.ui.view" eval="{'arch': obj().env.ref('concert_halls.view_page_business').arch.replace(
-            '*become_a_partner_tag*', str(obj().env.ref('concert_halls.crm_tag_1').id)).replace(
-            '*venue_booking_tag*', str(obj().env.ref('concert_halls.crm_tag_2').id)).replace(
-            '*recording_and_streaming_tag*', str(obj().env.ref('concert_halls.crm_tag_3').id)).replace(
-            '*other_tag*', str(obj().env.ref('concert_halls.crm_tag_4').id)).replace(
-            '*want_to_talk_tag*', str(obj().env.ref('concert_halls.crm_tag_5').id))
-        }"/>
-    </function>
     <function model="ir.model.fields" name="formbuilder_whitelist">
         <value eval="'crm.lead'"/>
         <value eval="['tag_ids']"/>
