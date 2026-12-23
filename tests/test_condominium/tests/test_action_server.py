@@ -2,10 +2,11 @@
 
 import datetime
 
-from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
+
+from odoo import Command
 
 
 @tagged("post_install", "-at_install")
@@ -79,6 +80,16 @@ class CondominiumActionServerTestCase(TransactionCase):
         })
 
     @classmethod
+    def _make_tenant_line(cls, prop, tenant, start_date, end_date=False):
+        return cls.env["x_stake_holder"].create({
+            "x_property_id": prop.id,
+            "x_stake_holder": tenant.id,
+            "x_type": "tenant",
+            "x_start_date": start_date,
+            "x_end_date": end_date,
+        })
+
+    @classmethod
     def _make_distribution_key(cls, name, based_on="Shares", ratio_ids=None, meter=None):
         vals = {
             "x_name": name,
@@ -92,7 +103,7 @@ class CondominiumActionServerTestCase(TransactionCase):
             vals["x_meter"] = meter.id
         return cls.env["x_distribution_key"].create(vals)
 
-    def _make_bill(self, distribution_key, price_unit, name="Service", period_start=None, period_end=None):
+    def _make_bill(self, distribution_key, price_unit, name="Service", period_start=None, period_end=None, distribution_target=None):
         vals = {
             "move_type": "in_invoice",
             "partner_id": self.owner_1.id,
@@ -106,6 +117,8 @@ class CondominiumActionServerTestCase(TransactionCase):
             vals["x_period_start"] = period_start
         if period_end:
             vals["x_period_end"] = period_end
+        if distribution_target:
+            vals["x_distribution_perimeter"] = distribution_target
         return self.env["account.move"].create(vals)
 
     def _make_reading(self, prop, date, quantity):
@@ -223,6 +236,104 @@ class CondominiumActionServerTestCase(TransactionCase):
             bill.invoice_line_ids.analytic_distribution,
             {str(self.analytic_1.id): 80.0, str(self.analytic_2.id): 20.0},
             "Costs should be distributed based on meter consumption ratio (80/20).",
+        )
+
+    def test_distribute_costs_shares_without_period(self):
+        today = datetime.date.today()
+        self.owner_line_2.write({"x_end_date": today - datetime.timedelta(days=1)})
+        owner_3 = self.env["res.partner"].create({"name": "Charlie Owner"})
+        analytic_3 = self._make_owner_line(self.property_2, owner_3, today).x_account
+
+        # distrubte costs with no date period set
+        bill = self._make_bill(self.distribution_key, 1000.0, "Cleaning")
+        self._run_action(self.action_distribute_costs, bill)
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 60.0, str(analytic_3.id): 40.0},
+            "Without period, costs should be distributed to the current owners.",
+        )
+
+        # distrubte costs with only end date set
+        bill = self._make_bill(self.distribution_key, 1000.0, "Cleaning", period_end=today - datetime.timedelta(days=1))
+        self._run_action(self.action_distribute_costs, bill)
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 60.0, str(self.analytic_2.id): 40.0},
+            "Without period start, costs should be distributed to the owners at period end.",
+        )
+
+    def test_distribute_costs_target(self):
+        tenant = self.env["res.partner"].create({"name": "Tina Tenant"})
+        tenant_analytic = self._make_tenant_line(self.property_1, tenant, datetime.date(2026, 1, 1)).x_account
+
+        # Owners only, by default
+        bill = self._make_bill(self.distribution_key, 1000.0, "Cleaning")
+        self.assertEqual(bill.x_distribution_perimeter, "owner", "Costs should be distributed to owners by default.")
+        self._run_action(self.action_distribute_costs, bill)
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 60.0, str(self.analytic_2.id): 40.0},
+            "Tenant accounts should be ignored when distributing to owners only.",
+        )
+
+        # Tenants only
+        bill.x_distribution_perimeter = "tenant"
+        self._run_action(self.action_distribute_costs, bill)
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(tenant_analytic.id): 100.0},
+            "Owner accounts should be ignored when distributing to tenants only.",
+        )
+
+        # Owners and tenants
+        bill.x_distribution_perimeter = "both"
+        self._run_action(self.action_distribute_costs, bill)
+        self.assertEqual(
+            set(bill.invoice_line_ids.analytic_distribution),
+            {str(self.analytic_1.id), str(self.analytic_2.id), str(tenant_analytic.id)},
+            "Both owner and tenant accounts should be used when distributing to owners and tenants.",
+        )
+
+    def test_distribute_costs_on_change(self):
+        self.owner_line_2.write({"x_end_date": datetime.date(2026, 1, 10)})
+        owner_3 = self.env["res.partner"].create({"name": "Charlie Owner"})
+        analytic_3 = self._make_owner_line(self.property_2, owner_3, datetime.date(2026, 1, 11)).x_account
+        tenant = self.env["res.partner"].create({"name": "Tina Tenant"})
+        tenant_analytic = self._make_tenant_line(self.property_1, tenant, datetime.date(2026, 1, 1)).x_account
+
+        bill = self._make_bill(
+            self.distribution_key,
+            1000.0,
+            "Cleaning",
+            period_start=datetime.date(2026, 1, 1),
+            period_end=datetime.date(2026, 1, 10),
+        )
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 60.0, str(self.analytic_2.id): 40.0},
+            "Costs should be distributed when the bill is created.",
+        )
+
+        bill.x_period_end = datetime.date(2026, 1, 20)
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 60.0, str(self.analytic_2.id): 20.0, str(analytic_3.id): 20.0},
+            "Changing the period should distribute the costs again.",
+        )
+        bill.x_distribution_key = self._make_distribution_key(
+            "Apt 101 Key",
+            ratio_ids=[Command.create({"x_owner": self.owner_1.id, "x_property_ratios": self.property_1.id, "x_ratio": 100.0})],
+        )
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(self.analytic_1.id): 100.0},
+            "Changing the key should distribute the costs again.",
+        )
+        bill.x_distribution_perimeter = "tenant"
+        self.assertEqual(
+            bill.invoice_line_ids.analytic_distribution,
+            {str(tenant_analytic.id): 100.0},
+            "Changing the perimeter should distribute the costs again.",
         )
 
     # -------------------------------------------------------------------------
