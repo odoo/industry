@@ -1,6 +1,6 @@
 {
     'name': 'Corporate Gifts',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Supply Chain',
     'depends': [
         'base_automation',
@@ -25,7 +25,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/mail_template.xml',
         'data/product_public_category.xml',
         'data/project_task_type.xml',
@@ -42,9 +41,6 @@
         'data/product_image.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/ir_attachment_post.xml',
         'data/crm_tag.xml',
@@ -88,7 +84,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",

@@ -1,6 +1,6 @@
 {
     'name': 'Fine Dining Restaurant',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Hospitality',
     'depends': [
         'account_followup',
@@ -23,15 +23,11 @@
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/product_pricelist_item.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_default_data.xml',
         'data/uom_uom.xml',
         'data/product_product.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/pos_config.xml',
     ],
@@ -71,7 +67,6 @@
     'author': 'Odoo S.A.',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/appointment_templates.xml',
         'demo/website/pages/home.xml',

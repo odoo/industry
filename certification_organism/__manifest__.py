@@ -1,6 +1,6 @@
 {
     'name': 'Audit & Certification',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -22,10 +22,7 @@
         'data/worksheet_template.xml',
         'data/project_project.xml',
         'data/product_product.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/ir_attachment_post.xml',
         'data/website_view.xml',
         'data/website_page.xml',
         'data/website_menu.xml',
@@ -55,7 +52,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/pages/home.xml",

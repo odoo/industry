@@ -1,6 +1,6 @@
 {
     'name': 'Food Trucks',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -15,8 +15,6 @@
         'data/crm_tag.xml',
         'data/uom_uom.xml',
         'data/product_product.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/res_config_settings.xml',
     ],
@@ -35,7 +33,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'images': ['images/main.png'],

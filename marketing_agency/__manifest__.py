@@ -1,6 +1,6 @@
 {
     'name': 'Marketing Agency',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -32,13 +32,10 @@
         'data/project_project.xml',
         'data/product_product.xml',
         'data/ir_attachment.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/sale_order_spreadsheet.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/crm_tag.xml',
         'data/install_apps.xml',
     ],
@@ -76,7 +73,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'static/src/scss/primary_variables.scss',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',

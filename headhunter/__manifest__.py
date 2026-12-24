@@ -1,6 +1,6 @@
 {
     'name': 'Talent Acquisition',
-    'version': '1.14',
+    'version': '1.15',
     'category': 'Services',
     'depends': [
         'account',
@@ -29,7 +29,6 @@
         'data/ir_model.xml',
         'data/ir_access.xml',
         'data/ir_model_fields.xml',
-        'data/ir_attachment_pre.xml',
         'data/base_automation.xml',
         'data/mail_template.xml',
         'data/ir_actions_act_window.xml',
@@ -42,9 +41,6 @@
         'data/product_product.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/appointment_type.xml',
         'data/hr_department.xml',
@@ -93,7 +89,6 @@
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/portal_templates.xml",
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "data/uninstall_hook.xml",
         "demo/website/views/website_templates.xml",

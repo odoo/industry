@@ -1,6 +1,6 @@
 {
     'name': 'Driving School',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -16,8 +16,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/uom_uom.xml',
         'data/product_ribbon.xml',
         'data/product_template.xml',
@@ -38,7 +36,6 @@
         'data/fleet_vehicle_log_services.xml',
         'data/hr_job.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -66,7 +63,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website_view.xml',
     ],
     'application': True,

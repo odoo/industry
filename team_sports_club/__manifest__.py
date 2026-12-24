@@ -1,6 +1,6 @@
 {
     'name': 'Team Sports Club',
-    'version': '2.7',
+    'version': '2.8',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -44,7 +44,6 @@
         'data/product_product.xml',
         'data/mailing_filter.xml',
         'data/mailing_mailing.xml',
-        'data/knowledge_article.xml',
         'data/planning_role.xml',
         'data/product_pricelist_item.xml',
         'data/project_task_type.xml',
@@ -53,7 +52,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/website_menu.xml',
     ],
     'demo': [
@@ -96,7 +94,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/pages/home.xml',

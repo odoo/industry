@@ -1,13 +1,12 @@
 {
     'name': 'Garage & Auto repair',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'depends': [
         'base_industry_data',
         'calendar',
         'contacts',
         'hr_fleet',
-        'knowledge',
         'purchase',
         'sale_project',
         'sale_timesheet',
@@ -42,8 +41,6 @@
         'data/ir_attachment_post.xml',
         'data/sign_template.xml',
         'data/sign_item.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -69,7 +66,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         "data/qweb_view.xml",
         "demo/website_view.xml",
     ],

@@ -1,6 +1,6 @@
 {
     'name': 'Catering',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -23,8 +23,6 @@
         'data/crm_stage.xml',
         'data/ir_attachment_pre.xml',
         'data/mail_template.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/planning_role.xml',
         'data/product_category.xml',
         'data/project_task_type.xml',
@@ -33,7 +31,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/ir_ui_menu.xml',
     ],
     'demo': [
@@ -76,7 +73,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/blog_blog.xml',
         'demo/blog_post.xml',
         'demo/website/views/website_templates.xml',

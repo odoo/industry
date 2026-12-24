@@ -1,6 +1,6 @@
 {
     'name': 'Architecture Firm',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Services',
     'depends': [
         'account_followup',
@@ -38,9 +38,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/appointment_type.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
@@ -74,7 +71,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/uninstall_hook.xml",
         "data/website_view.xml",
         'demo/website/views/website_templates.xml',

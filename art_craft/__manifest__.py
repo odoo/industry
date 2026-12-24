@@ -1,6 +1,6 @@
 {
     'name': 'Arts & Crafts Store',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Retail',
     'depends': [
         'appointment',
@@ -29,9 +29,6 @@
         'data/product_template_attribute_value.xml',
         'data/product_product.xml',
         'data/product_pricelist_item.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/pos_config.xml',
         'data/ir_ui_menu.xml',
         'data/mail_message.xml',
@@ -72,7 +69,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         "demo/website/views/website_event_templates.xml",

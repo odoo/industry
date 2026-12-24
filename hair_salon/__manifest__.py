@@ -1,6 +1,6 @@
 {
     'name': 'Hair Salon',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Services',
     'depends': [
         'base_automation',
@@ -8,7 +8,6 @@
         'calendar',
         'contacts',
         'hr',
-        'knowledge',
         'planning',
         'pos_loyalty',
         'purchase',
@@ -19,7 +18,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/ir_actions_server.xml',
@@ -33,14 +31,10 @@
         'data/product_template_attribute_line.xml',
         'data/product_template_attribute_value.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/appointment_type.xml',
         'data/ir_ui_menu.xml',
         'data/ir_actions_actions.xml',
-        'data/knowledge_tour.xml',
         'data/uninstall_hook.xml',
     ],
     'demo': [
@@ -66,17 +60,10 @@
         'demo/purchase_order_confirm.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'hair_salon/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/uninstall_hook.xml",
-        "static/src/js/my_tour.js",
         "demo/website/pages/home.xml",
         "demo/website/pages/contactus.xml",
         "demo/website/views/website_templates.xml",

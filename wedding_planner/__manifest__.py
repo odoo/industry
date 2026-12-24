@@ -1,6 +1,6 @@
 {
     'name': 'Wedding Planner',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -19,7 +19,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
         'data/project_task.xml',
@@ -29,9 +28,6 @@
         'data/ir_attachment_post.xml',
         'data/sign_template.xml',
         'data/sign_item.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/crm_tag.xml',
     ],
@@ -53,7 +49,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'images': ['images/main.png'],

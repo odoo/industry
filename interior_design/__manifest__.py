@@ -1,6 +1,6 @@
 {
     'name': 'Interior Design',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Construction',
     'author': 'Odoo S.A.',
     'depends': [
@@ -14,13 +14,9 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
         'data/crm_team.xml',
         'data/mail_template.xml',
         'data/documents_document.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/planning_role.xml',
         'data/product_category.xml',
         'data/product_public_category.xml',
@@ -68,7 +64,6 @@
     'application': True,
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website_view.xml',
     ],
     'images': [

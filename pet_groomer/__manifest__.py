@@ -1,6 +1,6 @@
 {
     'name': 'Pet Groomers',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -16,7 +16,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model.xml',
         'data/product_category.xml',
         'data/ir_model_fields.xml',
@@ -26,8 +25,6 @@
         'data/ir_ui_menu.xml',
         'data/ir_access.xml',
         'data/ir_default.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/product_product.xml',
         'data/product_tag.xml',
@@ -37,7 +34,6 @@
         'data/x_species.xml',
         'data/x_breed.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -71,7 +67,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/contactus.xml',

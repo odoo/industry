@@ -1,6 +1,6 @@
 {
     'name': 'Personal Trainer',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_hr',
@@ -13,7 +13,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/project_task_type.xml',
         'data/project_tags.xml',
         'data/project_project.xml',
@@ -21,9 +20,6 @@
         'data/product_product.xml',
         'data/appointment_type.xml',
         'data/crm_stage.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -41,7 +37,6 @@
     'images': ['images/main.png'],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'url': "https://www.odoo.com/trial?industry&selected_app=personal_trainer",

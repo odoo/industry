@@ -1,13 +1,12 @@
 {
     'name': 'Electronic Store',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Retail',
     'depends': [
         'crm',
         'documents_project_sale',
         'helpdesk_account',
         'helpdesk_repair',
-        'knowledge',
         'planning_field_service_sale_stock',
         'planning_field_service_sale_worksheet',
         'point_of_sale',
@@ -24,7 +23,6 @@
         'data/res_config_settings.xml',
         'data/base_automation.xml',
         'data/ir_actions_server.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/product_public_category.xml',
@@ -37,11 +35,7 @@
         'data/pos_config.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -88,16 +82,9 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'electronic_store/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         "demo/website/views/website_helpdesk_templates.xml",

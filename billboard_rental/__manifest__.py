@@ -1,6 +1,6 @@
 {
     'name': 'Billboard Rental',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -31,8 +31,6 @@
         'data/crm_stage.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/appointment_type.xml',
     ],
@@ -53,7 +51,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "demo/website_view.xml",
     ],

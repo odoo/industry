@@ -1,13 +1,12 @@
 {
     'name': 'Fast Food',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Hospitality',
     'depends': [
         'account_followup',
         'calendar',
         'contacts',
         'hr',
-        'knowledge',
         'planning',
         'pos_enterprise',
         'pos_loyalty',
@@ -19,16 +18,11 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/pos_config.xml',
-        'data/ir_attachment_pre.xml',
         'data/product_category.xml',
         'data/uom_uom.xml',
         'data/stock_route.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -46,15 +40,8 @@
         'demo/purchase_order_post.xml',
         'demo/planning_slot.xml',
     ],
-    'assets': {
-        'web.assets_backend': [
-            'fast_food/static/src/js/my_tour.js',
-        ]
-    },
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
     ],
     'license': 'OEEL-1',
     'author': 'Odoo S.A.',

@@ -1,6 +1,6 @@
 {
     'name': 'Microbrewery',
-    'version': '2.13',
+    'version': '2.14',
     'category': 'Supply Chain',
     'depends': [
         'account',
@@ -24,7 +24,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/product_public_category.xml',
         'data/product_category.xml',
         'data/uom_uom.xml',
@@ -50,10 +49,7 @@
         'data/mrp_routing_workcenter.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/quality_point.xml',
         'data/appointment_type.xml',
         'data/website_view.xml',
@@ -92,7 +88,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/pages/about_us.xml",

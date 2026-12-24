@@ -1,6 +1,6 @@
 {
     'name': 'Cleaning Services',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -25,8 +25,6 @@
         'data/crm_tag.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -45,7 +43,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'images': ['images/main.png'],
     'application': True,

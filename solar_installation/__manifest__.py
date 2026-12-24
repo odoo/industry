@@ -1,6 +1,6 @@
 {
     'name': 'Solar Energy Systems',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Construction',
     'depends': [
         'account_followup',
@@ -26,7 +26,6 @@
         'data/base_automation.xml',
         'data/ir_actions_server.xml',
         'data/helpdesk_config.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/project_task_type.xml',
@@ -38,9 +37,6 @@
         'data/product_product.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/mrp_bom.xml',
         'data/mrp_bom_line.xml',
@@ -49,7 +45,6 @@
         'data/website_view.xml',
         'data/website_page.xml',
         'data/website_menu.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -90,17 +85,10 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'solar_installation/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
-        "static/src/js/my_tour.js",
         "static/src/scss/primary_variables.scss",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_helpdesk_templates.xml",

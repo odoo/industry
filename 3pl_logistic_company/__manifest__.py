@@ -1,7 +1,7 @@
 {
     'name': '3PL Logistic Company',
     'author': 'Odoo S.A.',
-    'version': '1.11',
+    'version': '1.12',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -23,10 +23,6 @@
         'data/ir_module_module_dependency.xml',
         'data/ir_model.xml',
         'data/ir_access.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/ir_model_fields.xml',
         'data/ir_actions_act_window.xml',
         'data/portal_templates.xml',
@@ -83,7 +79,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/portal_templates.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',

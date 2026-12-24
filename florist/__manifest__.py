@@ -1,6 +1,6 @@
 {
     'name': 'Florist',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -19,7 +19,6 @@
         'data/ir_ui_menu.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/pos_category.xml',
         'data/pos_config.xml',
         'data/product_category.xml',
@@ -35,11 +34,8 @@
         'data/project_task_type.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/mail_message.xml',
         'data/mail_template.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -77,7 +73,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/contactus.xml',
         'demo/website/views/website_templates.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Carpenter',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -16,9 +16,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/ir_ui_menu.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
         'data/project_task.xml',
@@ -27,7 +24,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -54,7 +50,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
     ],
     'images': [
         'images/main.png',

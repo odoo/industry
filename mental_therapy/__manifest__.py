@@ -1,26 +1,20 @@
 {
     'name': 'Mental Therapy',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
         'appointment_account_payment',
         'appointment_crm',
-        'knowledge',
         'sale_crm',
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/email_template.xml',
         'data/appointment_type.xml',
         'data/crm_stage.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
         'data/product_product.xml',
     ],
     'demo': [
@@ -33,16 +27,9 @@
         'demo/account_move_line.xml',
         'demo/account_move_post.xml',
     ],
-    'assets': {
-        'web.assets_backend': [
-            'mental_therapy/static/src/js/my_tour.js',
-        ]
-    },
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
-        "static/src/js/my_tour.js",
     ],
     'application': True,
     'images': [

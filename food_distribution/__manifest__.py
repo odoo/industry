@@ -1,6 +1,6 @@
 {
     'name': 'Food Distribution',
-    'version': '1.10',
+    'version': '1.11',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -34,7 +34,6 @@
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/res_company.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/uom_uom.xml',
         'data/x_nutritional_facts.xml',
@@ -48,7 +47,6 @@
         'data/mrp_routing_workcenter.xml',
         'data/quality_point.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/set_mto_without_date.xml',
@@ -72,7 +70,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/qweb_view.xml',
         'data/res_config_settings.xml',
     ],

@@ -1,6 +1,6 @@
 {
     'name': 'Electricians',
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Services',
     'depends': [
         'appointment',
@@ -15,7 +15,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_actions_act_window.xml',
         'data/ir_ui_view.xml',
@@ -26,9 +25,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/res_config_settings.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -53,7 +49,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'images': ['images/main.png'],
     'application': True,

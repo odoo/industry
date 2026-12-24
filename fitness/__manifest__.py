@@ -1,6 +1,6 @@
 {
     'name': 'Fitness Center',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Health and Fitness',
     'depends': [
         'base_industry_data',
@@ -37,9 +37,6 @@
         'data/product_product.xml',
         'data/product_pricelist_membership.xml',
         'data/pos_config.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/appointment_resource.xml',
         'data/appointment_type.xml',
@@ -87,7 +84,6 @@
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/appointment_view.xml",
-        "data/knowledge_article.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         'demo/website/views/website_appointment_templates.xml',

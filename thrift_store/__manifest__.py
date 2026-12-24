@@ -1,6 +1,6 @@
 {
     'name': 'Thrift Store',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Retail',
     'depends': [
         'base_industry_data',
@@ -12,10 +12,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/pos_category.xml',
         'data/pos_config.xml',
@@ -40,7 +36,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
     ],
     'license': 'OEEL-1',
     'author': 'Odoo S.A.',

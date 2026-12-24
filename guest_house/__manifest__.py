@@ -1,6 +1,6 @@
 {
     'name': 'Guest House',
-    'version': '1.11',
+    'version': '1.12',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -14,8 +14,6 @@
         'data/resource_resource.xml',
         'data/product_product.xml',
         'data/product_template_attribute_line.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/ir_ui_menu.xml',
         'data/ir_ui_view.xml',
@@ -44,7 +42,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/website_view.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',

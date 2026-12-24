@@ -1,6 +1,6 @@
 {
     'name': 'Event Management',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -43,10 +43,7 @@
         'data/hr_job.xml',
         'data/planning_role.xml',
         'data/planning_slot_template.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
         'data/ir_ui_menu.xml',
@@ -92,7 +89,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/website_view.xml',
         'demo/website_view.xml',
     ],

@@ -1,6 +1,6 @@
 {
     'name': 'Holiday House',
-    'version': '1.10',
+    'version': '1.11',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -15,8 +15,6 @@
         'data/product_template_attribute_line.xml',
         'data/product_image.xml',
         'data/product_product.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/views.xml',
         'data/ir_ui_view.xml',
@@ -52,7 +50,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/web_views.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',

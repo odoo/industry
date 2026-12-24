@@ -278,7 +278,6 @@ class TestEnv(IndustryCase):
                 self._check_xml_style(decoded_content, tree, module, file_name)
                 self._check_odoo_contact_data(decoded_content, file_name)
                 self._check_trigger_field_ids_is_set(tree, file_name)
-                self._check_knowledge_article_is_locked(tree, file_name)
                 checked_records_with_user = self._check_user_is_set(tree, checked_records_with_user)
                 self._check_duplicate_records(tree, file_name)
                 self._check_website_published_false(tree, file_name)
@@ -599,21 +598,6 @@ class TestEnv(IndustryCase):
                 ids,
             )
 
-    def _check_knowledge_article_is_locked(self, root, file_name):
-        all_ids, locked_ids = set(), set()
-        for record in root.xpath("//record[@model='knowledge.article']"):
-            if record_id := record.get("id"):
-                all_ids.add(record_id)
-                if record.xpath(".//field[@name='is_locked']/@eval") in [["True"], ["1"]]:
-                    locked_ids.add(record_id)
-        ids = ", ".join(record_id for record_id in all_ids - locked_ids)
-        if ids:
-            _logger.warning(
-                "Knowledge articles %s in %s should have 'is_locked' set to True.",
-                ids,
-                file_name,
-            )
-
     def _check_is_published_false(self, root, file_name):
         ids = ", ".join(record.get('id') for record in root.xpath(
             "//record[not(@model='website.page')]"
@@ -790,8 +774,6 @@ class TestEnv(IndustryCase):
                 ids,
                 file_name,
             )
-        if file_name == 'knowledge_article.xml':
-            return
         ids = ", ".join(template.get('id') for template in root.xpath("//template[not(@active='True')]"))
         if ids:
             _logger.warning(

@@ -1,6 +1,6 @@
 {
     'name': 'Bar & Pub',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Hospitality',
     'depends': [
         'base_industry_data',
@@ -19,7 +19,6 @@
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/product_pricelist_item.xml',
-        'data/ir_attachment_pre.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
         'data/planning_role.xml',
@@ -28,9 +27,6 @@
         'data/uom_uom.xml',
         'data/stock_route.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/kitchen_display.xml',
     ],
@@ -56,7 +52,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'images': ['images/main.png'],

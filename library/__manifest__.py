@@ -1,6 +1,6 @@
 {
     'name': 'Library',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -20,7 +20,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/stock_route.xml',
@@ -31,8 +30,6 @@
         'data/base_automation.xml',
         'data/mail_template.xml',
         'data/ir_ui_menu.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/product_category.xml',
         'data/product_public_category.xml',
@@ -40,7 +37,6 @@
         'data/product_product.xml',
         'data/product_pricelist_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/ir_filters.xml',
         'data/stock_rule.xml',
         'data/delivery_carrier.xml',
@@ -84,7 +80,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/about_us.xml',
         'demo/website/pages/home.xml',

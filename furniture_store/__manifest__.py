@@ -1,6 +1,6 @@
 {
     'name': 'Furniture Store',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'depends': [
         'base_industry_data',
@@ -21,9 +21,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/product_category.xml',
         'data/product_public_category.xml',
@@ -41,7 +38,6 @@
         'data/res_config_settings.xml',
         'data/product_pricelist_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -72,7 +68,6 @@
     'author': 'Odoo S.A.',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/pages/home.xml',

@@ -1,6 +1,6 @@
 {
     'name': 'Accounting Firm',
-    'version': '1.13',
+    'version': '1.14',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -36,8 +36,6 @@
         'data/x_aml_risk_type.xml',
         'data/mail_activity_type.xml',
         'data/crm_stage.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favourite.xml',
         'data/planning_role.xml',
         'data/product_category.xml',
         'data/documents_document.xml',
@@ -82,7 +80,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
     ],
     'application': True,
     'images': [

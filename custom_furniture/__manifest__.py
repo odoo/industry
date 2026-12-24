@@ -1,6 +1,6 @@
 {
     'name': 'Custom Furniture Production',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Supply Chain',
     'depends': [
         'account_followup',
@@ -22,7 +22,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/ir_ui_menu.xml',
-        'data/ir_attachment_pre.xml',
         'data/project_task_type.xml',
         'data/product_category.xml',
         'data/project_project.xml',
@@ -43,9 +42,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/quotation_document.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/quality_point.xml',
     ],
@@ -73,7 +69,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'license': 'OEEL-1',
     'application': True,

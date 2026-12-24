@@ -1,6 +1,6 @@
 {
     'name': 'Wine Shop',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -28,15 +28,11 @@
         'data/product_attribute_value.xml',
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
-        'data/ir_attachment.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_config.xml',
         'data/product_pricelist_item.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -80,7 +76,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/contactus.xml',

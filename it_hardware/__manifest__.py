@@ -1,11 +1,10 @@
 {
     'name': 'IT Hardware & Support',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Services',
     'depends': [
         'account_followup',
         'helpdesk_repair',
-        'knowledge',
         'planning_field_service_sale_timesheet',
         'purchase_stock',
         'sale_crm',
@@ -17,7 +16,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/stock_picking_type.xml',
         'data/project_task_type.xml',
         'data/product_category.xml',
@@ -30,14 +28,10 @@
         'data/product_product.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
         'data/helpdesk_config.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/product_pricelist.xml',
@@ -70,17 +64,10 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'it_hardware/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
-        "static/src/js/my_tour.js",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         "demo/website/views/website_helpdesk_templates.xml",

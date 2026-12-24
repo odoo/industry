@@ -1,6 +1,6 @@
 {
     'name': 'Escape Rooms',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -18,8 +18,6 @@
         'data/appointment_type.xml',
         'data/appointment_resource.xml',
         'data/crm_tag.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/planning_role.xml',
         'data/pos_category.xml',
         'data/product_public_category.xml',
@@ -28,7 +26,6 @@
         'data/product_product.xml',
         'data/pos_config.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
     ],
@@ -57,7 +54,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/website_view.xml',
         'demo/website_view.xml',
     ],

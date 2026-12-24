@@ -1,6 +1,6 @@
 {
     'name': 'Bike Shop',
-    'version': '2.2',
+    'version': '2.3',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -18,9 +18,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/product_public_category.xml',
         'data/product_category.xml',
@@ -34,7 +31,6 @@
         'data/pos_config.xml',
         'data/product_pricelist_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/appointment_type.xml',
@@ -89,7 +85,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/about.xml',

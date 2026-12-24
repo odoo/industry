@@ -1,6 +1,6 @@
 {
     'name': 'Hotel',
-    'version': '1.19',
+    'version': '1.20',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -19,8 +19,6 @@
         'data/product_template_attribute_line.xml',
         'data/product_image.xml',
         'data/product_product.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/views.xml',
         'data/res_config_settings.xml',
@@ -47,7 +45,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/pages/home.xml',
