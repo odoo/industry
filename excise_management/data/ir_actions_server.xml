@@ -17,10 +17,17 @@ if (categ := record.x_excise_category):
 common_values = {'name': 'Ex. ' + record.x_name, 'description': record.x_description, 'amount_type': 'code',
     'price_include_override': 'tax_included', 'include_base_amount': True, 'formula': 'quantity * product.x_excise_amount',
     'tax_group_id': env.ref('excise_management.excises_tax_group').id}
-record['x_sales_tax_id'] = env['account.tax'].create(common_values | {'type_tax_use': 'sale'})
-record['x_purchase_tax_id'] = env['account.tax'].create(common_values | {'type_tax_use': 'purchase'})
+taxes = {}
+for tax_type in ('sale', 'purchase'):
+    taxes[tax_type] = env['account.tax'].search([
+        ('name', '=', common_values['name']),
+        ('type_tax_use', '=', tax_type),
+        ('company_id', '=', env.company.id),
+    ], limit=1) or env['account.tax'].create(common_values | {'type_tax_use': tax_type})
+record.write({'x_sales_tax_id': taxes['sale'].id, 'x_purchase_tax_id': taxes['purchase'].id})
 for fp in env['account.fiscal.position'].search([('x_is_fiscal_deposit', '=', True)]):
-    env['account.fiscal.position.tax'].create([{'position_id': fp.id, 'tax_src_id': record.x_sales_tax_id.id}, {'position_id': fp.id, 'tax_src_id': record.x_purchase_tax_id.id}])
+    mapped_taxes = fp.tax_ids.tax_src_id
+    env['account.fiscal.position.tax'].create([{'position_id': fp.id, 'tax_src_id': tax.id} for tax in taxes.values() if tax not in mapped_taxes])
     ]]></field>
         <field name="model_id" ref="excise_category"/>
         <field name="state">code</field>
