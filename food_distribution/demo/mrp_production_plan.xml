@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo noupdate="1" context="{'mail_auto_subscribe_no_notify': True}">
+  <!--
+    Work order planning of the coming days.
+    Today's work orders get their operator and fixed morning slots: planning never starts before now,
+    and the demo may be installed late in the day.
+  -->
+  <function name="write" model="mrp.workorder">
+    <value model="mrp.workorder" search="[('production_id', '=', ref('mrp_production_28'))]"/>
+    <value eval="{
+      'date_start': DateTime.today().replace(hour=8, minute=0, second=0, microsecond=0),
+      'date_finished': DateTime.today().replace(hour=9, minute=10, second=0, microsecond=0),
+      'employee_assigned_ids': [(6, 0, [ref('hr_employee_1')])],
+    }"/>
+  </function>
+  <function name="write" model="mrp.workorder">
+    <value model="mrp.workorder" search="[('production_id', '=', ref('mrp_production_45'))]"/>
+    <value eval="{
+      'date_start': DateTime.today().replace(hour=8, minute=0, second=0, microsecond=0),
+      'date_finished': DateTime.today().replace(hour=9, minute=50, second=0, microsecond=0),
+      'employee_assigned_ids': [(6, 0, [ref('hr_employee_3')])],
+    }"/>
+  </function>
+  <function name="write" model="mrp.workorder">
+    <value model="mrp.workorder" search="[('production_id', '=', ref('mrp_production_29'))]"/>
+    <value eval="{
+      'date_start': DateTime.today().replace(hour=9, minute=30, second=0, microsecond=0),
+      'date_finished': DateTime.today().replace(hour=10, minute=20, second=0, microsecond=0),
+      'employee_assigned_ids': [(6, 0, [ref('hr_employee_2')])],
+    }"/>
+  </function>
+  <function name="write" model="mrp.workorder">
+    <value model="mrp.workorder" search="[('production_id', '=', ref('mrp_production_30'))]"/>
+    <value eval="{
+      'date_start': DateTime.today().replace(hour=10, minute=30, second=0, microsecond=0),
+      'date_finished': DateTime.today().replace(hour=11, minute=10, second=0, microsecond=0),
+      'employee_assigned_ids': [(6, 0, [ref('hr_employee_2')])],
+    }"/>
+  </function>
+  <!--
+    Next days, sale orders' salads included: each order is planned from its own start date,
+    in start date order, within the work centers' working hours. Later orders stay to schedule.
+  -->
+  <function name="button_plan" model="mrp.production">
+    <value model="mrp.production" eval="obj().search([
+      ('state', '=', 'confirmed'),
+      ('is_planned', '=', False),
+      ('date_start', '&lt;', (DateTime.today() + relativedelta(days=5)).replace(hour=0, minute=0, second=0, microsecond=0)),
+    ], order='date_start, id').ids"/>
+    <value eval="False"/>
+  </function>
+</odoo>
