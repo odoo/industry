@@ -78,6 +78,7 @@ ALLOWED_PYTHON_FILES = (
 
 ESCAPE_STUDIO_TEST = (
     'construction',
+    'hair_salon',
 )
 
 FUNCTION_CONTEXT_DICT_WITHOUT_USER = {
