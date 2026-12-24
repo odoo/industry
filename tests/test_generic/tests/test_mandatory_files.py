@@ -43,7 +43,7 @@ class FileTest(IndustryCase):
 
             with io.BytesIO() as buffer:
                 needs_translation = False
-                trans_export(False, module, buffer, 'po', self.env)
+                trans_export(False, [module], buffer, 'po', self.env)
                 if f"module: {module}" in buffer.getvalue().decode("utf-8"):
                     needs_translation = True
 
