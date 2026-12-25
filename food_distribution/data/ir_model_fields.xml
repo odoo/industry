@@ -146,4 +146,117 @@
     <field name="store" eval="True"/>
     <field name="readonly" eval="True"/>
   </record>
+  <record id="field_x_allergens_name" model="ir.model.fields">
+    <field name="ttype">char</field>
+    <field name="field_description">Name</field>
+    <field name="model_id" ref="model_x_allergens"/>
+    <field name="name">x_name</field>
+    <field name="required" eval="True"/>
+    <field name="translate">standard</field>
+  </record>
+  <record id="field_x_allergens_color" model="ir.model.fields">
+    <field name="ttype">integer</field>
+    <field name="field_description">Color</field>
+    <field name="model_id" ref="model_x_allergens"/>
+    <field name="name">x_color</field>
+  </record>
+  <record id="field_product_template_allergen_ids" model="ir.model.fields">
+    <field name="ttype">many2many</field>
+    <field name="field_description">Allergens</field>
+    <field name="model_id" ref="product.model_product_template"/>
+    <field name="name">x_allergen_ids</field>
+    <field name="relation">x_allergens</field>
+  </record>
+  <record id="field_x_product_template_ingredients_allergen_ids" model="ir.model.fields">
+    <field name="ttype">many2many</field>
+    <field name="related">x_ingredient_id.x_allergen_ids</field>
+    <field name="field_description">Allergens</field>
+    <field name="model_id" ref="model_x_product_template_ingredients"/>
+    <field name="name">x_allergen_ids</field>
+    <field name="relation">x_allergens</field>
+    <field name="readonly" eval="True"/>
+    <field name="store" eval="False"/>
+  </record>
+  <!--
+    Set the compute once the ingredient field it depends on exists.
+    Allergens are collected from the base ingredients (without ingredients
+    of their own) of the whole mix, so they can't be removed from a product
+    made of them. Mixes are followed up to three levels in the dependencies.
+  -->
+  <record id="field_product_template_allergen_ids" model="ir.model.fields">
+    <field name="depends">x_ingredient_ids.x_allergen_ids,x_ingredient_ids.x_ingredient_id.x_ingredient_ids.x_allergen_ids,x_ingredient_ids.x_ingredient_id.x_ingredient_ids.x_ingredient_id.x_ingredient_ids.x_allergen_ids</field>
+    <field name="compute"><![CDATA[
+for record in self:
+    if record.x_ingredient_ids:
+        allergens = self.env['x_allergens']
+        seen = record
+        ingredients = record.x_ingredient_ids.x_ingredient_id
+        while ingredients:
+            seen |= ingredients
+            allergens |= ingredients.filtered_domain([('x_ingredient_ids', '=', False)]).x_allergen_ids
+            ingredients = ingredients.x_ingredient_ids.x_ingredient_id - seen
+        record['x_allergen_ids'] = allergens
+    ]]></field>
+    <field name="store" eval="True"/>
+    <field name="readonly" eval="False"/>
+  </record>
+  <record id="field_mrp_workorder_allergen_ids" model="ir.model.fields">
+    <field name="ttype">many2many</field>
+    <field name="field_description">Allergens</field>
+    <field name="model_id" ref="mrp.model_mrp_workorder"/>
+    <field name="name">x_allergen_ids</field>
+    <field name="relation">x_allergens</field>
+    <field name="depends">product_id.x_allergen_ids,production_id.move_raw_ids.product_id.x_allergen_ids</field>
+    <field name="compute"><![CDATA[
+for workorder in self:
+    workorder['x_allergen_ids'] = workorder.product_id.x_allergen_ids | workorder.production_id.move_raw_ids.product_id.x_allergen_ids
+    ]]></field>
+    <field name="store" eval="False"/>
+    <field name="readonly" eval="True"/>
+  </record>
+  <record id="field_mrp_workorder_allergen_to_clean_ids" model="ir.model.fields">
+    <field name="ttype">many2many</field>
+    <field name="field_description">Allergens to Clean</field>
+    <field name="model_id" ref="mrp.model_mrp_workorder"/>
+    <field name="name">x_allergen_to_clean_ids</field>
+    <field name="relation">x_allergens</field>
+    <field name="relation_table">x_mrp_workorder_x_allergens_to_clean_rel</field>
+    <field name="depends">state,workcenter_id,date_start,x_allergen_ids,workcenter_id.order_ids.date_start,workcenter_id.order_ids.state,workcenter_id.order_ids.x_allergen_ids</field>
+    <field name="compute"><![CDATA[
+for workorder in self:
+    to_clean = self.env['x_allergens']
+    if workorder.state != 'cancel' and workorder.workcenter_id and workorder.date_start:
+        tz = dateutil.tz.gettz(workorder.workcenter_id.tz or 'UTC')
+        local_start = workorder.date_start.replace(tzinfo=dateutil.tz.UTC).astimezone(tz)
+        day_start = local_start.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(dateutil.tz.UTC).replace(tzinfo=None)
+        previous = self.search([
+            ('workcenter_id', '=', workorder.workcenter_id.id),
+            ('state', '!=', 'cancel'),
+            ('date_start', '>=', day_start),
+            ('date_start', '<', workorder.date_start),
+        ], order='date_start desc', limit=1)
+        to_clean = previous.x_allergen_ids - workorder.x_allergen_ids
+    workorder['x_allergen_to_clean_ids'] = to_clean
+    ]]></field>
+    <field name="store" eval="False"/>
+    <field name="readonly" eval="True"/>
+  </record>
+  <record id="field_mrp_workorder_cleaning_status" model="ir.model.fields">
+    <field name="ttype">selection</field>
+    <field name="field_description">Cleaning Status</field>
+    <field name="model_id" ref="mrp.model_mrp_workorder"/>
+    <field name="name">x_cleaning_status</field>
+    <field name="depends">x_allergen_to_clean_ids</field>
+    <field name="compute"><![CDATA[
+for workorder in self:
+    workorder['x_cleaning_status'] = 'required' if workorder.x_allergen_to_clean_ids else False
+    ]]></field>
+    <field name="store" eval="True"/>
+    <field name="readonly" eval="True"/>
+  </record>
+  <record id="field_mrp_workorder_cleaning_status_selection_required" model="ir.model.fields.selection">
+    <field name="field_id" ref="field_mrp_workorder_cleaning_status"/>
+    <field name="value">required</field>
+    <field name="name">Require Cleaning</field>
+  </record>
 </odoo>
