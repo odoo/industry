@@ -61,6 +61,21 @@ class ActionServerTestCase(TransactionCase):
         self.assertNotIn(excise_category.x_purchase_tax_id, self.fiscal_position.tax_ids.mapped('tax_src_id'),
             "Fiscal positions that are not deposit should not contain the purchase taxes of the current category")
 
+    def test_recreated_excise_category_reuses_taxes(self):
+        self.fiscal_position.x_is_fiscal_deposit = True
+        excise_category = self.env['x_excise_category'].create({'x_name': 'T999'})
+        sales_tax, purchase_tax = excise_category.x_sales_tax_id, excise_category.x_purchase_tax_id
+        self.assertTrue(sales_tax and purchase_tax)
+        excise_category.unlink()
+        excise_category = self.env['x_excise_category'].create({'x_name': 'T999'})
+        self.assertEqual(excise_category.x_sales_tax_id, sales_tax,
+            "Recreating an excise category should reuse its existing sales tax")
+        self.assertEqual(excise_category.x_purchase_tax_id, purchase_tax,
+            "Recreating an excise category should reuse its existing purchase tax")
+        mappings = self.fiscal_position.tax_ids.filtered(lambda m: m.tax_src_id in sales_tax | purchase_tax)
+        self.assertEqual(len(mappings), 2,
+            "Reused taxes should not be mapped twice on fiscal deposit positions")
+
     def test_add_excise_taxes_fiscal_position_server_action(self):
         excise_taxes = self.env['account.tax'].search([('x_is_excise', '=', True)])
         for tax in excise_taxes:
