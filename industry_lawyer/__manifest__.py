@@ -15,6 +15,7 @@
         'sale_management',
         'sale_timesheet_enterprise',
         'sign',
+        'web_tutorial',
         'website_appointment',
     ],
     'data': [
@@ -38,7 +39,11 @@
         'data/hr_employee_category.xml',
         'data/sign_item_role.xml',
         'data/ir_attachment.xml',
+        'data/sign_template_tag.xml',
+        'data/sign_template.xml',
+        'data/sign_item.xml',
         'data/ai_agent.xml',
+        'data/web_tutorial.xml',
     ],
     'demo': [
         'demo/res_company.xml',
