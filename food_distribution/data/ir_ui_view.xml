@@ -56,13 +56,30 @@
         <field name="type">search</field>
         <field name="active" eval="True"/>
     </record>
+    <record id="x_allergens_list_view" model="ir.ui.view">
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="x_name"/>
+                <field name="x_color" widget="color_picker" optional="show"/>
+            </list>
+        </field>
+        <field name="model">x_allergens</field>
+        <field name="name">Allergens List View</field>
+        <field name="type">list</field>
+        <field name="active" eval="True"/>
+    </record>
     <record id="food_distribution_inherit_product_template_only_form_view" model="ir.ui.view">
         <field name="arch" type="xml">
             <xpath expr="/form//notebook" position="inside">
                 <page string="Label" name="label">
                     <group name="label_basic_details">
                         <group>
-                            <field name="x_is_allergen"/>
+                            <label for="x_is_allergen"/>
+                            <div class="o_row">
+                                <field name="x_is_allergen" nolabel="1"/>
+                                <label for="x_allergen_ids" class="o_form_label"/>
+                                <field name="x_allergen_ids" nolabel="1" widget="many2many_tags" options="{'color_field': 'x_color'}" readonly="x_ingredient_ids"/>
+                            </div>
                             <field name="x_label_note"/>
                         </group>
                     </group>
@@ -74,6 +91,7 @@
                                     <field optional="show" name="x_ingredient_id" required="1"/>
                                     <field optional="show" name="x_share" options="{'enable_formatting':true}"/>
                                     <field optional="show" name="x_is_allergen"/>
+                                    <field optional="show" name="x_allergen_ids" widget="many2many_tags" options="{'color_field': 'x_color'}"/>
                                 </list>
                             </field>
                         </group>
@@ -108,6 +126,48 @@
         <field name="model">sale.order</field>
         <field name="name">food.distribution.inherit.sale.order.form.view</field>
         <field name="type">form</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="food_distribution_inherit_mrp_production_workorder_tree_editable_view" model="ir.ui.view">
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="x_cleaning_status" widget="badge" decoration-danger="x_cleaning_status == 'required'" nolabel="1"/>
+                <field name="x_allergen_to_clean_ids" widget="many2many_tags" options="{'color_field': 'x_color'}" optional="hide"/>
+                <field name="x_allergen_ids" widget="many2many_tags" options="{'color_field': 'x_color'}" optional="hide"/>
+            </field>
+        </field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view"/>
+        <field name="model">mrp.workorder</field>
+        <field name="name">food.distribution.inherit.mrp.production.workorder.tree.editable.view</field>
+        <field name="type">list</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="food_distribution_inherit_mrp_production_workorder_form_view" model="ir.ui.view">
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_wo_title')]//field[@name='state']" position="before">
+                <span class="badge rounded-pill text-bg-danger me-2" title="Allergens of the previous work order on this work center must be cleaned" invisible="not x_allergen_to_clean_ids">Require Cleaning</span>
+            </xpath>
+            <xpath expr="//sheet/group//field[@name='date_start']" position="after">
+                <field name="x_allergen_ids" widget="many2many_tags" options="{'color_field': 'x_color'}"/>
+                <field name="x_allergen_to_clean_ids" widget="many2many_tags" options="{'color_field': 'x_color'}"/>
+            </xpath>
+        </field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="model">mrp.workorder</field>
+        <field name="name">food.distribution.inherit.mrp.production.workorder.form.view</field>
+        <field name="type">form</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="food_distribution_inherit_mrp_production_workorder_search_view" model="ir.ui.view">
+        <field name="arch" type="xml">
+            <filter name="issues" position="after">
+                <filter string="Require Cleaning" name="require_cleaning" domain="[('x_cleaning_status', '=', 'required')]"/>
+            </filter>
+        </field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_workorder_form_view_filter"/>
+        <field name="model">mrp.workorder</field>
+        <field name="name">food.distribution.inherit.mrp.production.workorder.search.view</field>
+        <field name="type">search</field>
         <field name="active" eval="True"/>
     </record>
 </odoo>
