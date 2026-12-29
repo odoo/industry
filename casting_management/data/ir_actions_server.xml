@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <record id="action_server_add_expected_skills" model="ir.actions.server">
+    <field name="name">Add Expected Skills to Applicant</field>
+    <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+    <field name="usage">base_automation</field>
+    <field name="state">code</field>
+    <field name="code"><![CDATA[
+for applicant in records:
+    existing_skill_ids = applicant.applicant_skill_ids.skill_id.ids
+    commands = []
+    for job_skill in applicant.applicant_properties.get('expected_skills') or []:
+        if job_skill.skill_id.id not in existing_skill_ids:
+            existing_skill_ids.append(job_skill.skill_id.id)
+            commands.append(Command.create({
+                'skill_type_id': job_skill.skill_type_id.id,
+                'skill_id': job_skill.skill_id.id,
+                'skill_level_id': job_skill.skill_level_id.id,
+            }))
+    if commands: applicant.write({'applicant_skill_ids': commands})
+  ]]></field>
+  </record>
+</odoo>
