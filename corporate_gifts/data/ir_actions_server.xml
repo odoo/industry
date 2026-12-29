@@ -6,12 +6,16 @@
         <field name="state">code</field>
         <field name="base_automation_id" ref="automation_set_serigraphy_task"/>
         <field name="code"><![CDATA[
-for record in records:
-    tasks = record.sale_order_id.tasks_ids.filtered(lambda r: r.project_id.id == env.ref('corporate_gifts.project_project_2').id and r.stage_id == env.ref('corporate_gifts.project_task_type_5'))
-    tasks.write({
-        'stage_id': env.ref('corporate_gifts.project_task_type_6').id,
-        'state':'03_approved'
-    })
+project = env.ref('corporate_gifts.project_project_2', raise_if_not_found=False)
+todo_stage = env.ref('corporate_gifts.project_task_type_5', raise_if_not_found=False)
+frame_received_stage = env.ref('corporate_gifts.project_task_type_6', raise_if_not_found=False)
+if project and todo_stage and frame_received_stage:
+    for record in records:
+        tasks = record.sale_order_id.tasks_ids.filtered(lambda r: r.project_id == project and r.stage_id == todo_stage)
+        tasks.write({
+            'stage_id': frame_received_stage.id,
+            'state':'03_approved'
+        })
 ]]></field>
     </record>
 </odoo>

@@ -48,12 +48,9 @@
                                                         <span class="s_website_form_label_content">Type of session</span>
                                                     </label>
                                                     <select class="form-select s_website_form_input" name="tag_ids" id="opb2lkhzpe0a">
-                                                        <option id="opb2lkhzpe0a0" value="*wedding_tag*">Wedding</option>
-                                                        <option id="opb2lkhzpe0a1" value="*portrait_tag*" selected="selected">Personal or Family Portraits</option>
-                                                        <option id="opb2lkhzpe0a2" value="*baby_tag*">Baby portraits</option>
-                                                        <option id="opb2lkhzpe0a3" value="*pregnancy_tag*">Pregnancy</option>
-                                                        <option id="opb2lkhzpe0a4" value="*pro_event_tag*">Professional Event</option>
-                                                        <option id="opb2lkhzpe0a5" value="*other_tag*">Other</option>
+                                                        <t t-foreach="request.env['crm.tag'].sudo().search([])" t-as="tag">
+                                                            <option t-attf-id="opb2lkhzpe0a{{tag.id}}" t-att-value="tag.id" t-out="tag.name"/>
+                                                        </t>
                                                     </select>
                                                 </div>
 
@@ -120,16 +117,9 @@
 
     <function model="ir.ui.view" name="write">
         <value model="ir.ui.view" eval="obj().env['website'].with_context(website_id=obj().env.ref('photography.website_industry').id).viewref('photography.view_page_contactus').id"/>
-        <value model="ir.ui.view" eval="{
-            'arch': obj().env.ref('photography.view_page_contactus').arch.replace(
-                '*wedding_tag*', str(obj().env.ref('photography.crm_tag_wedding').id)).replace(
-                '*portrait_tag*', str(obj().env.ref('photography.crm_tag_portrait').id)).replace(
-                '*baby_tag*', str(obj().env.ref('photography.crm_tag_baby').id)).replace(
-                '*pregnancy_tag*', str(obj().env.ref('photography.crm_tag_pregnancy').id)).replace(
-                '*pro_event_tag*', str(obj().env.ref('photography.crm_tag_pro_event').id)).replace(
-                '*other_tag*', str(obj().env.ref('photography.crm_tag_other').id)).replace(
-                '*sales_team_team_sales_department*', str(obj().env.ref('sales_team.team_sales_department').id)).replace(
-                '*base_user_admin*', str(obj().env.ref('base.user_admin').id))
+        <value model="ir.ui.view" eval="{'arch': obj().env.ref('photography.view_page_contactus').arch.replace(
+        '*sales_team_team_sales_department*', str(obj().env.ref('sales_team.team_sales_department').id)).replace(
+        '*base_user_admin*', str(obj().env.ref('base.user_admin').id))
         }"/>
     </function>
 </odoo>

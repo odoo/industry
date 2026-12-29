@@ -137,7 +137,8 @@ for task in records:
         reschedule_url = "%s/calendar/view/%s?partner_id=%s" % (ap.get_base_url(), event.access_token, task.partner_id.id)
         task.write({'x_accept_url': accept_url, 'x_reschedule_url': reschedule_url, 'x_appointment_date': event.start})
     # Send appointment booking email
-    env.ref('garage_auto_repair.mail_template_task_appointment_booking').send_mail(task.id)
+    if mail_template := env.ref('garage_auto_repair.mail_template_task_appointment_booking', raise_if_not_found=False):
+        mail_template.send_mail(task.id)
     ]]></field>
     </record>
     <record id="accept_appointment" model="ir.actions.server">

@@ -3,7 +3,7 @@
   <record id="product_search_form_view" model="ir.ui.view">
     <field name="arch" type="xml">
       <xpath expr="/search//filter[@name='goods']" position="before">
-        <filter domain="['|', ('taxes_id', '=', %(account_tax_1)d), ('supplier_taxes_id', '=', %(account_tax_2)d)]" name="filter_margin_scheme" string="Margin Scheme"/>
+        <filter domain="['|', ('taxes_id.x_is_margin_scheme', '=', True), ('supplier_taxes_id.x_is_margin_scheme', '=', True)]" name="filter_margin_scheme" string="Margin Scheme"/>
         <separator name="separator_margin_scheme"/>
       </xpath>
       <xpath expr="//filter[@name='group_by_product_tmpl_id']" position="before">
@@ -126,5 +126,19 @@
     <field name="name">product.template.kanban.view.inherit.electronic.refurbishment</field>
     <field name="type">kanban</field>
     <field name="active" eval="True"/>
+  </record>
+  <record id="view_tax_form" model="ir.ui.view">
+    <field name="name">account.tax.form.inherit.electronic.refurbishment</field>
+    <field name="inherit_id" ref="account.view_tax_form"/>
+    <field name="mode">extension</field>
+    <field name="active" eval="True"/>
+    <field name="model">account.tax</field>
+    <field name="priority">160</field>
+    <field name="type">form</field>
+    <field name="arch" type="xml">
+      <xpath expr="//group[@name='advanced_booleans']" position="inside">
+        <field name="x_is_margin_scheme"/>
+      </xpath>
+    </field>
   </record>
 </odoo>

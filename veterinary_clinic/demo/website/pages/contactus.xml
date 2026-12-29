@@ -210,30 +210,14 @@
                                                                 </label>
                                                                 <div class="col-sm">
                                                                     <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="tag_ids" data-display="vertical">
-                                                                        <div class="checkbox col-12">
-                                                                            <div class="form-check">
-                                                                                <input type="checkbox" class="s_website_form_input form-check-input" id="ovisitpurpose0" name="tag_ids" value="*surgery_tag*" required=""/>
-                                                                                <label class="form-check-label s_website_form_check_label" for="ovisitpurpose0">Surgery</label>
+                                                                        <t t-foreach="request.env['crm.tag'].sudo().search([])" t-as="tag">
+                                                                            <div class="checkbox col-12">
+                                                                                <div class="form-check">
+                                                                                    <input type="checkbox" class="s_website_form_input form-check-input" t-attf-id="ovisitpurpose{{tag.id}}" name="tag_ids" t-att-value="tag.id" required=""/>
+                                                                                    <label class="form-check-label s_website_form_check_label" t-attf-for="ovisitpurpose{{tag.id}}" t-out="tag.name"/>
+                                                                                </div>
                                                                             </div>
-                                                                        </div>
-                                                                        <div class="checkbox col-12">
-                                                                            <div class="form-check">
-                                                                                <input type="checkbox" class="s_website_form_input form-check-input" id="ovisitpurpose1" name="tag_ids" value="*first_visit_tag*" required=""/>
-                                                                                <label class="form-check-label s_website_form_check_label" for="ovisitpurpose1">First Visit</label>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="checkbox col-12">
-                                                                            <div class="form-check">
-                                                                                <input type="checkbox" class="s_website_form_input form-check-input" id="ovisitpurpose2" name="tag_ids" value="*dental_checkup_tag*" required=""/>
-                                                                                <label class="form-check-label s_website_form_check_label" for="ovisitpurpose2">Dental checkup</label>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="checkbox col-12">
-                                                                            <div class="form-check">
-                                                                                <input type="checkbox" class="s_website_form_input form-check-input" id="ovisitpurpose3" name="tag_ids" value="*active_treatment_tag*" required=""/>
-                                                                                <label class="form-check-label s_website_form_check_label" for="ovisitpurpose3">Active treatment</label>
-                                                                            </div>
-                                                                        </div>
+                                                                        </t>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -351,23 +335,6 @@
             </t>
         </field>
     </record>
-    <!-- Replace the crm.tag placeholders in the "Purpose of the visit" field by
-    real ids. Kept outside the noupdate block below so it runs again on every
-    module update, after the view arch was reloaded with the placeholders. -->
-    <function model="ir.ui.view" name="write">
-        <value eval="[ref('veterinary_clinic.view_page_contactus')]"/>
-        <value model="ir.ui.view" eval="{
-            'arch': obj().env.ref('veterinary_clinic.view_page_contactus').arch.replace(
-                '*surgery_tag*', str(obj().env.ref('veterinary_clinic.crm_tag_1').id)
-             ).replace(
-                '*first_visit_tag*', str(obj().env.ref('veterinary_clinic.crm_tag_2').id)
-             ).replace(
-                '*dental_checkup_tag*', str(obj().env.ref('veterinary_clinic.crm_tag_3').id)
-             ).replace(
-                '*active_treatment_tag*', str(obj().env.ref('veterinary_clinic.crm_tag_4').id)
-            )
-        }"/>
-    </function>
     <data noupdate="1">
         <record id="page_contactus" model="website.page" forcecreate="0">
             <field name="view_id" ref="view_page_contactus"/>

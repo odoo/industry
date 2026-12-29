@@ -19,9 +19,9 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
+        'data/ir_model_fields.xml',
         'data/account_tax.xml',
         'data/res_config_settings.xml',
-        'data/ir_model_fields.xml',
         'data/ir_actions_server.xml',
         'data/ir_ui_view.xml',
         'data/knowledge_article.xml',

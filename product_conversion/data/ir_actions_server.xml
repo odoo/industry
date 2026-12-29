@@ -16,11 +16,12 @@ for wizard in records:
         if not (lot := env['stock.lot'].search([('name', '=', lot_name),('product_id', '=', wizard.x_product_convert_into.id)], limit=1)):
             lot = env['stock.lot'].create({'name': lot_name, 'product_id': wizard.x_product_convert_into.id})
 
+    picking_type = env.ref('product_conversion.stock_picking_type_product_conversion', raise_if_not_found=False) or env['stock.warehouse'].search([('company_id', '=', env.company.id)], limit=1).manu_type_id
     mo = env['mrp.production'].create({
         'product_id': wizard.x_product_convert_into.id,
         'product_qty': wizard.x_quantity,
         'uom_id': wizard.x_product_convert_into.uom_id.id,
-        'picking_type_id': env.ref('product_conversion.stock_picking_type_product_conversion').id,
+        'picking_type_id': picking_type.id,
         'location_src_id': wizard.x_quant_id.location_id.id,
         'location_dest_id': wizard.x_destination_location_id.id or wizard.x_quant_id.location_id.id,
         'origin': move.reference or move.picking_id.name if move else wizard.x_quant_id.display_name,

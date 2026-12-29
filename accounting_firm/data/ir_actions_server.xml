@@ -43,9 +43,10 @@ else:
         <field name="state">code</field>
         <field name="name">Request Document with Chatter Message</field>
         <field name="code"><![CDATA[
+tag = env.ref('accounting_firm.documents_tag_1', raise_if_not_found=False)
 for record in records:
     doc = record.request_document()
-    doc.write({'x_is_identity_document_request': True, 'tag_ids': [(4, (env.ref('accounting_firm.documents_tag_1') or env['documents.tag']).id)]})
+    doc.write({'x_is_identity_document_request': True, 'tag_ids': [(4, tag.id)] if tag else []})
     record.partner_id.message_post(body="Document request has been sent")
 ]]></field>
     </record>

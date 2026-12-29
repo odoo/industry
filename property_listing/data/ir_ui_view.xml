@@ -10,8 +10,8 @@
         <field name="type">form</field>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='lead_partner']" position="inside">
-                <field name="x_owner_of_id" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
-                <field name="x_interested_in_id" domain="[('x_is_properties', '=', True), ('active', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
+                <field name="x_owner_of_id" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': x_properties_category_id}"/>
+                <field name="x_interested_in_id" domain="[('x_is_properties', '=', True), ('active', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': x_properties_category_id}"/>
             </xpath>
             <xpath expr="//field[@name='stage_id']" position="after">
                 <button string="Visit" name="%(book_your_visit_server_action)d" type="action" invisible="not x_appointment_ids"/>
@@ -45,6 +45,21 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='parent_id']" position="after">
             <field name="x_is_properties_category"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_public_category_form_view" model="ir.ui.view">
+        <field name="name">product.public.category.form.view.inherit.property.listing</field>
+        <field name="inherit_id" ref="website_sale.product_public_category_form_view"/>
+        <field name="mode">extension</field>
+        <field name="active" eval="True"/>
+        <field name="model">product.public.category</field>
+        <field name="priority">160</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="x_is_buy_category"/>
+                <field name="x_is_rent_category"/>
             </xpath>
         </field>
     </record>
@@ -249,7 +264,7 @@
                 <field name="appointment_invite_ids" widget="many2many_tags" options="{'edit_tags':true}"/>
             </xpath>
             <xpath expr="//group[@name='left_details']" position="inside">
-                <field name="x_property_id" domain="[('x_is_properties', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': %(product_category_5)d}"/>
+                <field name="x_property_id" domain="[('x_is_properties', '=', True)]" context="{'form_view_ref': 'property_listing.product_template_only_form_view', 'default_categ_id': x_properties_category_id}"/>
             </xpath>
             <xpath expr="//field[@name='location_id']" position="attributes">
                 <attribute name="domain">[]</attribute>
@@ -302,10 +317,10 @@
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='goods']" position="replace">
-                <filter string="Buy" name="buy" domain="[('public_categ_ids', '=', %(product_public_category_1)d)]"/>
+                <filter string="Buy" name="buy" domain="[('public_categ_ids.x_is_buy_category', '=', True)]"/>
             </xpath>
             <xpath expr="//filter[@name='services']" position="replace">
-                <filter string="Rent" name="rent" domain="[('public_categ_ids', '=', %(product_public_category_2)d)]"/>
+                <filter string="Rent" name="rent" domain="[('public_categ_ids.x_is_rent_category', '=', True)]"/>
             </xpath>
             <xpath expr="//filter[@name='combo']" position="replace"/>
             <xpath expr="//filter[@name='filter_to_sell']" position="replace"/>
@@ -396,7 +411,7 @@
     </record>
     <record id="map_act_window" model="ir.actions.act_window">
         <field name="search_view_id" ref="product_template_search_view"/>
-        <field name="context" eval="{'search_default_buy': 1, 'search_default_rent': 1, 'default_categ_id': ref('product_category_5')}"/>
+        <field name="context" model="product.category" eval="{'search_default_buy': 1, 'search_default_rent': 1, 'default_categ_id': obj().search([('x_is_properties_category', '=', True)], limit=1).id}"/>
         <field name="view_ids" eval="[(5, 0, 0),
         (0, 0, {'sequence': 1, 'view_mode': 'map'}),
         (0, 0, {'sequence': 2, 'view_mode': 'kanban'}),
