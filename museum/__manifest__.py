@@ -1,6 +1,6 @@
 {
     'name': 'Museum',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -26,8 +26,6 @@
         'data/product_pricelist_item.xml',
         'data/res_partner_grade.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/planning_role.xml',
         'data/pos_config.xml',
         'data/product_public_category.xml',
@@ -35,7 +33,6 @@
         'data/sign_item_role.xml',
         'data/sign_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/res_partner_category.xml',
         'data/hr_job.xml',
     ],
@@ -78,7 +75,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/exhibitions.xml',

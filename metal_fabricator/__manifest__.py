@@ -1,6 +1,6 @@
 {
     'name': 'Metal Fabricator',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -15,9 +15,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_setting.xml',
         'data/ir_ui_menu.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
@@ -28,7 +25,6 @@
         'data/sale_order_template_line.xml',
         'data/crm_lead.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -59,7 +55,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/about_us.xml',

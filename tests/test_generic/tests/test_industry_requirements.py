@@ -3,7 +3,6 @@
 import logging
 import os
 import pathlib
-import re
 
 from lxml import etree
 
@@ -34,33 +33,19 @@ class TestEnv(IndustryCase):
                 "Call 'button_install' on 'base.module_payment_demo' in demo.",
             )
 
-    def test_welcome_article_and_notification_exist(self):
+    def test_welcome_notification(self):
+        documentation_url = 'https://www.odoo.com/documentation/latest/industries'
         for module in self.installed_industries:
             if module in ['construction_developer']:
                 continue
-            ref = self.env.ref(f"{module}.welcome_article", raise_if_not_found=False)
-            self.assertTrue(
-                ref, f"You forgot to define a record with id='welcome_article' in module '{module}'.",
-            )
-            ref = self.env.ref(f"{module}.welcome_article_body", raise_if_not_found=False)
-            self.assertTrue(
-                ref, f"You forgot to define a template with id='welcome_article_body' in module '{module}'.",
-            )
-            if not (ref := self.env.ref(module + '.notification_knowledge', raise_if_not_found=False)):
-                _logger.warning("You forgot to define a `mail.message` with `id=notification_knowledge`.")
-            notif = ref and self.env['mail.message'].browse(ref.id)
-            if notif and '/odoo/knowledge/' not in notif.body:
-                _logger.warning("The mail.message should contain a link to the knowledge article.")
-            if notif and 'Get started with' not in notif.subject:
+            notif = self.env.ref(f"{module}.notification_knowledge", raise_if_not_found=False)
+            if not notif:
+                _logger.warning("You forgot to define a `mail.message` with `id=notification_knowledge` in module '%s'.", module)
+                continue
+            if documentation_url not in notif.body:
+                _logger.warning("The mail.message of module '%s' should contain a link to its documentation (%s).", module, documentation_url)
+            if 'Get started with' not in notif.subject:
                 _logger.warning("The mail.message subject is wrong: %s.", notif.subject)
-
-            knowledge = self.env.ref(f"{module}.welcome_article", raise_if_not_found=False)
-            if not knowledge:
-                _logger.warning("Missing knowledge article for the industry module.")
-            if knowledge.favorite_count == 0:
-                _logger.warning("The knowledge article should be in the favorite category")
-            if notif and knowledge and '/odoo/knowledge/%s' % knowledge.id not in notif.body:
-                _logger.warning("The notification link should target the module-related knowledge article.")
 
     def test_cloc_exclude_view(self):
         c = cloc.Cloc()
@@ -143,24 +128,6 @@ class TestEnv(IndustryCase):
             "'group_product_pricelist' in the settings, or remove the pricelists."
             % ", ".join(pricelists.mapped('display_name')),
         )
-
-    def test_knowledge_article_links_use_latest(self):
-        pattern = r'https?://www\.odoo\.com/documentation/(?!latest/)(.*)/'
-        for module in self.installed_modules:
-            knowledges = self.env['ir.model.data'].search(
-                [('model', '=', 'knowledge.article'), ('module', '=', module)],
-            )
-            if not knowledges:
-                continue
-            for knowledge in knowledges:
-                knowledge_article = self.env.ref(knowledge.complete_name)
-                content = knowledge_article.body or ''
-                matches = re.findall(pattern, content)
-                self.assertFalse(
-                    matches,
-                    "Found links to Odoo documentation using version-specific URLs in module '%s' knowledge article: %s. Please use '/latest/' instead."
-                    % (module, matches),
-                )
 
     @staticmethod
     def _are_pos_config_and_onboarding_used(path, folder_data, folder_name):

@@ -1,6 +1,6 @@
 {
     'name': 'Vineyard',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -28,7 +28,6 @@
         'data/ir_actions_act_window.xml',
         'data/ir_actions_server.xml',
         'data/ir_ui_menu.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/uom_uom.xml',
         'data/product_category.xml',
@@ -42,7 +41,6 @@
         'data/mrp_eco_stage.xml',
         'data/base_automation.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -88,7 +86,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/views/appointment_templates.xml',

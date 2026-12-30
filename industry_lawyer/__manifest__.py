@@ -1,6 +1,6 @@
 {
     'name': 'Law Firm',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Services',
     'depends': [
         'ai_agentic',
@@ -11,6 +11,7 @@
         'documents_project',
         'hr_expense',
         'hr_timesheet',
+        'knowledge',
         'project_enterprise',
         'sale_management',
         'sale_timesheet_enterprise',
@@ -31,9 +32,6 @@
         'data/product_product.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/hr_employee_category.xml',
         'data/sign_item_role.xml',
@@ -82,7 +80,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "static/src/scss/primary_variables.scss",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_appointment_templates.xml",

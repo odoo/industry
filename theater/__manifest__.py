@@ -1,6 +1,6 @@
 {
     'name': 'Theater',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -19,14 +19,12 @@
         'data/pos_config.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/product_public_category.xml',
         'data/res_partner_grade.xml',
         'data/product_product.xml',
         'data/product_pricelist_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/ir_ui_menu.xml',
     ],
     'demo': [
@@ -53,7 +51,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_event_templates.xml',
         'demo/website/pages/home.xml',

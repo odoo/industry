@@ -1,6 +1,6 @@
 {
     'name': 'Tattoo Shop',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -24,8 +24,6 @@
         'data/mail_template.xml',
         'data/mail_activity_type.xml',
         'data/crm_stage.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favourite.xml',
         'data/product_product.xml',
         'data/sign_template_tag.xml',
         'data/sign_template.xml',
@@ -57,7 +55,6 @@
     ],
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/about_us.xml',

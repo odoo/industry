@@ -1,6 +1,6 @@
 {
     'name': 'Public Institution',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -8,6 +8,7 @@
         'base_industry_data',
         'documents_project',
         'hr_sign',
+        'knowledge',
         'survey',
         'website_appointment',
         'website_blog',
@@ -18,12 +19,10 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/appointment_type.xml',
-        'data/knowledge_article.xml',
         'data/helpdesk_team.xml',
         'data/planning_role.xml',
         'data/product_product.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/ir_attachment_post.xml',
@@ -69,7 +68,6 @@
     'application': True,
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website_view.xml',
     ],
     'images': ['images/main.png'],

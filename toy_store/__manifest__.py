@@ -1,6 +1,6 @@
 {
     'name': 'Toy Store',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Retail',
     'depends': [
         'base_industry_data',
@@ -14,7 +14,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/product_public_category.xml',
         'data/pos_category.xml',
         'data/pos_config.xml',
@@ -25,11 +24,7 @@
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
         'data/product_image.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/ir_attachment_post.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -62,7 +57,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "demo/website/pages/contactus.xml",
         "demo/website/pages/about_us.xml",
         "demo/website/pages/home.xml",

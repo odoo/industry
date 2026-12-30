@@ -1,6 +1,6 @@
 {
     'name': 'Nonprofit Organization',
-    'version': '3.5',
+    'version': '3.6',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -43,9 +43,6 @@
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/ir_access.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/planning_role.xml',
         'data/website_theme_apply.xml',
@@ -93,7 +90,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/qweb_view.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",

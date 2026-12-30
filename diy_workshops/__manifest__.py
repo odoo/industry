@@ -1,6 +1,6 @@
 {
     'name': 'DIY Workshops',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -16,18 +16,14 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/product_category.xml',
         'data/res_partner_grade.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/product_pricelist_item.xml',
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
         'data/website_menu.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         # Creates the website record and repoints the base.default_website
@@ -67,7 +63,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_event_templates.xml',
         'demo/website/pages/home.xml',

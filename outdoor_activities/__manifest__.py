@@ -1,12 +1,11 @@
 {
     'name': 'Outdoor Activities',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Health and Fitness',
     'depends': [
         'appointment_account_payment',
         'crm_enterprise',
         'event_crm',
-        'knowledge',
         'pos_sale',
         'sale_service',
         'website_appointment',
@@ -15,15 +14,11 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment.xml',
         'data/ir_ui_menu.xml',
         'data/crm_stages.xml',
         'data/crm_tags.xml',
         'data/product_product.xml',
         'data/appointment_resource.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favourite.xml',
-        'data/knowledge_tour.xml',
         'data/pos_config.xml',
         'data/mail_message.xml',
     ],
@@ -58,22 +53,15 @@
         'demo/product_product.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'outdoor_activities/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_appointment_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/contactus.xml',
         'demo/website/pages/thanks_contact_us.xml',
         'static/src/scss/primary_variables.scss',
-        'static/src/js/my_tour.js',
     ],
     'application': True,
     'images': ['images/main.png'],

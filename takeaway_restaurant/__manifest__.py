@@ -1,6 +1,6 @@
 {
     'name': 'Takeaway Restaurant',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -28,9 +28,6 @@
         'data/product_combo_item.xml',
         'data/pos_config.xml',
         'data/pos_prep_display.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -50,7 +47,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/contactus.xml',

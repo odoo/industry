@@ -1,6 +1,6 @@
 {
     'name': 'Dropshipping',
-    'version': '1.2',
+    'version': '1.3',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -25,8 +25,6 @@
         'data/product_tag.xml',
         'data/stock_picking_type.xml',
         'data/delivery_carrier.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/mailing_mailing.xml',
         'data/res_config_settings.xml',
@@ -56,7 +54,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "demo/website_view.xml",
     ],
     'images': ['images/main.png'],

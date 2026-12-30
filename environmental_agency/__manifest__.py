@@ -1,6 +1,6 @@
 {
     'name': 'Environmental Agency',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -20,9 +20,6 @@
         'data/crm_team.xml',
         'data/crm_tag.xml',
         'data/appointment_type.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/project_task_type.xml',
         'data/project_project_stage.xml',
         'data/project_project.xml',
@@ -31,7 +28,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/document_document.xml',
         'data/hr_job.xml',
     ],
@@ -68,7 +64,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/ir_cron.xml',
         'static/src/scss/primary_variables.scss',
         'demo/website/views/website_templates.xml',

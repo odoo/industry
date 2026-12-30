@@ -1,9 +1,8 @@
 {
     'name': 'Gardening',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Construction',
     'depends': [
-        'knowledge',
         'planning_field_service_sale_worksheet',
         'sale_crm',
         'sale_purchase',
@@ -12,10 +11,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/ir_ui_menu.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
@@ -27,7 +22,6 @@
         'data/product_template_attribute_value.xml',
         'data/product_product.xml',
         'data/quotation_template.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -48,16 +42,9 @@
         'demo/timesheet.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'gardening/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
     ],
     'application': True,
     'images': ['images/main.png'],

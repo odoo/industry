@@ -1,6 +1,6 @@
 {
     'name': 'Software Reseller',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'depends': [
         'base_industry_data',
@@ -18,7 +18,6 @@
         'data/ir_actions_act_window.xml',
         'data/mail_template.xml',
         'data/ir_ui_view.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_ui_menu.xml',
         'data/project_task_type.xml',
         'data/product_category.xml',
@@ -32,9 +31,6 @@
         'data/sale_order_template.xml',
         'data/sale_order_template_line.xml',
         'data/res_config_settings.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
     ],
     'demo': [
@@ -55,7 +51,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'images': ['images/main.png'],

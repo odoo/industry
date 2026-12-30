@@ -1,11 +1,10 @@
 {
     'name': 'Bookstore',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Retail',
     'depends': [
         'account_followup',
         'contacts',
-        'knowledge',
         'loyalty',
         'point_of_sale',
         'pos_discount',
@@ -22,7 +21,6 @@
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/product_pricelist_item.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/base_automation.xml',
@@ -32,11 +30,7 @@
         'data/product_category.xml',
         'data/product_product.xml',
         'data/pos_config.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -54,15 +48,8 @@
         'demo/purchase_order_line.xml',
         'demo/purchase_order_confirm.xml',
     ],
-    'assets': {
-        'web.assets_backend': [
-            'bookstore/static/src/js/my_tour.js',
-        ]
-    },
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
     ],
     'license': 'OEEL-1',
     'author': 'Odoo S.A.',

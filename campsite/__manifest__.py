@@ -1,6 +1,6 @@
 {
     'name': 'Campsite',
-    'version': '1.18',
+    'version': '1.19',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -20,8 +20,6 @@
         'data/resource_resource.xml',
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/web_views.xml',
         'data/views.xml',
@@ -49,7 +47,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/web_views.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',

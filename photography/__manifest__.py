@@ -1,11 +1,10 @@
 {
     'name': 'Photography',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'depends': [
         'crm',
         'documents_project',
-        'knowledge',
         'project_enterprise',
         'sale_management',
         'sale_project',
@@ -24,11 +23,7 @@
         'data/documents_folder.xml',
         'data/sign_template.xml',
         'data/sign_item.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
         'data/website_view.xml',
     ],
     'demo': [
@@ -53,16 +48,9 @@
         'demo/website/images.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'photography/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
         "data/website_view.xml",
         'demo/website/pages/home.xml',
         'demo/website/pages/about.xml',

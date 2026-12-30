@@ -1,13 +1,12 @@
 {
     'name': 'Beverage Distributor',
-    'version': '2.10',
+    'version': '2.11',
     'category': 'Supply Chain',
     'depends': [
         'base_automation',
         'calendar',
         'deposit_management',
         'excise_management',
-        'knowledge',
         'pos_loyalty',
         'product_barcodelookup',
         'sale_crm',
@@ -21,7 +20,6 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
         'data/uom_uom.xml',
         'data/product_public_category.xml',
         'data/pos_category.xml',
@@ -34,15 +32,11 @@
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
         'data/product_template_package.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/delivery_carrier.xml',
         'data/pos_config.xml',
         'data/res_config_settings.xml',
         'data/product_pricelist_item.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -73,15 +67,8 @@
         'demo/website/pages/contactus.xml',
         'demo/website/server_actions.xml',
     ],
-    'assets': {
-        'web.assets_backend': [
-            'beverage_distributor/static/src/js/my_tour.js',
-        ]
-    },
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
         "demo/website/views/website_templates.xml",
         "demo/website/pages/home.xml",
         "demo/website/pages/contactus.xml",

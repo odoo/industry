@@ -1,6 +1,6 @@
 {
     'name': 'Candy Shop',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
@@ -14,9 +14,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/product_category.xml',
         'data/product_public_category.xml',
@@ -30,7 +27,6 @@
         'data/product_image.xml',
         'data/product_pricelist_item.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -56,7 +52,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website_view.xml',
     ],
     'application': True,

@@ -1,6 +1,6 @@
 {
     'name': 'Textile Manufacturing',
-    'version': '1.15',
+    'version': '1.16',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -8,6 +8,7 @@
         'crm_enterprise',
         'documents_project',
         'hr_timesheet',
+        'knowledge',
         'mrp_subcontracting',
         'purchase_mrp',
         'quality_mrp_workorder',
@@ -24,7 +25,6 @@
         'data/ir_ui_menu.xml',
         'data/ir_attachment_pre.xml',
         'data/documents_document.xml',
-        'data/knowledge_cover.xml',
         'data/knowledge_article.xml',
         'data/stock_route.xml',
         'data/product_attribute.xml',

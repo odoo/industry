@@ -1,6 +1,6 @@
 {
     'name': 'General Contractor',
-    'version': '1.11',
+    'version': '1.12',
     'category': 'Construction',
     'depends': [
         'base_industry_data',
@@ -21,14 +21,10 @@
         'data/project_task_type.xml',
         'data/ir_ui_view.xml',
         'data/project_project.xml',
-        'data/ir_attachment_pre.xml',
         'data/uom_uom.xml',
         'data/planning_role.xml',
         'data/product_template.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/mail_activity_type.xml',
         'data/hr_job.xml',
@@ -69,7 +65,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
     ],
     'application': True,
     'images': ['images/main.png'],

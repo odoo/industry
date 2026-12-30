@@ -1,6 +1,6 @@
 {
     'name': 'Yoga & Pilates Studio',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -26,8 +26,6 @@
         'data/product_product.xml',
         'data/product_pricelist_item.xml',
         'data/appointment_type.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/mail_template.xml',
         'data/planning_role.xml',
@@ -70,7 +68,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         "demo/website/pages/home.xml",

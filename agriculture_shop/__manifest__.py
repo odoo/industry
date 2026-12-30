@@ -1,10 +1,9 @@
 {
     'name': 'Agricultural Store',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Retail',
     'depends': [
         'crm',
-        'knowledge',
         'pos_sale',
         'purchase_alternative',
         'purchase_requisition',
@@ -16,7 +15,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/pos_category.xml',
@@ -29,13 +27,9 @@
         'data/product_attribute_value.xml',
         'data/product_template_attribute_line.xml',
         'data/product_image.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/website_view.xml',
         'data/website_theme_apply.xml',
-        'data/knowledge_tour.xml',
         'data/ir_ui_menu.xml',
         'data/product_ribbon.xml',
     ],
@@ -66,16 +60,9 @@
         'demo/website.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'agriculture_shop/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
         "data/website_view.xml",
         "demo/website_view.xml",
     ],

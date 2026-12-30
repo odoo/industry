@@ -1,12 +1,11 @@
 {
     'name': 'Beauty Parlor',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
         'account_online_payment',
         'google_calendar',
-        'knowledge',
         'loyalty',
         'pos_enterprise',
         'sale',
@@ -15,19 +14,14 @@
     ],
     'data': [
         'data/ir_module_module_dependency.xml',
-        'data/ir_attachment_pre.xml',
         'data/crm_team.xml',
         'data/crm_stage.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/pos_category.xml',
         'data/pos_config.xml',
         'data/product_product.xml',
         'data/product_pricelist.xml',
         'data/res_config_settings.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -53,15 +47,8 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'beauty_parlor/static/src/js/my_tour.js',
-        ],
-    },
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
-        'static/src/js/my_tour.js',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_appointment_templates.xml',
         'demo/website/pages/home.xml',

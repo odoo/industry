@@ -1,6 +1,6 @@
 {
     'name': 'Gallery',
-    'version': '1.9',
+    'version': '1.10',
     'category': 'Retail',
     'depends': [
         'base_industry_data',
@@ -31,8 +31,6 @@
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
         'data/res_config_settings.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/ir_attachment.xml',
         'data/sign_template.xml',
@@ -75,7 +73,6 @@
     'author': 'Odoo S.A.',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/pages/home.xml',

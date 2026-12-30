@@ -1,10 +1,9 @@
 {
     'name': 'Property Management',
-    'version': '3.11',
+    'version': '3.12',
     'category': 'Services',
     'depends': [
         'base_automation',
-        'knowledge',
         'project_sale_subscription',
         'property_assets_distribution',
         'property_listing',
@@ -14,12 +13,8 @@
         'data/ir_model_fields.xml',
         'data/ir_default.xml',
         'data/res_config_setting.xml',
-        'data/ir_attachment_pre.xml',
         'data/product_product.xml',
         'data/sale_order_template.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/ir_attachment_post.xml',
         'data/ir_actions_server.xml',
@@ -31,7 +26,6 @@
         'data/website_theme_apply.xml',
         'data/ir_filters.xml',
         'data/x_meters.xml',
-        'data/knowledge_tour.xml',
         'data/uninstall_hook.xml',
         'data/website.xml',
     ],
@@ -65,18 +59,11 @@
         'demo/website.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'industry_real_estate/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
         "data/uninstall_hook.xml",
-        "static/src/js/my_tour.js",
         "demo/website_view.xml",
     ],
     'application': True,

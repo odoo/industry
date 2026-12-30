@@ -4,11 +4,15 @@ from ast import literal_eval
 import logging
 import os
 from pathlib import Path
+import sys
 
 from odoo.addons.test_lint.tests.test_manifests import ManifestLinter
 from odoo.modules.module import MANIFEST_NAMES, Manifest
 
 from .industry_case import IndustryCase, get_industry_path
+
+sys.path.append(Path(__file__).parent.parent.parent.parent.as_posix())
+from utils import IndustryUtils
 
 _logger = logging.getLogger(__name__)
 
@@ -65,8 +69,6 @@ class ManifestTest(ManifestLinter, IndustryCase):
             expected_type = type(expected_value)
             self.assertIsInstance(value, expected_type, f"Wrong type for '{key}', expected {expected_type}")
             if expected_value:
-                if key == 'license' and not any(mod in manifest_data.get('depends', []) for mod in ['base_industry_data', 'knowledge', 'web_studio']):
-                    expected_value = 'LGPL-3'
                 self.assertEqual(value, expected_value, f"Wrong {key} '{value}' in manifest, it should be {expected_value}")
             if key == 'category':
                 if module not in HIDDEN_TECHNICAL_MODULE:
@@ -88,6 +90,7 @@ class ManifestTest(ManifestLinter, IndustryCase):
         self._validate_assets(module, manifest_data)
         self._test_cloc_exclude_files(manifest_data)
         self._test_dependencies(manifest_data)
+        self._test_has_enterprise_dependency(module)
 
     def _test_cloc_exclude_files(self, manifest_data):
         for file in manifest_data.get('cloc_exclude', []):
@@ -169,6 +172,24 @@ class ManifestTest(ManifestLinter, IndustryCase):
             _logger.warning("Dependencies not in alphabetical order")
         if any(dependency.startswith("theme_") for dependency in dependencies):
             _logger.warning("Themes should not be in the dependencies.")
+
+    def _test_has_enterprise_dependency(self, module):
+        """ Industries are only available in enterprise: at least one of their
+        (direct or indirect) dependencies must be an enterprise module. """
+        to_check = list(IndustryUtils().get_dependencies(module)[1])
+        checked = set()
+        while to_check:
+            dependency = to_check.pop()
+            if dependency in checked:
+                continue
+            checked.add(dependency)
+            manifest = Manifest.for_addon(dependency, display_warning=False)
+            if not manifest:
+                continue
+            if manifest['license'] == 'OEEL-1':
+                return
+            to_check.extend(manifest['depends'])
+        self.fail(f"Module '{module}' has no enterprise module in its dependencies.")
 
     def _test_manifest_license(self, module, manifest, value):
         if "industry" in manifest.addons_path:

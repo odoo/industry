@@ -1,11 +1,10 @@
 {
     'name': 'Pharmacy',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Health and Fitness',
     'depends': [
         'calendar',
         'contacts',
-        'knowledge',
         'point_of_sale',
         'product_expiry',
         'product_margin',
@@ -19,7 +18,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/stock_location.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
         'data/ir_actions_act_window.xml',
@@ -37,12 +35,8 @@
         'data/product_product.xml',
         'data/pos_config.xml',
         'data/stock_putaway_rule.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/res_config_settings.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -63,17 +57,10 @@
         'demo/payment_provider_demo_post.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'pharmacy_retail/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/qweb_view.xml",
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
     ],
     'application': True,
     'images': ['images/main.png'],

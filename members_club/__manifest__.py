@@ -1,6 +1,6 @@
 {
     'name': 'Members Club',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -19,7 +19,6 @@
         'data/ir_module_module_dependency.xml',
         'data/product_pricelist.xml',
         'data/res_config_setting.xml',
-        'data/knowledge_article.xml',
         'data/mail_message.xml',
         'data/product_public_category.xml',
         'data/sale_subscription_pricing.xml',
@@ -27,7 +26,6 @@
         'data/product_template.xml',
         'data/product_product.xml',
         'data/product_pricelist_item.xml',
-        'data/knowledge_article_favorite.xml',
         'data/blog_blog.xml',
         'data/blog_tag.xml',
         'data/mailing_filter.xml',
@@ -61,7 +59,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/views/website_event_templates.xml',

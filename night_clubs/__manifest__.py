@@ -1,6 +1,6 @@
 {
     'name': 'Night Clubs',
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -23,11 +23,8 @@
         'data/product_category.xml',
         'data/pos_config.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/product_public_category.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/website_menu.xml',
     ],
     'demo': [
@@ -63,7 +60,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_event_templates.xml',
         'demo/website/pages/home.xml',

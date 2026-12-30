@@ -1,6 +1,6 @@
 {
     'name': 'Agri-Equipment Rental',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
@@ -15,7 +15,6 @@
         'data/res_config_settings.xml',
         'data/ir_ui_view.xml',
         'data/crm_tag.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/product_product.xml',
         'data/stock_storage_category.xml',
@@ -23,7 +22,6 @@
         'data/base_automation.xml',
         'data/x_recurring_maintenance_rules.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/stock_rule.xml',
         'data/quality_point.xml',
     ],
@@ -43,7 +41,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
     ],
     'application': True,
     'images': ['images/main.png'],

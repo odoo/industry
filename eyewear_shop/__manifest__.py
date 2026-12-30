@@ -1,6 +1,6 @@
 {
     'name': 'Eyewear Shop',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Health and Fitness',
     'author': 'Odoo S.A.',
     'depends': [
@@ -42,8 +42,6 @@
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
         'data/appointment_slot.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/crm_tag.xml',
     ],
@@ -82,7 +80,6 @@
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
         "data/qweb_view.xml",
-        "data/knowledge_article.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/views/website_sale_templates.xml",
         "demo/website/views/appointment_templates.xml",

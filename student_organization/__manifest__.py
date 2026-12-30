@@ -1,6 +1,6 @@
 {
     'name': 'Student Organization',
-    'version': '1.7',
+    'version': '1.8',
     'category': 'Hospitality',
     'author': 'Odoo S.A.',
     'depends': [
@@ -38,9 +38,7 @@
         'data/product_pricelist_item.xml',
         'data/project_task_type.xml',
         'data/project_project.xml',
-        'data/knowledge_article.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/ir_ui_menu.xml',
     ],
     'demo': [
@@ -73,7 +71,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_event_templates.xml',
         'demo/website/pages/home.xml',

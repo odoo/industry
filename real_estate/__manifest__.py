@@ -1,6 +1,6 @@
 {
     'name': 'Real Estate Agency',
-    'version': '2.9',
+    'version': '2.10',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -31,9 +31,6 @@
         'data/project_project.xml',
         'data/product_ribbon.xml',
         'data/product_template.xml',
-        'data/ir_attachment_post.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/crm_tag.xml',
         'data/website_view.xml',
@@ -82,7 +79,6 @@
     ],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/uninstall_hook.xml",
         "data/website_view.xml",
         "demo/website/pages/home.xml",

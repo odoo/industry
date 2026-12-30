@@ -1,6 +1,6 @@
 {
     'name': 'Coworking',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -26,8 +26,6 @@
         'data/crm_stage.xml',
         'data/product_category.xml',
         'data/uom_uom.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/planning_role.xml',
         'data/planning_slot_template.xml',
         'data/res_partner_grade.xml',
@@ -40,7 +38,6 @@
         'data/helpdesk_team.xml',
         'data/mailing_mailing.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/product_product.xml',
@@ -78,7 +75,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'static/src/scss/primary_variables.scss',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',

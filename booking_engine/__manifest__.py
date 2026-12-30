@@ -6,7 +6,6 @@
     'depends': [
         'base_automation',
         'contacts',
-        'knowledge',
         'planning_hr_skills',
         'sale_project',
         'survey',

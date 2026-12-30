@@ -1,12 +1,11 @@
 {
     'name': 'Surveying & Mapping',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'depends': [
         'crm',
         'documents',
         'hr_timesheet',
-        'knowledge',
         'planning_field_service_worksheet',
         'sale_project',
         'website',
@@ -16,7 +15,6 @@
         'data/res_config_settings.xml',
         'data/ir_ui_menu.xml',
         'data/worksheet_template.xml',
-        'data/ir_attachment_pre.xml',
         'data/project_task_type.xml',
         'data/documents_folder.xml',
         'data/account_analytic_plan.xml',
@@ -26,12 +24,8 @@
         'data/product_template.xml',
         'data/product_product.xml',
         'data/sale_order_template.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/website_view.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -51,19 +45,12 @@
         'demo/website/server_actions.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'surveyor/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     'application': True,
     'images': ['images/main.png'],
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "data/website_view.xml",
-        "static/src/js/my_tour.js",
         "static/src/scss/primary_variables.scss",
         "demo/website/views/website_templates.xml",
         "demo/website/pages/home.xml",

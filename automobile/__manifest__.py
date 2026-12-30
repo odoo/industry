@@ -1,13 +1,12 @@
 {
     'name': 'Automobile Spare Parts',
-    'version': '1.6',
+    'version': '1.7',
     'category': 'Retail',
     'depends': [
         'account_check_printing',
         'account_followup',
         'base_automation',
         'calendar',
-        'knowledge',
         'pos_sale',
         'product_expiry',
         'purchase_product_matrix',
@@ -20,7 +19,6 @@
     'data': [
         'data/ir_module_module_dependency.xml',
         'data/pos_config.xml',
-        'data/ir_attachment_pre.xml',
         'data/ir_model.xml',
         'data/ir_model_fields.xml',
         'data/ir_ui_view.xml',
@@ -38,12 +36,8 @@
         'data/product_pricelist_item.xml',
         'data/product_template_attribute_line.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
         'data/res_config_settings.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
-        'data/knowledge_tour.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -58,16 +52,9 @@
         'demo/sale_order_post.xml',
     ],
     'license': 'OEEL-1',
-    'assets': {
-        'web.assets_backend': [
-            'automobile/static/src/js/my_tour.js',
-        ]
-    },
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
-        "static/src/js/my_tour.js",
     ],
     'application': True,
     'images': ['images/main.png'],

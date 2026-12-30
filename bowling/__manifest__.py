@@ -1,6 +1,6 @@
 {
     'name': 'Bowling Alley',
-    'version': '1.5',
+    'version': '1.6',
     'category': 'Hospitality',
     'depends': [
         'base_industry_data',
@@ -18,8 +18,6 @@
         'data/appointment_type.xml',
         'data/restaurant_floor.xml',
         'data/restaurant_table.xml',
-        'data/knowledge_article.xml',
-        'data/knowledge_article_favorite.xml',
         'data/mail_message.xml',
         'data/pos_config.xml',
     ],
@@ -51,7 +49,6 @@
     'author': 'Odoo S.A.',
     "cloc_exclude": [
         'data/ir_module_module_dependency.xml',
-        "data/knowledge_article.xml",
         "demo/website/views/website_templates.xml",
         "demo/website/pages/home.xml",
         "demo/website/pages/food_drinks.xml",

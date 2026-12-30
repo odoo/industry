@@ -1,12 +1,13 @@
 {
     'name': 'Custom Industrial Equipment',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Supply Chain',
     'author': 'Odoo S.A.',
     'depends': [
         'base_industry_data',
         'documents',
         'hr_timesheet',
+        'knowledge',
         'mrp_plm',
         'planning_field_service_worksheet',
         'project_forecast',
@@ -19,8 +20,6 @@
         'data/ir_module_module_dependency.xml',
         'data/res_config_settings.xml',
         'data/ir_attachment_pre.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/product_product.xml',
         'data/mrp_bom.xml',
@@ -32,7 +31,6 @@
         'data/project_project.xml',
         'data/project_task.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/crm_tag.xml',
@@ -80,7 +78,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/pages/home.xml',
         'demo/website/pages/our_solutions.xml',

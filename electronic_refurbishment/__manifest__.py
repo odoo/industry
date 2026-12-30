@@ -1,13 +1,12 @@
 {
     'name': 'Electronic Refurbishment',
-    'version': '1.4',
+    'version': '1.5',
     'category': 'Retail',
     'author': 'Odoo S.A.',
     'depends': [
         'accountant',
         'base_industry_data',
         'contacts',
-        'knowledge',
         'product_conversion',
         'product_margin',
         'purchase_mrp',
@@ -24,7 +23,6 @@
         'data/ir_model_fields.xml',
         'data/ir_actions_server.xml',
         'data/ir_ui_view.xml',
-        'data/knowledge_article.xml',
         'data/product_category.xml',
         'data/product_template.xml',
         'data/product_image.xml',
@@ -34,7 +32,6 @@
         'data/product_template_attribute_value.xml',
         'data/product_product.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/stock_warehouse.xml',
     ],
     'demo': [
@@ -71,7 +68,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/website/views/website_templates.xml',
         'demo/website/views/website_sale_templates.xml',
         'demo/website/pages/home.xml',

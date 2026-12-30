@@ -1,6 +1,6 @@
 {
     'name': 'Community Care',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -11,6 +11,7 @@
         'contacts',
         'documents_project_sign',
         'hr_sign',
+        'knowledge',
         'planning_holidays',
         'project_holidays',
         'sale',
@@ -31,7 +32,6 @@
         'data/base_automation.xml',
         'data/ir_access.xml',
         'data/documents_document.xml',
-        'data/knowledge_article.xml',
         'data/resource_calendar.xml',
         'data/resource_calendar_attendance.xml',
         'data/res_config_settings.xml',
@@ -39,7 +39,6 @@
         'data/x_allergy.xml',
         'data/x_languages.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
     ],
     'demo': [
         'demo/res_company.xml',
@@ -65,7 +64,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'demo/knowledge_article.xml',
     ],
     'application': True,

@@ -1,6 +1,6 @@
 {
     'name': 'Summer Camps',
-    'version': '1.3',
+    'version': '1.4',
     'category': 'Services',
     'author': 'Odoo S.A.',
     'depends': [
@@ -28,8 +28,6 @@
         'data/appointment_slot.xml',
         'data/product_template.xml',
         'data/product_product.xml',
-        'data/knowledge_cover.xml',
-        'data/knowledge_article.xml',
         'data/product_attribute.xml',
         'data/product_public_category.xml',
         'data/project_task_type.xml',
@@ -37,7 +35,6 @@
         'data/sign_template.xml',
         'data/sign_document.xml',
         'data/mail_message.xml',
-        'data/knowledge_article_favorite.xml',
         'data/website_event_templates.xml',
         'data/website_menu.xml',
     ],
@@ -69,7 +66,6 @@
     'license': 'OEEL-1',
     'cloc_exclude': [
         'data/ir_module_module_dependency.xml',
-        'data/knowledge_article.xml',
         'data/website_event_templates.xml',
         "demo/website_view.xml",
     ],
