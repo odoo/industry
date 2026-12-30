@@ -47,7 +47,7 @@ class BookingEngineHouseKeepingSettingsTestCase(TransactionCase):
 
     def _set_house_keeping(self, enabled):
         self.env['res.config.settings'].create({
-            'x_module_house_keeping': enabled,
+            'x_setting_house_keeping': enabled,
         }).execute()
 
     def _assert_hk_enabled(self, enabled):
