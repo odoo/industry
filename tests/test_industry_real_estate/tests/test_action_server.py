@@ -46,6 +46,10 @@ class IndustryRealEstateActionServerTestCase(TransactionCase):
             "x_end_date": order.end_date,
         }])
 
+        start_date = tenant_line.x_start_date
+        order.start_date = False
+        self.assertEqual(tenant_line.x_start_date, start_date)
+
     def test_distribute_costs_to_current_tenant_by_default(self):
         today = fields.Date.today()
         previous_tenant = self.env["res.partner"].create({"name": "Previous tenant partner"})
